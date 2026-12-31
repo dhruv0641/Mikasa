@@ -17,3 +17,25 @@
 - Verified M1-02 with atomic reservation, release and reconciliation primitives, SQLite state/accounting guards, and concurrency/replay tests. Migration 0003 and an adversarial regression close the independently reported mutable-evidence bypass; all 19 focused tests pass.
 - Started M1-03, a deterministic default-deny action-policy boundary with no executor or approval UX.
 - Implemented the pure M1-03 policy and six synthetic tests; the 25-test root suite and scoped security review pass. The independent QA agent could not start because its requested model is unsupported, so task sign-off remains pending.
+
+## 2026-12-31 · Antigravity recovery, M0-04 initial benchmarks, M1 core, M4/M5/M6/M7 slices
+
+- Established reviewed baseline commits and pushed `mikasa/development` to `https://github.com/dhruv0641/Mikasa.git` (`.local/` excluded, secret/PII scan clean).
+- Converted all 17 Codex TOML roles to Antigravity-native `.agents/agents/*.md` (`model: inherit`), preserving `.codex/` and `.github/` untouched; added `docs/agents/ANTIGRAVITY_COMPATIBILITY_REPORT.md` and M8/M9 roadmap milestones.
+- Measured initial CPU/GPU benchmarks via Windows-allowed `ollama 0.40.26` (`llamacpp` runner) for SHA-256-verified `Qwen2.5-0.5B-Instruct Q4_K_M` and `qwen3.5:2b-q4_K_M` (`think=false`: 97.0 ms TTFT p50 on RTX 3050 vs 468.0 ms CPU); recorded Windows Application Control block on unsigned `llama.cpp b13852`.
+- Completed and independently verified:
+  - **M1-03** (`ef1183d`): hardened deterministic policy (`Enum`, `slots=True`, expiry, destination, emergency stop, device revocation, `BLOCK`-first precedence, `classify_prohibited_alias`, `evaluate_plan`).
+  - **M1-04** (`f1b9c58`): typed tool/agent registries, strict frozen Pydantic v2 schemas for all 12 `openapi.yaml` operations, DAG cycle validator, `contact_id`/target-arg alias scanning, `DuplicateEffectError`, and `approved=True`-gated `SyntheticExecutor`.
+  - **M1-05** (`56a3ef3`): migrations `0004`–`0005` and durable `brain/scheduler.py` (atomic admission, idempotency conflict, leases/fencing, single-use approvals, revocation/policy enforcement, crash recovery `dispatched -> unknown`, audited emergency stop).
+  - **M1-06a** (`4a22c8c`): `brain/auth.py` (disabled-by-default timing-safe synthetic auth), `brain/router.py` (**12/12** EN/HI/GU/mixed/romanized cases in 0.644 ms, quote-stripped injection defense, `_BLOCK_RE` before `_SUMMARIZE_RE`), `brain/inference.py` (strict `127.0.0.1` loopback adapter).
+  - **M1-06b** (`6011367`): loopback FastAPI control plane `brain/api.py` (7 endpoints, auth-before-parse on all 5 protected routes, strict body/CL/ASCII checks, zero docs/CORS/paid routes) and offline `brain/cli.py`.
+  - **M6** (`cf16d19`): migration `0006` + `brain/memory.py` (`SEC-02` DB/app enforcement, Gujarati-safe FTS5 `categories 'L* N* M*'`, rollback journal `DELETE`, revocation + derivative purge, fail-closed post-restore tombstone replay).
+  - **M6b** (`3c4b547`): isolated `brain/learning.py` (zero executor/API/OS/network imports, overnight/interactive/stop pauses, `MAX_ATTEMPTS=3`, NFKC/`Cf` injection quarantine, eval regression/denominator checks, 10-field feedback ledger).
+  - **M4-Windows** (`72ba36f`): read-only `apps/windows/monitor.py` live telemetry probe and pure NFKC allowlisted app resolver.
+  - **M4-Dashboard** (`57b4bb2`): zero-dep, strict-CSP (`object-src 'none'`, `redirect: "error"`), WCAG-AA local dashboard under `apps/dashboard/`.
+- Implemented and locally tested (awaiting independent QA/security review after subagent 429 quota reset):
+  - **M5-Integrations** (`44f0f68`): `brain/integrations.py` (28/28 tests OK).
+  - **M2/M3-Perception** (`abaadda`): `brain/perception.py` + `tests/test_perception.py` (8/8 tests OK).
+  - **M7-DevOps** (`c237cb1`): `ops/backup_restore.py` (5/5 tests OK) + `.github/workflows/ci.yml`.
+- Added **M2-Android** (`a89975d`): least-privilege Kotlin MVP scaffold under `apps/android/` (NOT compiled, UNVERIFIED on OnePlus 12).
+- Total passing automated checks: **178** (`166` root + `5` kit + `7` bootstrap).

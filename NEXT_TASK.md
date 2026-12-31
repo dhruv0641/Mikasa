@@ -1,7 +1,22 @@
-# M1-03 · Implement deterministic action policy
+# Next task · Independent review & live integration
 
-**IN_PROGRESS — main.** M1-01 and M1-02 are VERIFIED as local cost-safety primitives with independent review. M1-03's typed deterministic policy and six focused tests are implemented; the 25-test root suite and scoped security review pass. The independent QA agent could not start because its requested model is unsupported, so no QA sign-off is claimed. Keep this policy disconnected from real actions until trusted context construction and action mapping are implemented and independently verified.
+Current branch: `mikasa/development` (synced with `origin/mikasa/development`).
 
-Requirements: default deny for missing/unknown/malformed action data; permanently block financial transactions, purchases and security-setting changes through indirect aliases; classify file writes, terminal use and email sending as approval-required; return typed decisions with a reason; never treat model output as policy or authorization. Add only synthetic tests. No action executor, approval UX or provider call is in scope.
+**Verified baseline:** 178 automated checks pass (`166` root + `5` kit + `7` bootstrap). M0-01/M0-02, M1-01..M1-06b (synthetic core brain + loopback FastAPI + CLI), M6/M6b (memory/FTS5/tombstones + isolated learning/eval/feedback), M4-Windows monitor/resolver, and M4-Dashboard (static/security) are verified.
 
-M0-01 inventory and M0-02 public-source research are VERIFIED. See the [measured hardware record](BENCHMARK_RESULTS.md) and [model manifest](docs/development/M0_MODEL_MANIFEST.md). M0-03 remains blocked pending authorized OnePlus access; M0-04 is blocked because 4.6 GiB available RAM is below the proposed 7 GiB launch gate. Do not start a model or lower that gate. M0 is not signed off. The cost ledger has no authenticated owner-approval flow, provider-side spending cap or paid dispatch.
+## Immediate next actions (when subagent quota resets ~15:14Z / 20:44 IST)
+
+1. **Independent QA & security review of the 3 newly committed modules:**
+   - `M5-Integrations`: `brain/integrations.py` + `tests/test_integrations.py` (28/28 local pass).
+   - `M2/M3-Perception`: `brain/perception.py` + `tests/test_perception.py` (8/8 local pass).
+   - `M7-DevOps`: `ops/backup_restore.py` + `tests/test_backup_restore.py` (5/5 local pass) + `.github/workflows/ci.yml`.
+2. **Wire dashboard + local FastAPI live smoke test:**
+   - Serve `apps/dashboard/` with HTTP security headers (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), fix remaining LOW dashboard items (`clearSession()` stopping polling + clearing form inputs, SSE buffer cap), and verify against loopback `brain/api.py`.
+3. **Production-hardening prerequisites:**
+   - Evaluate and pin SQLCipher (with FTS5 + WAL-reset fix check) to close the encryption-at-rest gap in `SEC-02`.
+   - Implement mTLS + OS-protected device key auth adapter (`AuthPort`) and 2FA owner proof for `resume_after_stop`.
+   - Implement owner-approved spending workflow + provider-side cap verification before enabling any paid route.
+4. **Hardware / owner-dependent gates:**
+   - `M0-03`: Connect authorized OnePlus 12 (Android 17 / OxygenOS) and provision pinned Kotlin/Gradle/Android SDK to compile and test `apps/android/`.
+   - `M0-04`/`M0-05`: Benchmark remaining candidates (`Qwen3-0.6B`, `Qwen3.5-0.8B`, `Gemma 3 1B`, `Qwen2.5-1.5B`, `Qwen3-1.7B`, `Qwen3-4B`, `Qwen3.5-4B`) and vision projectors via Windows-allowed `ollama` runner with per-candidate memory gating, 4-client concurrency, and 20-minute thermal stability.
+   - Verify Oracle Always Free Mumbai A1 eligibility before any OCI provisioning.

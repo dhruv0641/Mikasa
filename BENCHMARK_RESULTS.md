@@ -42,6 +42,7 @@ Unsigned `llama.cpp b13852` (`llama-bench.exe`, SHA-256 verified `d3d98dda9616ec
 | `qwen3:0.6b` (`think=false`, raw) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 11/12 (91.7%) | 6/12 (50.0%) | — | 208.18 ms p50 |
 | `qwen3:0.6b` (`think=false`, JSON schema) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 12/12 (100%) | 6/12 (50.0%) | — | 182.82 ms p50 |
 | `qwen3.5:0.8b` (`think=false`, JSON schema) · GPU (RTX 3050) | 1.3 GB, 1595 MiB VRAM (2370 MiB free, 55°C) | 11.57 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 292.62 ms p50 |
+| `qwen2.5:1.5b-instruct-q4_K_M` (JSON schema) · GPU (RTX 3050) | 986 MB, 1139 MiB VRAM (2826 MiB free, 57°C) | 24.35 s | 12 | 0 | 12/12 (100%) | 4/12 (33.3%) | — | 164.55 ms p50 |
 | `qwen3.5:2b-q4_K_M` (`think=false`, JSON schema, **+vision**) · GPU | 1.6 GB, 2273→2297 MiB VRAM (1668 MiB free, 57°C) | 10.94 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 228.77 ms p50 |
 
 Vision probe (stdlib `64×64` red-left / blue-right PNG, `tools/bench_ollama_candidate.py --vision`, exclusive RTX 3050):

@@ -1,5 +1,6 @@
 from dataclasses import replace
 import math
+import os
 import subprocess
 import unittest
 from unittest.mock import patch
@@ -111,7 +112,7 @@ class WindowsMonitorTests(unittest.TestCase):
             patch("apps.windows.monitor.subprocess.run", return_value=completed) as mock_run,
             patch("apps.windows.monitor.psutil.sensors_battery", return_value=None),
         ):
-            snap = collect_resource_snapshot(disk_path="E:\\", include_gpu=True, now_ms=100)
+            snap = collect_resource_snapshot(disk_path=os.path.abspath(os.sep), include_gpu=True, now_ms=100)
         args, kwargs = mock_run.call_args
         self.assertIsInstance(args[0], list)
         self.assertEqual(args[0][0], "nvidia-smi")

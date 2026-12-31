@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' http://127.0.0.1:*; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>MIKASA Local Control Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1 class="site-title">MIKASA Control</h1>
+          <p class="site-subtitle">Local loopback management console</p>
+        </div>
+      </div>
+
+      <div class="header-status">
+        <span id="header-health-badge" class="badge badge-unmeasured" role="status" aria-live="polite">UNCHECKED</span>
+        <span id="header-freshness" class="freshness-text">No observation</span>
+        <button id="header-stop-btn" type="button" class="btn btn-stop" aria-expanded="false" aria-controls="stop-confirm-bar">
+          Emergency Stop
+        </button>
+      </div>
+    </div>
+
+    <div id="stop-confirm-bar" class="stop-confirm-bar" role="alertdialog" aria-labelledby="stop-confirm-title" aria-describedby="stop-confirm-desc" hidden>
+      <p id="stop-confirm-title" class="stop-confirm-title">Confirm Emergency Stop</p>
+      <p id="stop-confirm-desc" class="stop-confirm-desc">
+        Commits <code>POST /v1/stop</code> to halt dispatch and freeze active grants. Requires authenticated manual restart on the node.
+      </p>
+      <div class="button-row">
+        <button id="stop-confirm-btn" type="button" class="btn btn-stop">Confirm Stop Now</button>
+        <button id="stop-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="section-nav" aria-label="Dashboard sections">
+    <ul class="nav-list">
+      <li><a href="#section-connection">Session</a></li>
+      <li><a href="#section-status">Status &amp; Resources</a></li>
+      <li><a href="#section-stop">Emergency Stop</a></li>
+      <li><a href="#section-tasks">Tasks &amp; Queue</a></li>
+      <li><a href="#section-approvals">Approvals</a></li>
+      <li><a href="#section-events">Events Stream</a></li>
+      <li><a href="#section-memory">Memory &amp; Learning</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" class="main-layout">
+    <section id="section-connection" class="card card-wide" aria-labelledby="heading-connection">
+      <div class="card-header">
+        <h2 id="heading-connection">Local Session &amp; Connection</h2>
+        <span id="session-badge" class="badge badge-unmeasured">UNAUTHENTICATED</span>
+      </div>
+      <p class="hint">
+        Connects only to same-origin or explicit loopback <code>http://127.0.0.1</code> URLs.
+        Credentials stay in memory for this tab only and are never saved to browser storage.
+      </p>
+
+      <form id="session-form" class="form-grid" novalidate>
+        <div class="field">
+          <label for="api-base-input">API base URL (loopback only)</label>
+          <input id="api-base-input" name="api_base" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://127.0.0.1:8000" required>
+        </div>
+        <div class="field">
+          <label for="device-id-input">Device ID (<code>X-Mikasa-Device-Id</code>)</label>
+          <input id="device-id-input" name="device_id" type="text" autocomplete="off" spellcheck="false" placeholder="3ab06517-42dc-471c-b164-bce862ab6a00">
+        </div>
+        <div class="field">
+          <label for="token-input">Session token (in-memory only)</label>
+          <input id="token-input" name="token" type="password" autocomplete="off" spellcheck="false" placeholder="Bearer token">
+        </div>
+        <div class="field field-actions">
+          <button id="session-apply-btn" type="submit" class="btn btn-primary">Apply Session</button>
+          <button id="session-clear-btn" type="button" class="btn btn-secondary">Clear Session</button>
+        </div>
+      </form>
+
+      <p id="session-status" class="feedback-line" role="status" aria-live="polite">
+        Ready. Set a loopback API URL to probe readiness, or provide device ID and session token for authenticated controls.
+      </p>
+    </section>
+
+    <section id="section-status" class="card" aria-labelledby="heading-status">
+      <div class="card-header">
+        <h2 id="heading-status">System Status &amp; Resources</h2>
+        <span id="health-state-badge" class="badge badge-unmeasured">UNCHECKED</span>
+      </div>
+
+      <div class="button-row">
+        <button id="health-refresh-btn" type="button" class="btn btn-primary">Refresh Health</button>
+        <label class="toggle-label" for="health-poll-toggle">
+          <input id="health-poll-toggle" type="checkbox">
+          Auto-refresh (15 s)
+        </label>
+      </div>
+
+      <dl class="kv-grid" aria-label="Control plane health metrics">
+        <div class="kv-item">
+          <dt>Observation freshness</dt>
+          <dd><span id="health-freshness-value" class="mono">NO DATA</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Stopped state</dt>
+          <dd><span id="health-stopped-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Policy version</dt>
+          <dd><span id="health-policy-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Queue depth</dt>
+          <dd><span id="health-queue-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Unknown effects</dt>
+          <dd><span id="health-unknown-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Latest event cursor</dt>
+          <dd><span id="health-cursor-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Database probe</dt>
+          <dd><span id="health-db-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Auth mode</dt>
+          <dd><span id="health-mode-value" class="mono">NONE</span></dd>
+        </div>
+      </dl>
+
+      <h3 class="sub-heading">Device &amp; Cost Telemetry</h3>
+      <ul class="unmeasured-list" aria-label="Unmeasured telemetry">
+        <li>CPU / RAM / VRAM / Thermal: <span class="badge badge-unmeasured">UNMEASURED</span></li>
+        <li>Storage &amp; backup status: <span class="badge badge-unmeasured">UNMEASURED</span></li>
+        <li>Voice / screen capture state: <span class="badge badge-unmeasured">UNMEASURED</span></li>
+        <li>Peer heartbeat / last contact: <span class="badge badge-unmeasured">UNMEASURED</span></li>
+        <li>Monthly API budget ledger (paise): <span class="badge badge-unmeasured">UNMEASURED</span></li>
+      </ul>
+
+      <p id="health-feedback" class="feedback-line" role="status" aria-live="polite">
+        No health check performed yet.
+      </p>
+    </section>
+
+    <section id="section-stop" class="card" aria-labelledby="heading-stop">
+      <div class="card-header">
+        <h2 id="heading-stop">Emergency Stop</h2>
+        <span id="stop-badge" class="badge badge-unmeasured">IDLE</span>
+      </div>
+      <p class="hint">
+        Always-visible panic control in the header calls <code>POST /v1/stop</code>.
+        If acknowledgement is lost or times out, this panel reports <strong>UNACKNOWLEDGED</strong> rather than claiming success.
+        Local offline stop must still be triggered directly on the device tray or phone button.
+      </p>
+
+      <div class="button-row">
+        <button id="panel-stop-btn" type="button" class="btn btn-stop">Request Emergency Stop</button>
+      </div>
+
+      <dl class="kv-grid" aria-label="Emergency stop acknowledgement details">
+        <div class="kv-item">
+          <dt>Acknowledgement</dt>
+          <dd><span id="stop-ack-value" class="mono">NONE</span></dd>
+        </div>
+        <div class="kv-item">
+          <dt>Stopped timestamp (ms)</dt>
+          <dd><span id="stop-time-value" class="mono">UNMEASURED</span></dd>
+        </div>
+        <div class="kv-item kv-wide">
+          <dt>Unacknowledged peers</dt>
+          <dd><span id="stop-peers-value" class="mono">UNMEASURED</span></dd>
+        </div>
+      </dl>
+
+      <p id="stop-feedback" class="feedback-line" role="alert" aria-live="assertive"></p>
+    </section>
+
+    <section id="section-tasks" class="card" aria-labelledby="heading-tasks">
+      <div class="card-header">
+        <h2 id="heading-tasks">Tasks &amp; Queue</h2>
+        <span id="tasks-badge" class="badge badge-unmeasured">IDLE</span>
+      </div>
+
+      <div class="notice notice-blocked" role="note">
+        <strong>Permanently BLOCKED:</strong> Purchases, financial transactions, and security-setting changes are denied across every tool, command, page, and workflow.
+      </div>
+
+      <h3 class="sub-heading">Submit Task (<code>POST /v1/tasks</code>)</h3>
+      <form id="task-create-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="task-idem-input">Idempotency-Key (UUID)</label>
+          <div class="input-with-btn">
+            <input id="task-idem-input" name="idempotency_key" type="text" autocomplete="off" spellcheck="false" required>
+            <button id="task-idem-gen-btn" type="button" class="btn btn-secondary">New UUID</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="task-target-input">Target device UUID</label>
+          <input id="task-target-input" name="target" type="text" autocomplete="off" spellcheck="false" placeholder="3ab06517-42dc-471c-b164-bce862ab6a00" required>
+        </div>
+        <div class="field">
+          <label for="task-op-select">Operation</label>
+          <select id="task-op-select" name="op" required>
+            <option value="reminder.set">reminder.set (local reminder)</option>
+            <option value="alarm.set">alarm.set (local alarm)</option>
+            <option value="app.open">app.open</option>
+            <option value="file.read">file.read</option>
+            <option value="research.lookup">research.lookup</option>
+            <option value="message.draft">message.draft</option>
+            <option value="chat.reply">chat.reply</option>
+            <option value="screen.explain">screen.explain (ASK)</option>
+            <option value="message.send">message.send (ASK/scoped)</option>
+            <option value="mail.send">mail.send (ASK)</option>
+            <option value="file.write">file.write (ASK)</option>
+            <option value="file.upload">file.upload (ASK/scoped)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="task-args-input">Arguments vault reference UUID (<code>args_ref</code>)</label>
+          <div class="input-with-btn">
+            <input id="task-args-input" name="args_ref" type="text" autocomplete="off" spellcheck="false" placeholder="acaf335b-2888-47c3-b988-623239d7c9d0" required>
+            <button id="task-args-gen-btn" type="button" class="btn btn-secondary">New UUID</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="task-deadline-input">Deadline (UTC epoch ms)</label>
+          <input id="task-deadline-input" name="deadline_ms" type="text" inputmode="numeric" autocomplete="off" required>
+        </div>
+        <button id="task-submit-btn" type="submit" class="btn btn-primary" data-write="true">Submit Task</button>
+      </form>
+
+      <h3 class="sub-heading">Lookup or Cancel Task (<code>GET</code> / <code>DELETE /v1/tasks/{id}</code>)</h3>
+      <form id="task-lookup-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="task-id-input">Task ID (UUID)</label>
+          <input id="task-id-input" name="task_id" type="text" autocomplete="off" spellcheck="false" placeholder="45d4eb5d-1a22-4795-94b4-54865dea0a39" required>
+        </div>
+        <div class="button-row">
+          <button id="task-get-btn" type="submit" class="btn btn-secondary">Look Up Task</button>
+          <button id="task-cancel-btn" type="button" class="btn btn-danger" data-write="true">Cancel Task</button>
+        </div>
+      </form>
+
+      <div id="task-result" class="result-box" hidden></div>
+      <p id="task-feedback" class="feedback-line" role="status" aria-live="polite">
+        No task request submitted in this session.
+      </p>
+    </section>
+
+    <section id="section-approvals" class="card" aria-labelledby="heading-approvals">
+      <div class="card-header">
+        <h2 id="heading-approvals">Approvals</h2>
+        <span id="approvals-badge" class="badge badge-unmeasured">IDLE</span>
+      </div>
+      <p class="hint">
+        Single-use decision via <code>POST /v1/approvals/{id}</code>.
+        Pending list endpoint is not implemented yet; enter the exact approval ID, SHA-256 digest, and assertion reference.
+        Server enforces expiry (default 60 s) and replay rejection.
+      </p>
+
+      <form id="approval-form" class="form-stack" novalidate>
+        <div class="field">
+          <label for="approval-id-input">Approval ID (UUID)</label>
+          <input id="approval-id-input" name="approval_id" type="text" autocomplete="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="approval-digest-input">Action digest (64 lowercase hex SHA-256)</label>
+          <input id="approval-digest-input" name="digest" type="text" autocomplete="off" spellcheck="false" maxlength="64" required>
+        </div>
+        <div class="field">
+          <label for="approval-assertion-input">Assertion reference UUID (<code>assertion_ref</code>)</label>
+          <input id="approval-assertion-input" name="assertion_ref" type="text" autocomplete="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="approval-expiry-input">Optional expiry preview (UTC ms, client display only)</label>
+          <input id="approval-expiry-input" name="expiry_ms" type="text" inputmode="numeric" autocomplete="off" placeholder="Optional">
+        </div>
+
+        <div class="preview-box" aria-label="Approval decision preview">
+          <p class="preview-title">Bound decision preview</p>
+          <p class="preview-line">Approval: <span id="preview-approval-id" class="mono">—</span></p>
+          <p class="preview-line">Digest: <span id="preview-digest" class="mono">—</span></p>
+          <p class="preview-line">Assertion: <span id="preview-assertion" class="mono">—</span></p>
+          <p class="preview-line">Expiry check: <span id="preview-expiry" class="mono">SERVER-ENFORCED (not provided)</span></p>
+        </div>
+
+        <div class="button-row">
+          <button id="approval-approve-btn" type="button" class="btn btn-primary" data-write="true">Approve Exact Digest</button>
+          <button id="approval-deny-btn" type="button" class="btn btn-danger" data-write="true">Deny</button>
+        </div>
+      </form>
+
+      <p id="approval-feedback" class="feedback-line" role="status" aria-live="polite">
+        No approval decision submitted in this session.
+      </p>
+    </section>
+
+    <section id="section-events" class="card card-wide" aria-labelledby="heading-events">
+      <div class="card-header">
+        <h2 id="heading-events">Live Events Stream (<code>GET /v1/events</code>)</h2>
+        <span id="events-badge" class="badge badge-unmeasured">DISCONNECTED</span>
+      </div>
+      <p class="hint">
+        Reads strict v1 SSE envelopes via <code>fetch</code> so auth headers stay in memory only.
+        Cursor gaps emit <code>mikasa.snapshot_required</code> and pause continuity claims until health is refreshed.
+      </p>
+
+      <form id="events-form" class="form-inline" novalidate>
+        <div class="field">
+          <label for="events-after-input">After cursor</label>
+          <input id="events-after-input" name="after" type="text" inputmode="numeric" autocomplete="off" value="0">
+        </div>
+        <div class="field">
+          <label for="events-max-input">Max events (1–1000)</label>
+          <input id="events-max-input" name="max_events" type="text" inputmode="numeric" autocomplete="off" value="100">
+        </div>
+        <div class="button-row">
+          <button id="events-connect-btn" type="submit" class="btn btn-primary">Fetch Stream</button>
+          <button id="events-disconnect-btn" type="button" class="btn btn-secondary" disabled>Abort</button>
+          <button id="events-clear-btn" type="button" class="btn btn-secondary">Clear View</button>
+        </div>
+      </form>
+
+      <div id="snapshot-gap-banner" class="notice notice-warn" role="alert" hidden>
+        <strong>Snapshot required:</strong> <span id="snapshot-gap-text"></span>
+        <button id="snapshot-refresh-btn" type="button" class="btn btn-secondary">Refresh Health Snapshot</button>
+      </div>
+
+      <p id="events-feedback" class="feedback-line" role="status" aria-live="polite">
+        Stream not fetched yet.
+      </p>
+
+      <div class="table-wrap">
+        <table class="events-table">
+          <caption>Strict v1 event envelopes (latest 200 displayed)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cursor</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Code</th>
+              <th scope="col">Task</th>
+              <th scope="col">Seq</th>
+              <th scope="col">Policy v</th>
+              <th scope="col">Time (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="events-tbody">
+            <tr id="events-empty-row">
+              <td colspan="7" class="muted-cell">No events received.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="section-memory" class="card card-wide" aria-labelledby="heading-memory">
+      <div class="card-header">
+        <h2 id="heading-memory">Memory, Learning &amp; Feedback Summary</h2>
+        <span class="badge badge-unmeasured">LOCAL-ONLY / UPCOMING</span>
+      </div>
+      <p class="hint">
+        Truthful local summary. No live records are displayed here because these authenticated API routes are not yet exposed by <code>brain/api.py</code>.
+      </p>
+
+      <div class="summary-grid">
+        <article class="summary-tile">
+          <h3>Personal Memory</h3>
+          <p class="mono">GET /v1/memory · DELETE /v1/memory/{id}</p>
+          <p>Status: <span class="badge badge-unmeasured">NOT IMPLEMENTED</span></p>
+          <p class="hint">Will show provenance, rights, conflict markers, export, and tombstone-verified deletion counts.</p>
+        </article>
+        <article class="summary-tile">
+          <h3>Feedback Review</h3>
+          <p class="mono">GET /v1/feedback · PATCH /v1/feedback/{id}</p>
+          <p>Status: <span class="badge badge-unmeasured">NOT IMPLEMENTED</span></p>
+          <p class="hint">Will filter local review records by severity, component, and release with revision matching.</p>
+        </article>
+        <article class="summary-tile">
+          <h3>Learning &amp; Evaluation</h3>
+          <p class="mono">Nightly worker · held-out regression</p>
+          <p>Status: <span class="badge badge-unmeasured">UNMEASURED</span></p>
+          <p class="hint">No automatic training, prompt edits, or promotion enabled. Insufficient samples until evaluation routes stream.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>MIKASA local control dashboard · Loopback-only · Zero external dependencies · Synthetic development build (no production enforcement).</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

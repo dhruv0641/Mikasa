@@ -46,3 +46,10 @@
 - **M4-Dashboard hardening** (`99f29d0`): 256 KiB SSE buffer cap, `clearSession()` stops polling and clears form inputs, and inline stop dialog shows offline CLI fallback command.
 - **M6-LocalTools & Vertical Slice** (`c73ea5b`): added `brain/tools_local.py` (F24, F28, F31–F34) and `tests/test_vertical_slice.py` verifying EN/HI/GU/mixed/romanized routing through loopback FastAPI, scheduler, `SyntheticExecutor`, SSE, Gujarati FTS5 memory, backup/restore tombstone replay, and emergency stop.
 - Total passing automated checks: **185 Python checks** (`173` root + `5` kit + `7` bootstrap) + **46 JS checks** (`36` dashboard + `10` extension).
+
+## 2026-12-31 · Pairing/2FA, hardened dashboard server, docs, P2 tools, and live Chromium/uvicorn smoke
+
+- **M4/SEC-03 & M4-Dashboard server** (`39d0494`): added `brain/pairing.py` (single-use HMAC challenge, mandatory 2FA, short revocable sessions, voice rejected for 2FA), `apps/dashboard/serve.py` (`127.0.0.1`-only, HTTP CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`), `docs/adr/0001-control-plane-and-storage.md`, `docs/threats/THREAT_MODEL.md`, `docs/runbooks/INCIDENT_AND_RECOVERY.md`, and updated `REQUIREMENTS_MATRIX.md`.
+- **M8 P2 read-only/preview tools** (`6e53353`, `bde21ba`): added `brain/assistant_tools.py` (F08, F09, F11, F12, F19, F30) + cross-platform path separator fix caught by Linux CI.
+- **Live smoke checks:** Real loopback `uvicorn` + `apps/dashboard/serve.py` verified (`health` unauth/auth + `POST /v1/stop` `202`). Headless Chromium verified `390x844` and `1280x800` (0 overflow, 0 CSP/console errors, Escape dismiss, unauthenticated stop reports `NOT SENT (AUTH OR URL MISSING)`).
+- Total passing automated checks: **196 Python checks** (`184` root + `5` kit + `7` bootstrap) + **46 JS checks** — green on GitHub Actions CI (`52950893944`).

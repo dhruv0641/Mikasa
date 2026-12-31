@@ -2,16 +2,18 @@
 
 Current branch: `mikasa/development` (synced with `origin/mikasa/development`).
 
-**Verified baseline:** 178 automated checks pass (`166` root + `5` kit + `7` bootstrap). M0-01/M0-02, M1-01..M1-06b (synthetic core brain + loopback FastAPI + CLI), M6/M6b (memory/FTS5/tombstones + isolated learning/eval/feedback), M4-Windows monitor/resolver, and M4-Dashboard (static/security) are verified.
+**Verified baseline:** 185 Python checks pass (`173` root + `5` kit + `7` bootstrap) plus `46` JS checks (`36` dashboard + `10` extension). M0-01/M0-02, M1-01..M1-06b (synthetic core brain + loopback FastAPI + CLI), M6/M6b (memory/FTS5/tombstones + isolated learning/eval/feedback), M4-Windows monitor/resolver, and M4-Dashboard (static/security) are verified.
 
 ## Immediate next actions (when subagent quota resets ~15:14Z / 20:44 IST)
 
-1. **Independent QA & security review of the 3 newly committed modules:**
+1. **Independent QA & security review of the newly committed modules:**
    - `M5-Integrations`: `brain/integrations.py` + `tests/test_integrations.py` (28/28 local pass).
+   - `M5-Extension`: `apps/extension/` (10/10 JS checks pass).
    - `M2/M3-Perception`: `brain/perception.py` + `tests/test_perception.py` (8/8 local pass).
+   - `M6-LocalTools & Vertical Slice`: `brain/tools_local.py` + `tests/test_tools_local.py` + `tests/test_vertical_slice.py` (7/7 local pass).
    - `M7-DevOps`: `ops/backup_restore.py` + `tests/test_backup_restore.py` (5/5 local pass) + `.github/workflows/ci.yml`.
-2. **Wire dashboard + local FastAPI live smoke test:**
-   - Serve `apps/dashboard/` with HTTP security headers (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), fix remaining LOW dashboard items (`clearSession()` stopping polling + clearing form inputs, SSE buffer cap), and verify against loopback `brain/api.py`.
+2. **Wire dashboard + local FastAPI live browser smoke test:**
+   - Serve `apps/dashboard/` with HTTP security headers (`frame-ancestors 'none'`, `X-Frame-Options: DENY`) and verify against loopback `brain/api.py`.
 3. **Production-hardening prerequisites:**
    - Evaluate and pin SQLCipher (with FTS5 + WAL-reset fix check) to close the encryption-at-rest gap in `SEC-02`.
    - Implement mTLS + OS-protected device key auth adapter (`AuthPort`) and 2FA owner proof for `resume_after_stop`.

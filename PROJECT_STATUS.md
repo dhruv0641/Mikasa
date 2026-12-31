@@ -1,6 +1,6 @@
 # MIKASA status · 31 December 2026
 
-**Core local control plane, memory lifecycle, learning/eval/feedback ledger, Windows monitor, and strict-CSP dashboard implemented and tested across 178 passing checks (166 root + 5 kit + 7 bootstrap) and pushed to `origin/mikasa/development`. Production readiness is NOT claimed.** Real mTLS/2FA authentication, SQLCipher encryption at rest, live Android/voice/OCR hardware execution, paid-provider caps, and full M0 candidate benchmarks remain open.
+**Core local control plane, memory lifecycle, learning/eval/feedback ledger, local P1/P2 tools, MV3 browser extension, Windows monitor, and strict-CSP dashboard implemented and tested across 185 Python checks (`173` root + `5` kit + `7` bootstrap) plus `46` JS checks (`36` dashboard + `10` extension) and pushed to `origin/mikasa/development`. Production readiness is NOT claimed.** Real mTLS/2FA authentication, SQLCipher encryption at rest, live Android/voice/OCR hardware execution, paid-provider caps, and full M0 candidate benchmarks remain open.
 
 ## Verified in this session (real Antigravity specialist subagents + independent QA/security/review)
 
@@ -19,12 +19,14 @@
 - **M6 (VERIFIED synthetic memory/FTS5):** `migrations/0006_memory_rights_and_fts.sql` + `brain/memory.py` close `SEC-02` at DB/app layers, fix SQLite 3.45.1 Gujarati FTS5 combining-mark false positives (`categories 'L* N* M*'`), enforce rollback journaling (`DELETE`, not WAL), `supersedes` lineage, dispute visibility, read-block-first revocation, and fail-closed post-restore tombstone replay. Independent `mikasa_reviewer` PASS (`8/8` tests).
 - **M6b (VERIFIED isolated learning/eval/feedback):** `brain/learning.py` (AST-verified zero executor/API/OS/network imports, overnight/interactive/stop pause, `MAX_ATTEMPTS=3`, NFKC/`Cf` prompt-injection quarantine, evaluation denominator/regression checks, exact 10-field feedback ledger). Independent `mikasa_qa` + `mikasa_security` PASS (`6/6` tests).
 - **M4-Windows (VERIFIED read-only):** `apps/windows/monitor.py` live telemetry probe and pure NFKC allowlisted app resolver. Independent `mikasa_qa` PASS (`15/15` tests).
-- **M4-Dashboard (VERIFIED static/security):** `apps/dashboard/` pure HTML/CSS/JS, strict CSP (`object-src 'none'`), `redirect: "error"`, zero XSS sinks, zero browser storage, inline `alertdialog` emergency stop. Independent `mikasa_security` PASS; live browser verification pending.
+- **M4-Dashboard (VERIFIED static/security):** `apps/dashboard/` pure HTML/CSS/JS, strict CSP (`object-src 'none'`), `redirect: "error"`, 256 KiB SSE buffer cap, `clearSession()` stops polling and clears inputs, offline CLI stop hint. Independent `mikasa_security` PASS (`99f29d0`); live browser verification pending.
 
 ## Implemented & locally tested (independent QA/security review pending — subagent quota hit HTTP 429)
 
 - **M5-Integrations:** `brain/integrations.py` + `tests/test_integrations.py` (`28/28` tests OK; SSRF-safe allowlist, circuit breaker, bounded idempotent-only retries, `AmbiguousDispatchError` no-retry, mock research/mail/messaging/read-only GitHub).
+- **M5-Extension:** `apps/extension/` gesture-only Manifest V3 active-tab reader with sensitive-host exclusion and strict CSP (`10/10` JS checks OK; `1f3691b`).
 - **M2/M3-Perception:** `brain/perception.py` + `tests/test_perception.py` (`8/8` tests OK; AST-verified zero disk/network/subprocess, excluded-app guard, bounded volatile frame buffer with wipe, revision-aware grounding, `embedded`/`ocr` distinction, notification dedup + Gujarati/Hindi/English OTP drop, zero-voice-authority speech state machine).
+- **M6-LocalTools & Vertical Slice:** `brain/tools_local.py` (F24 quiet-hours proactive, F28 CSV analysis reconciliation, F31 local finance summary, F32 day planning overlap check, F33 quiz grading, F34 inactive policy-gated workflow drafts — `6/6` tests OK) + `tests/test_vertical_slice.py` (end-to-end EN/HI/GU/mixed/romanized router → FastAPI → scheduler → `SyntheticExecutor` → SSE → Gujarati memory → snapshot/revoke/restore tombstone replay → stop — `c73ea5b`).
 - **M7-Backup/Restore & CI:** `ops/backup_restore.py` + `tests/test_backup_restore.py` (`5/5` tests OK; SQLite online backup, SHA-256 manifest verification, fail-closed quarantine + mandatory tombstone replay) and `.github/workflows/ci.yml` (YAML validated).
 - **M2-Android (SCAFFOLD — NOT COMPILED, UNVERIFIED ON DEVICE):** `apps/android/` least-privilege Kotlin MVP scaffold (manifest, permission degradation, `Asia/Kolkata` offline alarms with Clock handoff, API contracts).
 

@@ -39,3 +39,10 @@
   - **M7-DevOps** (`c237cb1`): `ops/backup_restore.py` (5/5 tests OK) + `.github/workflows/ci.yml`.
 - Added **M2-Android** (`a89975d`): least-privilege Kotlin MVP scaffold under `apps/android/` (NOT compiled, UNVERIFIED on OnePlus 12).
 - Total passing automated checks: **178** (`166` root + `5` kit + `7` bootstrap).
+
+## 2026-12-31 · M5 extension, dashboard hardening, local P1/P2 tools, and vertical slice
+
+- **M5-Extension** (`1f3691b`): gesture-only MV3 active-tab reader under `apps/extension/` with sensitive-host exclusion, strict CSP, and `10/10` Node helper checks.
+- **M4-Dashboard hardening** (`99f29d0`): 256 KiB SSE buffer cap, `clearSession()` stops polling and clears form inputs, and inline stop dialog shows offline CLI fallback command.
+- **M6-LocalTools & Vertical Slice** (`c73ea5b`): added `brain/tools_local.py` (F24, F28, F31–F34) and `tests/test_vertical_slice.py` verifying EN/HI/GU/mixed/romanized routing through loopback FastAPI, scheduler, `SyntheticExecutor`, SSE, Gujarati FTS5 memory, backup/restore tombstone replay, and emergency stop.
+- Total passing automated checks: **185 Python checks** (`173` root + `5` kit + `7` bootstrap) + **46 JS checks** (`36` dashboard + `10` extension).

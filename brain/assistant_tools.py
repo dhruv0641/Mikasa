@@ -113,10 +113,11 @@ def explain_traceback(traceback_text: str) -> FailureExplanation:
         line = raw_line.strip()
         frame_match = _FRAME_RE.match(line)
         if frame_match:
-            # Store basename only so private full directory paths stay redacted.
+            # Split both POSIX and Windows separators so full paths stay redacted on any OS.
+            raw_path = frame_match.group(1)
             frames.append(
                 TraceFrame(
-                    file_name=Path(frame_match.group(1)).name,
+                    file_name=re.split(r"[\\/]+", raw_path)[-1],
                     line_no=int(frame_match.group(2)),
                     func_name=frame_match.group(3),
                 )
@@ -239,7 +240,7 @@ def build_terminal_preview(
     if type(timeout_s) is not int or not (1 <= timeout_s <= 60):
         raise ValueError("timeout_s must be an int in 1..60")
     clean_cwd = _require_str(cwd, "cwd")
-    if ".." in Path(clean_cwd).parts or any(ord(c) < 32 for c in clean_cwd):
+    if ".." in re.split(r"[\\/]+", clean_cwd) or any(ord(c) < 32 for c in clean_cwd):
         raise ValueError("cwd must not contain traversal or control characters")
 
     clean_argv: list[str] = []
@@ -250,7 +251,7 @@ def build_terminal_preview(
             raise PermissionError("prohibited action alias detected in command")
         clean_argv.append(part)
 
-    exe_name = Path(clean_argv[0]).name.lower()
+    exe_name = re.split(r"[\\/]+", clean_argv[0])[-1].lower()
     if exe_name.endswith(".exe"):
         exe_name = exe_name[:-4]
     if exe_name in _BLOCKED_TERMINAL_CMDS:

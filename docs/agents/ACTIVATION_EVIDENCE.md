@@ -1,0 +1,21 @@
+# Specialist Agent Activation Evidence
+
+Real Antigravity `invoke_subagent` execution log for `mikasa/development` (31 December 2026). Concurrency capped at 3 live specialist subagents plus the Master Orchestrator. All 17 Codex TOML roles are mirrored as Antigravity-native Markdown definitions in `.agents/agents/*.md` (`model: inherit`).
+
+| Specialist | Conversation ID | Discovery | Task / Scope | Status | Verification & Outcome |
+|---|---|---|---|---|---|
+| `mikasa_architect` | `68a50445-b190-4d28-ab93-502ad9a6e6c8` | Native `.agents/agents/` | M1-04/05/06 modular-monolith design | Completed | Proposal accepted; guided `0004`, `registry`, `scheduler`, `auth`, `api`, `cli`. |
+| `mikasa_backend` | `eda93bf9-338d-4022-adbe-33f13b0efc66` | Session role | M1-03 hardening, M1-04 fix, M1-06a, M6b | Completed | `ef1183d`, `f1b9c58`, `4a22c8c`, `3c4b547` — all verified & pushed. |
+| `mikasa_backend` | `3f6b3755-ac18-47b0-b572-43f7866d917f` | Session role | M1-04 initial, M1-05 (`0004`–`0005` + scheduler), M1-06b remediation | Completed | `f1b9c58`, `56a3ef3`, `6011367` — all verified & pushed. |
+| `mikasa_memory` | `b8da8bdb-f87c-487a-bb13-8e2690dc4ace` | Native `.agents/agents/` | M6 design + `migrations/0006`, `brain/memory.py`, `tests/test_memory.py` | Completed | `cf16d19` — caught SQLite `3.45.1` Gujarati FTS5 combining-mark bug (`categories 'L* N* M*'`). |
+| `mikasa_frontend` | `34a5b8c2-9195-482e-b48d-d8464776f74a` | Native `.agents/agents/` | M4-Dashboard (`apps/dashboard/{index.html,styles.css,app.js}`) | Completed | `57b4bb2` — `36` JS checks OK; hardened in `99f29d0`; live Chromium passed. |
+| `mikasa_windows` | `c7b9fb7e-cb05-407d-92bf-1458b94f0c34` | Native `.agents/agents/` | M4-Windows (`apps/windows/monitor.py`, `tests/test_windows_monitor.py`) | Completed | `72ba36f` — live Dell telemetry probe + `15/15` tests OK. |
+| `mikasa_android` | `06243c1a-725f-4da1-b6c9-cb6be3105de1` | Native `.agents/agents/` | M2-Android least-privilege Kotlin MVP scaffold (`apps/android/`) | Completed (scaffold) | `a89975d` — XML/delimiter/enum static checks OK; NOT compiled / UNVERIFIED on OnePlus 12. |
+| `mikasa_integrations` | `f2f02851-4c40-4fc5-b623-8a5eeb54d85d` | Native `.agents/agents/` | M5 (`brain/integrations.py`, `tests/test_integrations.py`) | Handoff sent, then HTTP 429 | `44f0f68` — `28/28` tests OK; independent QA/security review pending quota reset. |
+| `mikasa_perception` | `969b6240-fba5-4160-a426-5a0cd863067e` | Native `.agents/agents/` | M2/M3 (`brain/perception.py`) | Partial (HTTP 429) | `abaadda` — orchestrator added `tests/test_perception.py` (`8/8` OK); independent review pending. |
+| `mikasa_devops` | `8cfc0698-66fb-406f-a500-f34ac7da53f3` | Native `.agents/agents/` | M7 (`ops/backup_restore.py`, `tests/test_backup_restore.py`, `.github/workflows/ci.yml`) | Partial (HTTP 429) | `c237cb1` — `5/5` tests OK; CI green (`52950893944`); independent review pending. |
+| `mikasa_qa` | `666273af-ddff-485a-b8c1-01d500c18c27` | Session role | Independent QA: M1-03, M1-04, M1-05, M1-06a, M1-06b, M6b, M4-Windows | Completed | Found TOCTOU/mutation blind spots, `decide_approval` gaps, auth-before-parse; all remediated & re-verified PASS. |
+| `mikasa_security` | `4681fdcd-16cb-4753-b8b5-f426728acf96` | Session role (read-only) | Independent security: M1-03, M1-04, M1-05, M1-06a, M1-06b, M6b, M4-Dashboard | Completed | Found HIGH/MEDIUM issues across policy, registry, scheduler, router, API; all remediated & re-verified PASS. |
+| `mikasa_reviewer` | `a9c73cc2-095b-490c-9d8a-b167b4e2eec4` | Session role (read-only) | Independent review: M1-03, M1-04, M6 | Completed | Caught `contact_id` vs `recipient` bug, `target_hint`/alias bypasses, `memory_meta` triggers; all fixed & re-verified PASS. |
+
+Roles not yet invoked inside Antigravity (exercised historically in Codex/Copilot or pending quota/hardware): `mikasa_researcher` (M0-02 already verified), `mikasa_ai_engineer` (M0-04 partial via orchestrator after quota/RAM limits), `mikasa_performance` (M0-01 already verified; M0-05 pending), `mikasa_learning` (M6b implemented by `mikasa_backend` and verified by QA/Security), `mikasa_documentation` (docs maintained directly by orchestrator).

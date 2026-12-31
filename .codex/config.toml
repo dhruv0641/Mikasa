@@ -1,0 +1,11 @@
+[agents]
+max_concurrent_threads_per_session = 3
+
+[mcp_servers.headroom]
+# Windows blocked the native core. Re-enable only after a successful reduction test.
+enabled = false
+command = "python"
+args = ["-I", "-S", "-B", "tools/headroom_stdio.py"]
+enabled_tools = ["headroom_compress", "headroom_retrieve", "headroom_stats"]
+startup_timeout_sec = 30
+tool_timeout_sec = 60

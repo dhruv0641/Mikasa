@@ -1,0 +1,22 @@
+-- Logical SQLite schema. Apply separately on each host to an encrypted connection.
+PRAGMA foreign_keys=ON;
+CREATE TABLE device(id TEXT PRIMARY KEY NOT NULL, key_ref TEXT NOT NULL UNIQUE, revoked_ms INTEGER, policy_version INTEGER NOT NULL);
+CREATE TABLE task(id TEXT PRIMARY KEY NOT NULL, device TEXT NOT NULL REFERENCES device, op TEXT NOT NULL, request_key TEXT NOT NULL, request_digest TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('ready','leased','waiting','approved','dispatched','unknown','verified','failed','cancelled','expired')), priority INTEGER NOT NULL, created_ms INTEGER NOT NULL, deadline_ms INTEGER NOT NULL, lease_ms INTEGER, fence INTEGER NOT NULL DEFAULT 0, local_ref TEXT, UNIQUE(device,request_key),CHECK(deadline_ms>created_ms));
+CREATE INDEX ready ON task(state,priority,created_ms);
+CREATE TABLE dependency(child TEXT REFERENCES task,parent TEXT REFERENCES task,PRIMARY KEY(child,parent),CHECK(child<>parent)) WITHOUT ROWID;
+CREATE TABLE approval(id TEXT PRIMARY KEY NOT NULL, task TEXT NOT NULL REFERENCES task, digest TEXT NOT NULL, version INTEGER NOT NULL, expires_ms INTEGER NOT NULL, used_ms INTEGER, CHECK(used_ms IS NULL OR used_ms<expires_ms));
+CREATE TABLE effect(id TEXT PRIMARY KEY NOT NULL, task TEXT NOT NULL REFERENCES task, step INTEGER NOT NULL, target_digest TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('prepared','dispatched','unknown','verified','failed')),receipt_ref TEXT, UNIQUE(task,step));
+CREATE TABLE event(id TEXT PRIMARY KEY NOT NULL, task TEXT NOT NULL REFERENCES task, seq INTEGER NOT NULL, kind TEXT NOT NULL, time_ms INTEGER NOT NULL, reason_code TEXT NOT NULL, UNIQUE(task,seq));
+CREATE TABLE outbox(id TEXT PRIMARY KEY NOT NULL REFERENCES event, tries INTEGER NOT NULL DEFAULT 0, next_ms INTEGER NOT NULL, ack_ms INTEGER);
+CREATE TABLE inbox(origin TEXT NOT NULL, event_id TEXT NOT NULL, applied_ms INTEGER NOT NULL,PRIMARY KEY(origin,event_id)) WITHOUT ROWID;
+CREATE TABLE budget(month TEXT PRIMARY KEY NOT NULL, cap INTEGER NOT NULL DEFAULT 0, spent INTEGER NOT NULL DEFAULT 0, reserved INTEGER NOT NULL DEFAULT 0, CHECK(min(cap,spent,reserved)>=0 AND spent+reserved<=cap));
+CREATE TABLE reservation(id TEXT PRIMARY KEY NOT NULL, month TEXT NOT NULL REFERENCES budget, task TEXT NOT NULL REFERENCES task, amount INTEGER NOT NULL CHECK(amount>=0), state TEXT NOT NULL CHECK(state IN ('held','settled','released','unknown')));
+CREATE TABLE source(id TEXT PRIMARY KEY NOT NULL, origin_ref TEXT, observed_ms INTEGER NOT NULL, allow_store INTEGER NOT NULL CHECK(allow_store IN (0,1)), allow_train INTEGER NOT NULL DEFAULT 0 CHECK(allow_train IN (0,1)), expires_ms INTEGER);
+CREATE TABLE memory(id TEXT PRIMARY KEY NOT NULL, source_id TEXT NOT NULL REFERENCES source ON DELETE CASCADE, kind TEXT NOT NULL, subject_ref TEXT NOT NULL, fact_ref TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('candidate','active','disputed','expired','withdrawn')), score REAL CHECK(score BETWEEN 0 AND 1), supersedes TEXT REFERENCES memory ON DELETE SET NULL, expires_ms INTEGER);
+CREATE TRIGGER deny_store BEFORE INSERT ON memory WHEN NOT EXISTS(SELECT 1 FROM source WHERE id=NEW.source_id AND allow_store=1) BEGIN SELECT RAISE(ABORT,'storage denied'); END;
+CREATE TABLE learning(id TEXT PRIMARY KEY NOT NULL, source_id TEXT NOT NULL REFERENCES source ON DELETE CASCADE, stage TEXT NOT NULL, cursor_ref TEXT, retry_ms INTEGER, attempts INTEGER NOT NULL DEFAULT 0, lease_ms INTEGER, fingerprint TEXT NOT NULL UNIQUE);
+CREATE TABLE evaluation(id TEXT PRIMARY KEY NOT NULL, suite TEXT NOT NULL, version TEXT NOT NULL, metric TEXT NOT NULL, value REAL NOT NULL, n INTEGER NOT NULL, at_ms INTEGER NOT NULL);
+CREATE TABLE feedback(id TEXT PRIMARY KEY NOT NULL, component TEXT NOT NULL, issue TEXT NOT NULL, evidence_ref TEXT NOT NULL, cause TEXT, severity TEXT NOT NULL, occurrences INTEGER, total INTEGER, impact TEXT, suggestion TEXT, acceptance TEXT, status TEXT NOT NULL);
+CREATE TABLE schedule(id TEXT PRIMARY KEY NOT NULL, owner TEXT NOT NULL REFERENCES device, zone TEXT NOT NULL, local_rule TEXT NOT NULL, next_ms INTEGER, revision INTEGER NOT NULL, payload_ref TEXT);
+CREATE TABLE artifact(id TEXT PRIMARY KEY NOT NULL, kind TEXT NOT NULL, digest TEXT NOT NULL, license_ref TEXT NOT NULL, parent TEXT REFERENCES artifact, benchmark_ref TEXT, approved_ms INTEGER);
+CREATE TABLE tombstone(id TEXT PRIMARY KEY NOT NULL, revision INTEGER NOT NULL, at_ms INTEGER NOT NULL);

@@ -1,0 +1,126 @@
+<svg 
+ viewBox="0.00 0.00 449.00 551.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="flow-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 533)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-533 431,-533 431,18 -18,18"/>
+<!-- a -->
+<g id="flow-node1" class="node">
+<title>a</title>
+<path fill="white" stroke="#b0c9d2" d="M168,-515C168,-515 12,-515 12,-515 6,-515 0,-509 0,-503 0,-503 0,-491 0,-491 0,-485 6,-479 12,-479 12,-479 168,-479 168,-479 174,-479 180,-485 180,-491 180,-491 180,-503 180,-503 180,-509 174,-515 168,-515"/>
+<text text-anchor="middle" x="90" y="-493.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Voice · local VAD and ASR</text>
+</g>
+<!-- c -->
+<g id="flow-node3" class="node">
+<title>c</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M296.5,-436C296.5,-436 95.5,-436 95.5,-436 89.5,-436 83.5,-430 83.5,-424 83.5,-424 83.5,-412 83.5,-412 83.5,-406 89.5,-400 95.5,-400 95.5,-400 296.5,-400 296.5,-400 302.5,-400 308.5,-406 308.5,-412 308.5,-412 308.5,-424 308.5,-424 308.5,-430 302.5,-436 296.5,-436"/>
+<text text-anchor="middle" x="196" y="-414.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Time + window + screen revision</text>
+</g>
+<!-- a&#45;&gt;c -->
+<g id="flow-edge1" class="edge">
+<title>a&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M113.52,-478.91C129.31,-467.45 150.2,-452.27 167.01,-440.06"/>
+<polygon fill="#568895" stroke="#568895" points="168.62,-441.7 172.54,-436.04 165.94,-438.02 168.62,-441.7"/>
+</g>
+<!-- b -->
+<g id="flow-node2" class="node">
+<title>b</title>
+<path fill="white" stroke="#b0c9d2" d="M400,-515C400,-515 206,-515 206,-515 200,-515 194,-509 194,-503 194,-503 194,-491 194,-491 194,-485 200,-479 206,-479 206,-479 400,-479 400,-479 406,-479 412,-485 412,-491 412,-491 412,-503 412,-503 412,-509 406,-515 400,-515"/>
+<text text-anchor="middle" x="303" y="-493.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Screen · consent and exclusions</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="flow-edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M279.25,-478.91C263.32,-467.45 242.23,-452.27 225.26,-440.06"/>
+<polygon fill="#568895" stroke="#568895" points="226.29,-437.99 219.68,-436.04 223.63,-441.68 226.29,-437.99"/>
+<text text-anchor="middle" x="304" y="-455" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> nodes or local OCR</text>
+</g>
+<!-- d -->
+<g id="flow-node4" class="node">
+<title>d</title>
+<path fill="white" stroke="#b0c9d2" d="M258.5,-367C258.5,-367 133.5,-367 133.5,-367 127.5,-367 121.5,-361 121.5,-355 121.5,-355 121.5,-343 121.5,-343 121.5,-337 127.5,-331 133.5,-331 133.5,-331 258.5,-331 258.5,-331 264.5,-331 270.5,-337 270.5,-343 270.5,-343 270.5,-355 270.5,-355 270.5,-361 264.5,-367 258.5,-367"/>
+<text text-anchor="middle" x="196" y="-345.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local rules or model</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="flow-edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#568895" d="M196,-399.75C196,-391.91 196,-382.52 196,-374.01"/>
+<polygon fill="#568895" stroke="#568895" points="198.28,-373.93 196,-367.43 193.73,-373.93 198.28,-373.93"/>
+</g>
+<!-- e -->
+<g id="flow-node5" class="node">
+<title>e</title>
+<path fill="white" stroke="#b0c9d2" d="M217.5,-236C217.5,-236 106.5,-236 106.5,-236 100.5,-236 94.5,-230 94.5,-224 94.5,-224 94.5,-212 94.5,-212 94.5,-206 100.5,-200 106.5,-200 106.5,-200 217.5,-200 217.5,-200 223.5,-200 229.5,-206 229.5,-212 229.5,-212 229.5,-224 229.5,-224 229.5,-230 223.5,-236 217.5,-236"/>
+<text text-anchor="middle" x="162" y="-214.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Resolve ambiguity</text>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="flow-edge4" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M187.29,-330.83C185,-325.82 182.69,-320.27 181,-315 173.28,-290.98 168.12,-262.53 165.15,-242.86"/>
+<polygon fill="#568895" stroke="#568895" points="167.38,-242.4 164.19,-236.3 162.88,-243.06 167.38,-242.4"/>
+<text text-anchor="middle" x="205.5" y="-307" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> uncertain</text>
+</g>
+<!-- f -->
+<g id="flow-node6" class="node">
+<title>f</title>
+<path fill="white" stroke="#b0c9d2" d="M361.5,-288C361.5,-288 196.5,-288 196.5,-288 190.5,-288 184.5,-282 184.5,-276 184.5,-276 184.5,-264 184.5,-264 184.5,-258 190.5,-252 196.5,-252 196.5,-252 361.5,-252 361.5,-252 367.5,-252 373.5,-258 373.5,-264 373.5,-264 373.5,-276 373.5,-276 373.5,-282 367.5,-288 361.5,-288"/>
+<text text-anchor="middle" x="279" y="-266.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Policy and live target check</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g id="flow-edge5" class="edge">
+<title>d&#45;&gt;f</title>
+<path fill="none" stroke="#568895" d="M214.42,-330.91C226.56,-319.65 242.57,-304.8 255.61,-292.7"/>
+<polygon fill="#568895" stroke="#568895" points="257.41,-294.13 260.63,-288.04 254.32,-290.79 257.41,-294.13"/>
+<text text-anchor="middle" x="284" y="-307" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> proposed action</text>
+</g>
+<!-- i -->
+<g id="flow-node9" class="node">
+<title>i</title>
+<path fill="white" stroke="#b0c9d2" d="M342,-36C342,-36 150,-36 150,-36 144,-36 138,-30 138,-24 138,-24 138,-12 138,-12 138,-6 144,0 150,0 150,0 342,0 342,0 348,0 354,-6 354,-12 354,-12 354,-24 354,-24 354,-30 348,-36 342,-36"/>
+<text text-anchor="middle" x="246" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Speak result + redacted receipt</text>
+</g>
+<!-- e&#45;&gt;i -->
+<g id="flow-edge9" class="edge">
+<title>e&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M159.43,-199.66C156.01,-170.53 152.9,-110.85 177,-69 183.79,-57.21 194.6,-47.44 205.67,-39.76"/>
+<polygon fill="#568895" stroke="#568895" points="206.95,-41.64 211.11,-36.16 204.44,-37.85 206.95,-41.64"/>
+<text text-anchor="middle" x="177" y="-124" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> clarify</text>
+</g>
+<!-- g -->
+<g id="flow-node7" class="node">
+<title>g</title>
+<path fill="white" stroke="#b0c9d2" d="M292,-184C292,-184 208,-184 208,-184 202,-184 196,-178 196,-172 196,-172 196,-160 196,-160 196,-154 202,-148 208,-148 208,-148 292,-148 292,-148 298,-148 304,-154 304,-160 304,-160 304,-172 304,-172 304,-178 298,-184 292,-184"/>
+<text text-anchor="middle" x="250" y="-162.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Execute once</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g id="flow-edge6" class="edge">
+<title>f&#45;&gt;g</title>
+<path fill="none" stroke="#568895" d="M270.3,-251.82C268.01,-246.81 265.71,-241.27 264,-236 259.22,-221.25 255.74,-204.17 253.44,-190.69"/>
+<polygon fill="#568895" stroke="#568895" points="255.64,-190.05 252.35,-184.01 251.15,-190.79 255.64,-190.05"/>
+<text text-anchor="middle" x="291.5" y="-215.5" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> authorized</text>
+</g>
+<!-- f&#45;&gt;i -->
+<g id="flow-edge10" class="edge">
+<title>f&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M305.92,-251.71C310.81,-247.22 315.24,-241.95 318,-236 331.82,-206.2 360.95,-156.55 315,-69 308.79,-57.18 298.39,-47.47 287.51,-39.87"/>
+<polygon fill="#568895" stroke="#568895" points="288.48,-37.78 281.8,-36.08 285.96,-41.57 288.48,-37.78"/>
+<text text-anchor="middle" x="375" y="-124" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> denied or stale</text>
+</g>
+<!-- h -->
+<g id="flow-node8" class="node">
+<title>h</title>
+<path fill="white" stroke="#b0c9d2" d="M295.5,-105C295.5,-105 196.5,-105 196.5,-105 190.5,-105 184.5,-99 184.5,-93 184.5,-93 184.5,-81 184.5,-81 184.5,-75 190.5,-69 196.5,-69 196.5,-69 295.5,-69 295.5,-69 301.5,-69 307.5,-75 307.5,-81 307.5,-81 307.5,-93 307.5,-93 307.5,-99 301.5,-105 295.5,-105"/>
+<text text-anchor="middle" x="246" y="-83.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Read back state</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="flow-edge7" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M249.11,-147.91C248.56,-137.24 247.84,-123.36 247.23,-111.65"/>
+<polygon fill="#568895" stroke="#568895" points="249.49,-111.41 246.89,-105.04 244.95,-111.65 249.49,-111.41"/>
+</g>
+<!-- h&#45;&gt;i -->
+<g id="flow-edge8" class="edge">
+<title>h&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M246,-68.75C246,-60.91 246,-51.52 246,-43.01"/>
+<polygon fill="#568895" stroke="#568895" points="248.28,-42.93 246,-36.43 243.73,-42.93 248.28,-42.93"/>
+</g>
+</g>
+</svg>

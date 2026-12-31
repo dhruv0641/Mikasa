@@ -1,0 +1,121 @@
+<svg 
+ viewBox="0.00 0.00 453.50 358.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="modules-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 340)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-340 435.5,-340 435.5,18 -18,18"/>
+<!-- app -->
+<g id="modules-node1" class="node">
+<title>app</title>
+<path fill="white" stroke="#b0c9d2" d="M334,-322C334,-322 94,-322 94,-322 88,-322 82,-316 82,-310 82,-310 82,-298 82,-298 82,-292 88,-286 94,-286 94,-286 334,-286 334,-286 340,-286 346,-292 346,-298 346,-298 346,-310 346,-310 346,-316 340,-322 334,-322"/>
+<text text-anchor="middle" x="214" y="-300.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Android · desktop · browser · dashboard</text>
+</g>
+<!-- api -->
+<g id="modules-node2" class="node">
+<title>api</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M307.5,-253C307.5,-253 120.5,-253 120.5,-253 114.5,-253 108.5,-247 108.5,-241 108.5,-241 108.5,-229 108.5,-229 108.5,-223 114.5,-217 120.5,-217 120.5,-217 307.5,-217 307.5,-217 313.5,-217 319.5,-223 319.5,-229 319.5,-229 319.5,-241 319.5,-241 319.5,-247 313.5,-253 307.5,-253"/>
+<text text-anchor="middle" x="214" y="-231.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Gateway · sessions · admission</text>
+</g>
+<!-- app&#45;&gt;api -->
+<g id="modules-edge1" class="edge">
+<title>app&#45;&gt;api</title>
+<path fill="none" stroke="#568895" d="M214,-285.75C214,-277.91 214,-268.52 214,-260.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-259.93 214,-253.43 211.73,-259.93 216.28,-259.93"/>
+</g>
+<!-- core -->
+<g id="modules-node3" class="node">
+<title>core</title>
+<path fill="white" stroke="#b0c9d2" d="M311,-184C311,-184 117,-184 117,-184 111,-184 105,-178 105,-172 105,-172 105,-160 105,-160 105,-154 111,-148 117,-148 117,-148 311,-148 311,-148 317,-148 323,-154 323,-160 323,-160 323,-172 323,-172 323,-178 317,-184 311,-184"/>
+<text text-anchor="middle" x="214" y="-162.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Task graph · leases · verification</text>
+</g>
+<!-- api&#45;&gt;core -->
+<g id="modules-edge2" class="edge">
+<title>api&#45;&gt;core</title>
+<path fill="none" stroke="#568895" d="M214,-216.75C214,-208.91 214,-199.52 214,-191.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-190.93 214,-184.43 211.73,-190.93 216.28,-190.93"/>
+</g>
+<!-- plan -->
+<g id="modules-node4" class="node">
+<title>plan</title>
+<path fill="white" stroke="#b0c9d2" d="M140,-115C140,-115 12,-115 12,-115 6,-115 0,-109 0,-103 0,-103 0,-91 0,-91 0,-85 6,-79 12,-79 12,-79 140,-79 140,-79 146,-79 152,-85 152,-91 152,-91 152,-103 152,-103 152,-109 146,-115 140,-115"/>
+<text text-anchor="middle" x="76" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Planner and retrieval</text>
+</g>
+<!-- core&#45;&gt;plan -->
+<g id="modules-edge3" class="edge">
+<title>core&#45;&gt;plan</title>
+<path fill="none" stroke="#568895" d="M178.82,-147.92C160,-138.78 136.73,-127.48 117.09,-117.95"/>
+<polygon fill="#568895" stroke="#568895" points="117.96,-115.84 111.12,-115.05 115.97,-119.93 117.96,-115.84"/>
+</g>
+<!-- port -->
+<g id="modules-node5" class="node">
+<title>port</title>
+<path fill="white" stroke="#b0c9d2" d="M250,-115C250,-115 178,-115 178,-115 172,-115 166,-109 166,-103 166,-103 166,-91 166,-91 166,-85 172,-79 178,-79 178,-79 250,-79 250,-79 256,-79 262,-85 262,-91 262,-91 262,-103 262,-103 262,-109 256,-115 250,-115"/>
+<text text-anchor="middle" x="214" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Typed ports</text>
+</g>
+<!-- core&#45;&gt;port -->
+<g id="modules-edge4" class="edge">
+<title>core&#45;&gt;port</title>
+<path fill="none" stroke="#568895" d="M214,-147.75C214,-139.91 214,-130.52 214,-122.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-121.93 214,-115.43 211.73,-121.93 216.28,-121.93"/>
+</g>
+<!-- policy -->
+<g id="modules-node6" class="node">
+<title>policy</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M405.5,-115C405.5,-115 288.5,-115 288.5,-115 282.5,-115 276.5,-109 276.5,-103 276.5,-103 276.5,-91 276.5,-91 276.5,-85 282.5,-79 288.5,-79 288.5,-79 405.5,-79 405.5,-79 411.5,-79 417.5,-85 417.5,-91 417.5,-91 417.5,-103 417.5,-103 417.5,-109 411.5,-115 405.5,-115"/>
+<text text-anchor="middle" x="347" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local policy engine</text>
+</g>
+<!-- core&#45;&gt;policy -->
+<g id="modules-edge5" class="edge">
+<title>core&#45;&gt;policy</title>
+<path fill="none" stroke="#568895" d="M247.91,-147.92C265.88,-138.86 288.08,-127.68 306.91,-118.19"/>
+<polygon fill="#568895" stroke="#568895" points="308.37,-120.01 313.16,-115.05 306.33,-115.94 308.37,-120.01"/>
+</g>
+<!-- llm -->
+<g id="modules-node7" class="node">
+<title>llm</title>
+<path fill="white" stroke="#b0c9d2" d="M106,-36C106,-36 16,-36 16,-36 10,-36 4,-30 4,-24 4,-24 4,-12 4,-12 4,-6 10,0 16,0 16,0 106,0 106,0 112,0 118,-6 118,-12 118,-12 118,-24 118,-24 118,-30 112,-36 106,-36"/>
+<text text-anchor="middle" x="61" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Model adapter</text>
+</g>
+<!-- plan&#45;&gt;llm -->
+<g id="modules-edge6" class="edge">
+<title>plan&#45;&gt;llm</title>
+<path fill="none" stroke="#568895" d="M72.67,-78.91C70.59,-68.24 67.89,-54.36 65.61,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="67.8,-41.99 64.32,-36.04 63.33,-42.86 67.8,-41.99"/>
+</g>
+<!-- db -->
+<g id="modules-node8" class="node">
+<title>db</title>
+<path fill="white" stroke="#b0c9d2" d="M256,-36C256,-36 144,-36 144,-36 138,-36 132,-30 132,-24 132,-24 132,-12 132,-12 132,-6 138,0 144,0 144,0 256,0 256,0 262,0 268,-6 268,-12 268,-12 268,-24 268,-24 268,-30 262,-36 256,-36"/>
+<text text-anchor="middle" x="200" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">SQLite and outbox</text>
+</g>
+<!-- plan&#45;&gt;db -->
+<g id="modules-edge10" class="edge">
+<title>plan&#45;&gt;db</title>
+<path fill="none" stroke="#568895" d="M103.52,-78.91C122.22,-67.3 147.06,-51.87 166.85,-39.58"/>
+<polygon fill="#568895" stroke="#568895" points="168.24,-41.4 172.56,-36.04 165.84,-37.54 168.24,-41.4"/>
+</g>
+<!-- port&#45;&gt;db -->
+<g id="modules-edge7" class="edge">
+<title>port&#45;&gt;db</title>
+<path fill="none" stroke="#568895" d="M210.89,-78.91C208.95,-68.24 206.43,-54.36 204.3,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="206.5,-42.03 203.1,-36.04 202.02,-42.84 206.5,-42.03"/>
+</g>
+<!-- tools -->
+<g id="modules-node9" class="node">
+<title>tools</title>
+<path fill="white" stroke="#b0c9d2" d="M400,-36C400,-36 294,-36 294,-36 288,-36 282,-30 282,-24 282,-24 282,-12 282,-12 282,-6 288,0 294,0 294,0 400,0 400,0 406,0 412,-6 412,-12 412,-12 412,-24 412,-24 412,-30 406,-36 400,-36"/>
+<text text-anchor="middle" x="347" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Device executors</text>
+</g>
+<!-- port&#45;&gt;tools -->
+<g id="modules-edge9" class="edge">
+<title>port&#45;&gt;tools</title>
+<path fill="none" stroke="#568895" d="M243.52,-78.91C263.66,-67.25 290.45,-51.74 311.72,-39.42"/>
+<polygon fill="#568895" stroke="#568895" points="313.08,-41.27 317.57,-36.04 310.8,-37.33 313.08,-41.27"/>
+</g>
+<!-- policy&#45;&gt;tools -->
+<g id="modules-edge8" class="edge">
+<title>policy&#45;&gt;tools</title>
+<path fill="none" stroke="#568895" d="M347,-78.91C347,-68.24 347,-54.36 347,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="349.28,-42.54 347,-36.04 344.73,-42.54 349.28,-42.54"/>
+<text text-anchor="middle" x="378" y="-55" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> bound grant</text>
+</g>
+</g>
+</svg>

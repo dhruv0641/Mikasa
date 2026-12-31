@@ -1,0 +1,1 @@
+date,host_class,os_build,power_profile,runtime_commit,model_revision,file_checksum,quantization,template,context_len,threads,gpu_layers,clients,prompt_len,generation_len,cold_start_ms,prefill_tps,decode_tps,n,failed,valid,correct,ttft_p50_ms,ttft_p95_ms,ttft_p99_ms,finish_p95_ms,rss_peak_mib,vram_peak_mib,wall_watts,notes

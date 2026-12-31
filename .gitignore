@@ -1,0 +1,16 @@
+/.local/
+/.venv*/
+.env
+.env.*
+*.gguf
+*.safetensors
+*.log
+*.db*
+*.sqlite*
+*.pem
+*.key
+*.pfx
+*.jks
+__pycache__/
+.pytest_cache/
+/artifacts/

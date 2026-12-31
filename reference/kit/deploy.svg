@@ -1,0 +1,107 @@
+<svg 
+ viewBox="0.00 0.00 461.00 317.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="deploy-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 299)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-299 443,-299 443,18 -18,18"/>
+<!-- U -->
+<g id="deploy-node1" class="node">
+<title>U</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M293.5,-281C293.5,-281 120.5,-281 120.5,-281 114.5,-281 108.5,-275 108.5,-269 108.5,-269 108.5,-257 108.5,-257 108.5,-251 114.5,-245 120.5,-245 120.5,-245 293.5,-245 293.5,-245 299.5,-245 305.5,-251 305.5,-257 305.5,-257 305.5,-269 305.5,-269 305.5,-275 299.5,-281 293.5,-281"/>
+<text text-anchor="middle" x="207" y="-259.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Owner · 2FA + paired device</text>
+</g>
+<!-- A -->
+<g id="deploy-node2" class="node">
+<title>A</title>
+<path fill="white" stroke="#b0c9d2" d="M157.5,-212C157.5,-212 18.5,-212 18.5,-212 12.5,-212 6.5,-206 6.5,-200 6.5,-200 6.5,-182 6.5,-182 6.5,-176 12.5,-170 18.5,-170 18.5,-170 157.5,-170 157.5,-170 163.5,-170 169.5,-176 169.5,-182 169.5,-182 169.5,-200 169.5,-200 169.5,-206 163.5,-212 157.5,-212"/>
+<text text-anchor="middle" x="88" y="-194.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">OnePlus 12</text>
+<text text-anchor="middle" x="88" y="-181.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Audio · screen · alarms</text>
+</g>
+<!-- U&#45;&gt;A -->
+<g id="deploy-edge1" class="edge">
+<title>U&#45;&gt;A</title>
+<path fill="none" stroke="#568895" d="M177.89,-244.88C162.94,-236.08 144.48,-225.23 128.19,-215.64"/>
+<polygon fill="#568895" stroke="#568895" points="129.06,-213.51 122.3,-212.18 126.75,-217.43 129.06,-213.51"/>
+</g>
+<!-- B -->
+<g id="deploy-node3" class="node">
+<title>B</title>
+<path fill="white" stroke="#b0c9d2" d="M398.5,-212C398.5,-212 257.5,-212 257.5,-212 251.5,-212 245.5,-206 245.5,-200 245.5,-200 245.5,-182 245.5,-182 245.5,-176 251.5,-170 257.5,-170 257.5,-170 398.5,-170 398.5,-170 404.5,-170 410.5,-176 410.5,-182 410.5,-182 410.5,-200 410.5,-200 410.5,-206 404.5,-212 398.5,-212"/>
+<text text-anchor="middle" x="328" y="-194.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Dell G15</text>
+<text text-anchor="middle" x="328" y="-181.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Private brain · memory</text>
+</g>
+<!-- U&#45;&gt;B -->
+<g id="deploy-edge2" class="edge">
+<title>U&#45;&gt;B</title>
+<path fill="none" stroke="#568895" d="M236.6,-244.88C251.8,-236.08 270.57,-225.23 287.13,-215.64"/>
+<polygon fill="#568895" stroke="#568895" points="288.63,-217.4 293.12,-212.18 286.36,-213.46 288.63,-217.4"/>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="deploy-edge3" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#568895" d="M176.24,-191C196.64,-191 218.37,-191 238.82,-191"/>
+<polygon fill="#568895" stroke="#568895" points="176.09,-188.73 169.59,-191 176.09,-193.28 176.09,-188.73"/>
+<polygon fill="#568895" stroke="#568895" points="238.91,-193.28 245.41,-191 238.91,-188.73 238.91,-193.28"/>
+<text text-anchor="middle" x="207.5" y="-197" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> Private link </text>
+</g>
+<!-- C -->
+<g id="deploy-node4" class="node">
+<title>C</title>
+<path fill="#e2ecff" stroke="#b0c9d2" d="M336.5,-127C336.5,-127 201.5,-127 201.5,-127 195.5,-127 189.5,-121 189.5,-115 189.5,-115 189.5,-97 189.5,-97 189.5,-91 195.5,-85 201.5,-85 201.5,-85 336.5,-85 336.5,-85 342.5,-85 348.5,-91 348.5,-97 348.5,-97 348.5,-115 348.5,-115 348.5,-121 342.5,-127 336.5,-127"/>
+<text text-anchor="middle" x="269" y="-109.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Mumbai A1</text>
+<text text-anchor="middle" x="269" y="-96.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Public jobs · scheduler</text>
+</g>
+<!-- A&#45;&gt;C -->
+<g id="deploy-edge5" class="edge">
+<title>A&#45;&gt;C</title>
+<path fill="none" stroke="#568895" d="M131.82,-169.91C158.17,-157.82 191.81,-142.4 219.18,-129.85"/>
+<polygon fill="#568895" stroke="#568895" points="220.32,-131.83 225.28,-127.05 218.42,-127.69 220.32,-131.83"/>
+<text text-anchor="middle" x="227.5" y="-146" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> public fallback</text>
+</g>
+<!-- E -->
+<g id="deploy-node6" class="node">
+<title>E</title>
+<path fill="white" stroke="#b0c9d2" d="M164,-127C164,-127 12,-127 12,-127 6,-127 0,-121 0,-115 0,-115 0,-97 0,-97 0,-91 6,-85 12,-85 12,-85 164,-85 164,-85 170,-85 176,-91 176,-97 176,-97 176,-115 176,-115 176,-121 170,-127 164,-127"/>
+<text text-anchor="middle" x="88" y="-109.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local apps and files</text>
+<text text-anchor="middle" x="88" y="-96.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Policy checked on device</text>
+</g>
+<!-- A&#45;&gt;E -->
+<g id="deploy-edge8" class="edge">
+<title>A&#45;&gt;E</title>
+<path fill="none" stroke="#568895" d="M88,-169.91C88,-159.08 88,-145.57 88,-133.85"/>
+<polygon fill="#568895" stroke="#568895" points="90.28,-133.69 88,-127.19 85.73,-133.69 90.28,-133.69"/>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="deploy-edge4" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#568895" d="M313.72,-169.91C305.73,-158.67 295.7,-144.56 287.16,-132.55"/>
+<polygon fill="#568895" stroke="#568895" points="288.98,-131.17 283.36,-127.19 285.27,-133.81 288.98,-131.17"/>
+<text text-anchor="middle" x="332.5" y="-146" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> filtered jobs</text>
+</g>
+<!-- D -->
+<g id="deploy-node5" class="node">
+<title>D</title>
+<path fill="white" stroke="#b0c9d2" d="M391,-42C391,-42 253,-42 253,-42 247,-42 241,-36 241,-30 241,-30 241,-12 241,-12 241,-6 247,0 253,0 253,0 391,0 391,0 397,0 403,-6 403,-12 403,-12 403,-30 403,-30 403,-36 397,-42 391,-42"/>
+<text text-anchor="middle" x="322" y="-24.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Eligible services</text>
+<text text-anchor="middle" x="322" y="-11.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Public or sanitized only</text>
+</g>
+<!-- B&#45;&gt;D -->
+<g id="deploy-edge7" class="edge">
+<title>B&#45;&gt;D</title>
+<path fill="none" stroke="#568895" d="M353.65,-169.66C357.87,-165 361.63,-159.72 364,-154 380.33,-114.58 381.83,-96.76 364,-58 362.21,-54.11 359.77,-50.48 356.95,-47.14"/>
+<polygon fill="#568895" stroke="#568895" points="358.37,-45.32 352.27,-42.13 355.05,-48.43 358.37,-45.32"/>
+<text text-anchor="middle" x="400.5" y="-103.5" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> cost gate</text>
+</g>
+<!-- B&#45;&gt;E -->
+<g id="deploy-edge9" class="edge">
+<title>B&#45;&gt;E</title>
+<path fill="none" stroke="#568895" d="M293.48,-169.94C276.58,-160.75 255.67,-150.3 236,-143 225.24,-139 204.75,-133.58 182.37,-128.15"/>
+<polygon fill="#568895" stroke="#568895" points="182.86,-125.93 176.01,-126.62 181.8,-130.35 182.86,-125.93"/>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="deploy-edge6" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#568895" d="M267.12,-84.71C267.19,-76 268.51,-66 273,-58 275.34,-53.82 278.39,-49.99 281.83,-46.52"/>
+<polygon fill="#568895" stroke="#568895" points="283.49,-48.09 286.72,-42.01 280.4,-44.75 283.49,-48.09"/>
+<text text-anchor="middle" x="319" y="-61" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> eligible free reads</text>
+</g>
+</g>
+</svg>

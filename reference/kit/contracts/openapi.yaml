@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info: {title: MIKASA control interface, version: 0.1.0}
+servers: [{url: 'https://device.invalid/v1'}]
+security: [{device: [], session: []}]
+paths:
+  /tasks:
+    post:
+      operationId: queueTask
+      parameters:
+        - {name: Idempotency-Key, in: header, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [target, op, args_ref, deadline_ms]
+              properties:
+                target: {type: string, format: uuid}
+                op: {enum: [alarm.set, reminder.set, chat.reply, message.draft, message.send, mail.send, screen.explain, research.lookup, app.open, file.read, file.write, file.upload]}
+                args_ref: {type: string, format: uuid}
+                deadline_ms: {type: integer, minimum: 1}
+      responses:
+        '202': {description: Durable admission, content: {application/json: {schema: {$ref: '#/components/schemas/Task'}}}}
+        '409': {description: Replay with different digest}
+        '403': {description: Forbidden}
+        '422': {description: Invalid parameters}
+        '429': {description: Quota exhausted}
+  /tasks/{id}:
+    parameters: [{$ref: '#/components/parameters/id'}]
+    get:
+      operationId: getTask
+      responses:
+        '200': {description: Current state, content: {application/json: {schema: {$ref: '#/components/schemas/Task'}}}}
+        '404': {description: Missing or inaccessible}
+    delete:
+      operationId: cancelTask
+      responses:
+        '202': {description: Cancellation requested}
+        '409': {description: Effect already dispatched}
+  /approvals/{id}:
+    parameters: [{$ref: '#/components/parameters/id'}]
+    post:
+      operationId: decide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [decision, digest, assertion_ref]
+              properties:
+                decision: {enum: [approve, deny]}
+                digest: {type: string, pattern: '^[a-f0-9]{64}$'}
+                assertion_ref: {type: string, format: uuid}
+      responses:
+        '204': {description: Accepted once}
+        '409': {description: Expired or changed action}
+        '403': {description: Invalid proof}
+  /stop:
+    post:
+      operationId: freeze
+      responses:
+        '202': {description: Local freeze committed and propagation queued}
+components:
+  securitySchemes:
+    device: {type: mutualTLS}
+    session: {type: http, scheme: bearer}
+  parameters:
+    id: {in: path, name: id, required: true, schema: {type: string, format: uuid}}
+  schemas:
+    Task:
+      type: object
+      additionalProperties: false
+      required: [id, state, policy_version]
+      properties:
+        id: {type: string, format: uuid}
+        state: {enum: [ready, leased, waiting, approved, dispatched, unknown, verified, failed, cancelled, expired]}
+        policy_version: {type: integer, minimum: 1}

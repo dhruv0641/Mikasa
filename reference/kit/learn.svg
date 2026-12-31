@@ -1,0 +1,111 @@
+<svg 
+ viewBox="0.00 0.00 390.00 506.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="learn-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 488)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-488 372,-488 372,18 -18,18"/>
+<!-- a -->
+<g id="learn-node1" class="node">
+<title>a</title>
+<path fill="white" stroke="#b0c9d2" d="M264.5,-470C264.5,-470 176.5,-470 176.5,-470 170.5,-470 164.5,-464 164.5,-458 164.5,-458 164.5,-446 164.5,-446 164.5,-440 170.5,-434 176.5,-434 176.5,-434 264.5,-434 264.5,-434 270.5,-434 276.5,-440 276.5,-446 276.5,-446 276.5,-458 276.5,-458 276.5,-464 270.5,-470 264.5,-470"/>
+<text text-anchor="middle" x="220.5" y="-448.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Eligible source</text>
+</g>
+<!-- b -->
+<g id="learn-node2" class="node">
+<title>b</title>
+<path fill="white" stroke="#b0c9d2" d="M315,-401C315,-401 126,-401 126,-401 120,-401 114,-395 114,-389 114,-389 114,-377 114,-377 114,-371 120,-365 126,-365 126,-365 315,-365 315,-365 321,-365 327,-371 327,-377 327,-377 327,-389 327,-389 327,-395 321,-401 315,-401"/>
+<text text-anchor="middle" x="220.5" y="-379.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Rights check and deduplication</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="learn-edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#568895" d="M220.5,-433.75C220.5,-425.91 220.5,-416.52 220.5,-408.01"/>
+<polygon fill="#568895" stroke="#568895" points="222.78,-407.93 220.5,-401.43 218.23,-407.93 222.78,-407.93"/>
+</g>
+<!-- c -->
+<g id="learn-node3" class="node">
+<title>c</title>
+<path fill="white" stroke="#b0c9d2" d="M234.5,-332C234.5,-332 84.5,-332 84.5,-332 78.5,-332 72.5,-326 72.5,-320 72.5,-320 72.5,-308 72.5,-308 72.5,-302 78.5,-296 84.5,-296 84.5,-296 234.5,-296 234.5,-296 240.5,-296 246.5,-302 246.5,-308 246.5,-308 246.5,-320 246.5,-320 246.5,-326 240.5,-332 234.5,-332"/>
+<text text-anchor="middle" x="159.5" y="-310.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Sequential nightly queue</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="learn-edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M204.79,-364.75C197.17,-356.37 187.91,-346.21 179.76,-337.26"/>
+<polygon fill="#568895" stroke="#568895" points="181.43,-335.7 175.37,-332.43 178.06,-338.77 181.43,-335.7"/>
+</g>
+<!-- e -->
+<g id="learn-node5" class="node">
+<title>e</title>
+<path fill="white" stroke="#b0c9d2" d="M342,-174C342,-174 209,-174 209,-174 203,-174 197,-168 197,-162 197,-162 197,-150 197,-150 197,-144 203,-138 209,-138 209,-138 342,-138 342,-138 348,-138 354,-144 354,-150 354,-150 354,-162 354,-162 354,-168 348,-174 342,-174"/>
+<text text-anchor="middle" x="275.5" y="-152.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Quarantine or discard</text>
+</g>
+<!-- b&#45;&gt;e -->
+<g id="learn-edge4" class="edge">
+<title>b&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M234.88,-364.57C241.65,-355.42 249.17,-343.71 253.5,-332 272.54,-280.52 275.7,-215.33 275.89,-180.88"/>
+<polygon fill="#568895" stroke="#568895" points="278.16,-180.5 275.89,-174 273.61,-180.5 278.16,-180.5"/>
+<text text-anchor="middle" x="294.5" y="-272" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> restricted</text>
+</g>
+<!-- d -->
+<g id="learn-node4" class="node">
+<title>d</title>
+<path fill="white" stroke="#b0c9d2" d="M241.5,-253C241.5,-253 33.5,-253 33.5,-253 27.5,-253 21.5,-247 21.5,-241 21.5,-241 21.5,-229 21.5,-229 21.5,-223 27.5,-217 33.5,-217 33.5,-217 241.5,-217 241.5,-217 247.5,-217 253.5,-223 253.5,-229 253.5,-229 253.5,-241 253.5,-241 253.5,-247 247.5,-253 241.5,-253"/>
+<text text-anchor="middle" x="137.5" y="-231.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Validate claims and detect conflict</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="learn-edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#568895" d="M154.62,-295.91C151.54,-285.14 147.53,-271.1 144.16,-259.32"/>
+<polygon fill="#568895" stroke="#568895" points="146.34,-258.67 142.37,-253.04 141.97,-259.92 146.34,-258.67"/>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="learn-edge5" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M168.13,-216.91C189.12,-205.2 217.06,-189.61 239.18,-177.27"/>
+<polygon fill="#568895" stroke="#568895" points="240.39,-179.19 244.96,-174.04 238.17,-175.22 240.39,-179.19"/>
+<text text-anchor="middle" x="238.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> disputed</text>
+</g>
+<!-- f -->
+<g id="learn-node6" class="node">
+<title>f</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M171,-174C171,-174 12,-174 12,-174 6,-174 0,-168 0,-162 0,-162 0,-150 0,-150 0,-144 6,-138 12,-138 12,-138 171,-138 171,-138 177,-138 183,-144 183,-150 183,-150 183,-162 183,-162 183,-168 177,-174 171,-174"/>
+<text text-anchor="middle" x="91.5" y="-152.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Approved local knowledge</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g id="learn-edge6" class="edge">
+<title>d&#45;&gt;f</title>
+<path fill="none" stroke="#568895" d="M127.29,-216.91C120.74,-205.95 112.16,-191.58 105.04,-179.67"/>
+<polygon fill="#568895" stroke="#568895" points="106.97,-178.45 101.68,-174.04 103.06,-180.79 106.97,-178.45"/>
+<text text-anchor="middle" x="131.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> valid</text>
+</g>
+<!-- h -->
+<g id="learn-node8" class="node">
+<title>h</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M249,-36C249,-36 160,-36 160,-36 154,-36 148,-30 148,-24 148,-24 148,-12 148,-12 148,-6 154,0 160,0 160,0 249,0 249,0 255,0 261,-6 261,-12 261,-12 261,-24 261,-24 261,-30 255,-36 249,-36"/>
+<text text-anchor="middle" x="204.5" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Human review</text>
+</g>
+<!-- e&#45;&gt;h -->
+<g id="learn-edge9" class="edge">
+<title>e&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M271.11,-137.8C266.14,-119.91 257.06,-91.43 244.5,-69 239.01,-59.2 231.63,-49.35 224.7,-41.01"/>
+<polygon fill="#568895" stroke="#568895" points="226.4,-39.51 220.46,-36.03 222.94,-42.45 226.4,-39.51"/>
+</g>
+<!-- g -->
+<g id="learn-node7" class="node">
+<title>g</title>
+<path fill="white" stroke="#b0c9d2" d="M226,-105C226,-105 43,-105 43,-105 37,-105 31,-99 31,-93 31,-93 31,-81 31,-81 31,-75 37,-69 43,-69 43,-69 226,-69 226,-69 232,-69 238,-75 238,-81 238,-81 238,-93 238,-93 238,-99 232,-105 226,-105"/>
+<text text-anchor="middle" x="134.5" y="-83.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Daily evaluation and feedback</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g id="learn-edge7" class="edge">
+<title>f&#45;&gt;g</title>
+<path fill="none" stroke="#568895" d="M102.57,-137.75C107.75,-129.68 113.99,-119.96 119.57,-111.26"/>
+<polygon fill="#568895" stroke="#568895" points="121.72,-112.13 123.31,-105.43 117.89,-109.67 121.72,-112.13"/>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="learn-edge8" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M152.53,-68.75C161.36,-60.29 172.09,-50.02 181.51,-41.01"/>
+<polygon fill="#568895" stroke="#568895" points="183.17,-42.57 186.29,-36.43 180.02,-39.28 183.17,-42.57"/>
+</g>
+</g>
+</svg>

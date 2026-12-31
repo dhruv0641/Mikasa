@@ -1,0 +1,25 @@
+# Load the applicable skills only
+
+The main session owns integration. See [pilot evidence](AGENT_SETUP_REPORT.md) for activation status. Each assignment narrows these defaults.
+
+| Agent | Task-dependent skills |
+|---|---|
+| mikasa_architect | [mikasa-architecture](../../.agents/skills/mikasa-architecture/SKILL.md) · [mikasa-api-contracts](../../.agents/skills/mikasa-api-contracts/SKILL.md) · [mikasa-dependency-management](../../.agents/skills/mikasa-dependency-management/SKILL.md) |
+| mikasa_researcher | [mikasa-official-research](../../.agents/skills/mikasa-official-research/SKILL.md) · [mikasa-dependency-management](../../.agents/skills/mikasa-dependency-management/SKILL.md) |
+| mikasa_ai_engineer | [mikasa-llm-inference](../../.agents/skills/mikasa-llm-inference/SKILL.md) · [mikasa-llm-evaluation](../../.agents/skills/mikasa-llm-evaluation/SKILL.md) · [mikasa-hardware-benchmarking](../../.agents/skills/mikasa-hardware-benchmarking/SKILL.md) |
+| mikasa_backend | [mikasa-python-engineering](../../.agents/skills/mikasa-python-engineering/SKILL.md) · [mikasa-api-contracts](../../.agents/skills/mikasa-api-contracts/SKILL.md) · [mikasa-testing](../../.agents/skills/mikasa-testing/SKILL.md) |
+| mikasa_memory | [mikasa-memory-rag](../../.agents/skills/mikasa-memory-rag/SKILL.md) · [mikasa-python-engineering](../../.agents/skills/mikasa-python-engineering/SKILL.md) · [mikasa-security-privacy](../../.agents/skills/mikasa-security-privacy/SKILL.md) |
+| mikasa_learning | [mikasa-continuous-learning](../../.agents/skills/mikasa-continuous-learning/SKILL.md) · [mikasa-llm-evaluation](../../.agents/skills/mikasa-llm-evaluation/SKILL.md) · [mikasa-memory-rag](../../.agents/skills/mikasa-memory-rag/SKILL.md) |
+| mikasa_android | [mikasa-android-development](../../.agents/skills/mikasa-android-development/SKILL.md) · [mikasa-security-privacy](../../.agents/skills/mikasa-security-privacy/SKILL.md) · [mikasa-testing](../../.agents/skills/mikasa-testing/SKILL.md) · [mikasa-voice-vision](../../.agents/skills/mikasa-voice-vision/SKILL.md) |
+| mikasa_windows | [mikasa-windows-development](../../.agents/skills/mikasa-windows-development/SKILL.md) · [mikasa-security-privacy](../../.agents/skills/mikasa-security-privacy/SKILL.md) · [mikasa-testing](../../.agents/skills/mikasa-testing/SKILL.md) |
+| mikasa_perception | [mikasa-voice-vision](../../.agents/skills/mikasa-voice-vision/SKILL.md) · [mikasa-llm-evaluation](../../.agents/skills/mikasa-llm-evaluation/SKILL.md) · [mikasa-hardware-benchmarking](../../.agents/skills/mikasa-hardware-benchmarking/SKILL.md) |
+| mikasa_frontend | [mikasa-frontend-design](../../.agents/skills/mikasa-frontend-design/SKILL.md) · [mikasa-api-contracts](../../.agents/skills/mikasa-api-contracts/SKILL.md) · [mikasa-testing](../../.agents/skills/mikasa-testing/SKILL.md) |
+| mikasa_integrations | [mikasa-external-integrations](../../.agents/skills/mikasa-external-integrations/SKILL.md) · [mikasa-api-contracts](../../.agents/skills/mikasa-api-contracts/SKILL.md) · [mikasa-official-research](../../.agents/skills/mikasa-official-research/SKILL.md) |
+| mikasa_performance | [mikasa-hardware-benchmarking](../../.agents/skills/mikasa-hardware-benchmarking/SKILL.md) · [mikasa-performance-optimization](../../.agents/skills/mikasa-performance-optimization/SKILL.md) · [mikasa-llm-evaluation](../../.agents/skills/mikasa-llm-evaluation/SKILL.md) |
+| mikasa_security | [mikasa-security-privacy](../../.agents/skills/mikasa-security-privacy/SKILL.md) · [mikasa-code-review](../../.agents/skills/mikasa-code-review/SKILL.md) · [mikasa-dependency-management](../../.agents/skills/mikasa-dependency-management/SKILL.md) |
+| mikasa_qa | [mikasa-testing](../../.agents/skills/mikasa-testing/SKILL.md) · [mikasa-debugging](../../.agents/skills/mikasa-debugging/SKILL.md) · [mikasa-llm-evaluation](../../.agents/skills/mikasa-llm-evaluation/SKILL.md) |
+| mikasa_devops | [mikasa-cloud-deployment](../../.agents/skills/mikasa-cloud-deployment/SKILL.md) · [mikasa-dependency-management](../../.agents/skills/mikasa-dependency-management/SKILL.md) · [mikasa-git-workflow](../../.agents/skills/mikasa-git-workflow/SKILL.md) · [mikasa-release-verification](../../.agents/skills/mikasa-release-verification/SKILL.md) |
+| mikasa_reviewer | [mikasa-code-review](../../.agents/skills/mikasa-code-review/SKILL.md) · [mikasa-security-privacy](../../.agents/skills/mikasa-security-privacy/SKILL.md) · [mikasa-git-workflow](../../.agents/skills/mikasa-git-workflow/SKILL.md) |
+| mikasa_documentation | [mikasa-documentation](../../.agents/skills/mikasa-documentation/SKILL.md) · [mikasa-context-management](../../.agents/skills/mikasa-context-management/SKILL.md) · [mikasa-release-verification](../../.agents/skills/mikasa-release-verification/SKILL.md) |
+
+The orchestrator uses mikasa-orchestration, mikasa-context-management and mikasa-release-verification as applicable. All roles use caveman for handoffs and ponytail for implementation or review. Load mikasa-debugging for failures and mikasa-git-workflow for isolated edits.

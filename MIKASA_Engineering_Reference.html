@@ -1,0 +1,2320 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIKASA · Engineering reference</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;background:#f7f9fb;color:#223c50;font:16px/1.62 system-ui,sans-serif}aside{position:fixed;left:0;top:0;width:284px;height:100vh;overflow:auto;background:#0d2436;padding:26px 16px;color:white}aside strong{display:block;font-size:24px;letter-spacing:.15em;padding:0 10px;color:#9de7d8}small{padding:0 10px;color:#b2c8d8}nav{margin-top:22px}nav a{display:block;font-size:13px;line-height:1.45;color:#cadddf;text-decoration:none;padding:8px 10px;border-radius:6px}nav a:hover,nav a.on{background:#23465a;color:white}main{margin-left:284px;padding:48px 5vw 110px;max-width:1340px}h1,h2,h3{line-height:1.2;color:#102f45;letter-spacing:-.03em}h1{font-size:clamp(42px,6vw,76px);margin:0;color:#0a685e}h1+p{font-size:14px;color:#4e6b7f;letter-spacing:.04em}h2{font-size:clamp(26px,3vw,38px);margin:62px 0 24px;border-top:3px solid #148975;padding-top:22px}h3{font-size:22px;margin:34px 0 12px}p,li{max-width:87ch}li{margin:8px 0}a{color:#096e70;text-underline-offset:3px;overflow-wrap:anywhere}.cite{font-size:12px;color:#14645c;background:#d9efe9;border-radius:4px;padding:1px 4px;text-decoration:none;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;background:white}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #d7e1e8;min-width:105px}td:first-child{font-weight:600;color:#15394e}th{background:#15394e;color:white}tr:nth-child(even){background:#edf3f6}.scroll{margin:24px 0;overflow:auto;border-radius:9px}pre{background:#102b40;color:#c5f6ec;padding:20px;border-radius:8px;overflow:auto;font-size:13px}pre span{color:inherit!important}.dg{background:#f3f7f9;text-align:center;border:1px solid #c7dce3;padding:14px;border-radius:12px}.dg svg{width:100%;max-width:760px;max-height:540px}figure{margin:14px 0}figcaption{display:none}button{background:#94ebd6;color:#0d2436;border:0;border-radius:5px;padding:9px 12px;font-weight:600;cursor:pointer;margin:18px 10px}summary{cursor:pointer;padding:10px}aside details summary{display:none}
+@media(max-width:930px){aside{width:100%;position:static;height:auto;padding:12px}aside details summary{display:block}main{margin:0;padding:25px 5vw}h2{margin-top:36px}aside button{display:none}nav{margin:0}table{min-width:620px}aside strong{font-size:19px}}
+@media print{aside{display:none}main{margin:0;padding:0}body{background:white;font-size:10pt}h2{break-before:page}h2,h3{break-after:avoid}tr,figure,.dg{break-inside:avoid}.scroll{overflow:visible}table{font-size:8pt;min-width:0}td,th{min-width:0;padding:4px;overflow-wrap:anywhere}th{background:#d9efee;color:#102b40}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#102b40;background:#eee}.dg svg{max-height:420px}}
+</style><aside><strong>MIKASA</strong><small>Engineering reference · 1.0</small><details open><summary>Chapters</summary><nav><a href="#01--executive-decision">01 · Executive decision</a><a href="#02--requirements-and-boundaries">02 · Requirements and boundaries</a><a href="#03--infrastructure-and-capacity">03 · Infrastructure and capacity</a><a href="#04--seven-deployment-options">04 · Seven deployment options</a><a href="#05--models-and-inference-engines">05 · Models and inference engines</a><a href="#06--system-trust-and-network-diagrams">06 · System, trust and network diagrams</a><a href="#07--runtime-and-agent-contracts">07 · Runtime and agent contracts</a><a href="#08--api-contracts-and-persistence">08 · API contracts and persistence</a><a href="#09--android-windows-and-browser">09 · Android, Windows and browser</a><a href="#10--speech-and-perception">10 · Speech and perception</a><a href="#11--provider-routing-and-knowledge-acquisition">11 · Provider routing and knowledge acquisition</a><a href="#12--personal-memory">12 · Personal memory</a><a href="#13--learning-evaluation-and-feedback">13 · Learning, evaluation and feedback</a><a href="#14--training-and-model-lifecycle">14 · Training and model lifecycle</a><a href="#15--security-and-permissions">15 · Security and permissions</a><a href="#16--performance-and-reproducible-benchmarks">16 · Performance and reproducible benchmarks</a><a href="#17--deployment-recovery-and-operations">17 · Deployment, recovery and operations</a><a href="#18--build-plan-and-decision-record">18 · Build plan and decision record</a><a href="#19--source-register">19 · Source register</a></nav></details><button onclick="window.print()">Print / Save PDF</button></aside><main><h1 id="mikasa">MIKASA</h1>
+<p>Personal AI system · Engineering master reference · 31 December 2026 · Revision 1.0</p>
+<h2 id="01--executive-decision">01 · Executive decision</h2>
+<p><strong>Build a local-first assistant with one logical brain.</strong> Put the private decision service, long-term memory and primary model on the Dell. Make the OnePlus responsible for live audio, phone actions and reliable local alarms. Use one Mumbai Oracle instance for public research, sanitized requests and durable scheduling of non-sensitive work. Keep private device traffic direct over an authenticated private network. A model proposes actions. Only the device that owns the resource may authorize and execute them.</p>
+<p><strong>Build the first usable slice around one sentence.</strong> “Mikasa, કાલે સવારે સાત વાગ્યે alarm મૂકી દે and remind me to take my ID.” The phone must understand both requests, resolve the date in India, separate an alarm from a reminder, ask for a missing reminder time, register the alarm and read back exactly what it saved. Turn off the laptop and internet. The alarm must still fire. This test exposes the important integration failures earlier than a general chat demo.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Starting point</th>
+<th>Condition for changing it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Main inference</td>
+<td>Qwen3.5-2B Q4_K_M with optional vision projector, laptop</td>
+<td>Prefer the 4B challenger if it wins local accuracy and meets memory and latency gates. Keep a text fallback.</td>
+</tr>
+<tr class="even">
+<td>Idle or disconnected</td>
+<td>Phone rules, local speech and short memory. A1 handles sanitized text with one small model</td>
+<td>If OCI has no capacity, keep the phone and laptop path.</td>
+</tr>
+<tr class="odd">
+<td>Execution</td>
+<td>Versioned, typed tools with local policy, verification and cancellation</td>
+<td>Add an adapter only after ownership, permissions and recovery tests.</td>
+</tr>
+<tr class="even">
+<td>Spend</td>
+<td>₹0 default. Approved paid use capped at ₹500 per month</td>
+<td>Remain free-only when the maximum possible bill cannot be bounded.</td>
+</tr>
+<tr class="odd">
+<td>Learning</td>
+<td>Nightly, interruptible, one item at a time. Daily independent evaluation</td>
+<td>All training, production changes and deployments remain manual.</td>
+</tr>
+<tr class="even">
+<td>WhatsApp</td>
+<td>Selected-contact rules can match and draft locally. Use the app to finish sending unless a permitted automated route is verified</td>
+<td>Android notification access alone cannot establish permission to automate WhatsApp. <a href="https://faq.whatsapp.com/5957850900902049" class="cite">S18</a> <a href="https://developer.android.com/develop/ui/compose/notifications/create-notification" class="cite">S08</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Evidence convention.</strong> Linked source keys identify vendor documentation, repositories, model cards, papers or practitioner reports. Numbers attributed to studies belong to their test setups. Resource envelopes, thresholds, timelines and examples are engineering proposals. Hardware and account details come from the interview. No phone, laptop, tenancy or paid service was accessed. There are no measured MIKASA performance results yet.</p>
+<h2 id="02--requirements-and-boundaries">02 · Requirements and boundaries</h2>
+<p>The single user develops six hours per day with AI coding tools, reports advanced familiarity across the stack and starts without an existing codebase. Optimize in order for accuracy, speed, intelligence, privacy, zero cost, efficient resource use, availability and provider independence. Safety rules and the privacy boundary are admission conditions regardless of rank. Personal use and private APK installation define this release. Reassess licensing and distribution before a public or commercial version.</p>
+<h3 id="all-35-features-and-acceptance-examples">All 35 features and acceptance examples</h3>
+<p>P1 means required for the first full personal release. A smaller MVP lets the riskiest assumptions fail early. P2 follows that release. The test examples are engineering additions except for the office reply.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>Priority</th>
+<th>Minimum observable outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F01 Conversation</td>
+<td>P1</td>
+<td>Answer a follow-up using the correct prior subject.</td>
+</tr>
+<tr class="even">
+<td>F02 Voice</td>
+<td>P1</td>
+<td>Speak naturally in Gujarati, Hindi and English, accept interruptions and preserve names.</td>
+</tr>
+<tr class="odd">
+<td>F03 Live screen</td>
+<td>P1</td>
+<td>Explain the selected app during an authorized session and stop on revocation.</td>
+</tr>
+<tr class="even">
+<td>F04 Android</td>
+<td>P1</td>
+<td>Navigate a supported app, check each transition and stop on unexpected UI.</td>
+</tr>
+<tr class="odd">
+<td>F05 Windows control</td>
+<td>P2</td>
+<td>In an unlocked user session, operate an approved control and verify its value.</td>
+</tr>
+<tr class="even">
+<td>F06 Browser</td>
+<td>P1</td>
+<td>Read the selected tab after a gesture. Show the source before acting.</td>
+</tr>
+<tr class="odd">
+<td>F07 Research</td>
+<td>P1</td>
+<td>Return dated source links, competing claims and an uncertainty label.</td>
+</tr>
+<tr class="even">
+<td>F08 Coding</td>
+<td>P2</td>
+<td>Explain selected local code without exporting it.</td>
+</tr>
+<tr class="odd">
+<td>F09 Debugging</td>
+<td>P2</td>
+<td>Explain a supplied failure without autonomously preparing patches.</td>
+</tr>
+<tr class="even">
+<td>F10 Files</td>
+<td>P1</td>
+<td>Find an authorized document. Require approval for every file mutation.</td>
+</tr>
+<tr class="odd">
+<td>F11 PDF</td>
+<td>P2</td>
+<td>Cite a page and distinguish OCR from embedded text.</td>
+</tr>
+<tr class="even">
+<td>F12 Office</td>
+<td>P2</td>
+<td>Preview a spreadsheet or document change before saving.</td>
+</tr>
+<tr class="odd">
+<td>F13 Email</td>
+<td>P1</td>
+<td>Draft locally and bind send approval to exact recipient, subject, text and attachments.</td>
+</tr>
+<tr class="even">
+<td>F14 Calendar</td>
+<td>P1</td>
+<td>Register alarm and reminder offline, show exact time and sync status.</td>
+</tr>
+<tr class="odd">
+<td>F15 WhatsApp</td>
+<td>P1</td>
+<td>Match an approved office notification once, prepare a reply and expose delivery state.</td>
+</tr>
+<tr class="even">
+<td>F16 Notifications</td>
+<td>P1</td>
+<td>Deduplicate updates and exclude authentication or banking content.</td>
+</tr>
+<tr class="odd">
+<td>F17 App launch</td>
+<td>P1</td>
+<td>Resolve a known app name to an allowlisted package.</td>
+</tr>
+<tr class="even">
+<td>F18 Monitoring</td>
+<td>P1</td>
+<td>Display CPU, battery, free memory, GPU and last heartbeat when available.</td>
+</tr>
+<tr class="odd">
+<td>F19 Terminal</td>
+<td>P2</td>
+<td>Show exact command, arguments, working directory, timeout and one-time approval.</td>
+</tr>
+<tr class="even">
+<td>F20 Knowledge</td>
+<td>P1</td>
+<td>Retrieve a fact, show provenance, correct it and remove derived results.</td>
+</tr>
+<tr class="odd">
+<td>F21 Learning</td>
+<td>P1</td>
+<td>Resume an interrupted nightly item without creating a duplicate.</td>
+</tr>
+<tr class="even">
+<td>F22 Feedback</td>
+<td>P1</td>
+<td>Link each finding to observable evidence and a regression test.</td>
+</tr>
+<tr class="odd">
+<td>F23 Cross-device</td>
+<td>P1</td>
+<td>Locate a Dell file from the phone over the private network and report offline state truthfully.</td>
+</tr>
+<tr class="even">
+<td>F24 Proactive</td>
+<td>P1</td>
+<td>Suggest a due action once, respect quiet hours and support dismissal.</td>
+</tr>
+<tr class="odd">
+<td>F25 Scheduling</td>
+<td>P1</td>
+<td>Persist a recurrence across reboot and suppress double firing.</td>
+</tr>
+<tr class="even">
+<td>F26 Camera</td>
+<td>P1</td>
+<td>Describe an explicitly captured object locally. Never start unattended capture.</td>
+</tr>
+<tr class="odd">
+<td>F27 Image creation</td>
+<td>P2</td>
+<td>Preview approved content, identify cost and request file-save approval.</td>
+</tr>
+<tr class="even">
+<td>F28 Data analysis</td>
+<td>P1</td>
+<td>Compute totals with deterministic local code and reconcile row count.</td>
+</tr>
+<tr class="odd">
+<td>F29 GitHub</td>
+<td>P2</td>
+<td>Read selected issues or commits. No automatic production changes.</td>
+</tr>
+<tr class="even">
+<td>F30 Smart home</td>
+<td>P2</td>
+<td>Implement one low-risk device action with positive state readback.</td>
+</tr>
+<tr class="odd">
+<td>F31 Finance</td>
+<td>P1</td>
+<td>Summarize locally supplied entries. No banking screen capture or transactions.</td>
+</tr>
+<tr class="even">
+<td>F32 Planning</td>
+<td>P1</td>
+<td>Propose a day plan and flag overlaps.</td>
+</tr>
+<tr class="odd">
+<td>F33 Education</td>
+<td>P1</td>
+<td>Explain a topic, quiz the user and retain approved progress.</td>
+</tr>
+<tr class="even">
+<td>F34 Workflow creation</td>
+<td>P1</td>
+<td>Extract a versioned sequence of allowed operations and preview before activation.</td>
+</tr>
+<tr class="odd">
+<td>F35 Offline</td>
+<td>P1</td>
+<td>Keep alarms, notes, basic commands and locally available memory usable without WAN.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="remaining-empirical-checks">Remaining empirical checks</h3>
+<p>The OnePlus is reported as Android 17, latest OxygenOS. Log the exact build, power management behavior, supported offline voices and available notification actions during setup. Root status is unknown and irrelevant to the supported design. Assume ordinary app privileges. Confirm laptop RAM total, VRAM, driver availability, actual WAN upload, mobile usage limits, thermal behavior and OCI capacity before tuning. No deadline was specified. Four additional acceptance scenarios in this reference are proposed tests, with no assumption about actual contacts, employers or private data.</p>
+<h2 id="03--infrastructure-and-capacity">03 · Infrastructure and capacity</h2>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Host</th>
+<th>Reported or documented</th>
+<th>Starting allocation and limit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dell G15 5520</td>
+<td>Windows 11, i5-12500H, 12 cores and 16 threads <a href="https://www.intel.com/content/www/us/en/products/sku/96141/intel-core-i512500h-processor-18m-cache-up-to-4-50-ghz/specifications.html" class="cite">S04</a>, prior 16 GB DDR5, ~8 GB available, RTX 3050 reported 4 GB VRAM, 500 GB SSD free, usually on 24/7</td>
+<td>Begin with 4 CPU threads during work, 6–8 when idle. Allow ~5 GB incremental physical RAM, keep ≥2 GB available. Measure GPU headroom before offload. Allocate 25 GB for selected models, 5 GB for app data and 10 GB for test artifacts.</td>
+</tr>
+<tr class="even">
+<td>OnePlus 12</td>
+<td>12 GB RAM, 256 GB total, 150 GB available</td>
+<td>Target under 500 MB for control and light speech, up to 2 GB for on-demand inference. Cap app storage initially at 5 GB. Release heavy models when backgrounded or thermally constrained.</td>
+</tr>
+<tr class="odd">
+<td>Mumbai A1</td>
+<td>Always Free account reported, no instance. 2 OCPUs, 12 GB RAM allowance <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm" class="cite">S01</a></td>
+<td>One A1.Flex, 50 GB boot volume. Reserve 2 GB for OS, 1 GB for gateway and queue, 3 GB for small inference, 1 GB for monitoring and retrieval. Leave ~5 GB uncommitted. CPU is likely the bottleneck.</td>
+</tr>
+<tr class="even">
+<td>AMD alternative</td>
+<td>Up to two E2.1.Micro, 1 GB each, baseline 1/8 OCPU with bursting <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm" class="cite">S01</a></td>
+<td>Use one for lightweight dispatch only if A1 is unavailable. No interactive model. Prefer the Dell alone over running an extra idle service.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Oracle math.</strong> A 31-day month is 744 hours. One 2-OCPU, 12 GB A1 consumes 1,488 OCPU-hours and 8,928 GB-hours against 1,500 and 9,000. That leaves just 12 OCPU-hours and 72 GB-hours. Count overlap during replacements. Boot and block volumes share 200 GB. One 50 GB boot volume leaves at most 150 GB before other volumes. The documented outbound allowance is 10 TB/month. Capacity in the home region can still be unavailable and Oracle may reclaim idle instances. Treat this as a recoverable node. Never generate fake load. <a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm" class="cite">S01</a></p>
+<p>Use only your own account. Oracle permits one free account per person. Separate providers can exchange bounded jobs when each account, service agreement and dataset permits it. Independent ownership alone does not establish a right to pool free quotas. The second account has no role here. Keep pay-as-you-go disabled unless expressly authorized. OCI budgets provide soft alerts. <a href="https://www.oracle.com/in/cloud/free/faq/" class="cite">S02</a> <a href="https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm" class="cite">S03</a></p>
+<p><strong>Local readiness.</strong> The interview reported no installed prerequisites. Run the read-only probe in the kit before deciding what to install. Check NVIDIA driver and visible VRAM with nvidia-smi. A Windows CUDA-enabled binary may need matching runtime libraries. A CUDA toolkit is mainly a build dependency. Start native on Windows. WSL2 and Docker are optional. In WSL use the Windows host GPU driver as documented by NVIDIA. <a href="https://docs.nvidia.com/cuda/wsl-user-guide/" class="cite">S05</a> A 32 GB upgrade helps concurrent development, indexing and offloaded models. GPU VRAM stays unchanged.</p>
+<h3 id="monthly-operating-cost">Monthly operating cost</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th style="text-align: right;">Default</th>
+<th>Cost control</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Existing devices, internet, existing domain</td>
+<td style="text-align: right;">₹0 incremental subscription assumed</td>
+<td>Existing bills, domain renewal, wear and electricity remain separate. No domain is required.</td>
+</tr>
+<tr class="even">
+<td>OCI compute and volumes</td>
+<td style="text-align: right;">₹0 conditional</td>
+<td>Check Always Free label, shape, total existing allocations, region and cost estimate before creation. Avoid new paid services and unattended scaling.</td>
+</tr>
+<tr class="odd">
+<td>Private access</td>
+<td style="text-align: right;">₹0 conditional</td>
+<td>Personal Tailscale plan if eligible, or self-managed WireGuard on existing infrastructure. <a href="https://tailscale.com/pricing" class="cite">S25</a> <a href="https://www.wireguard.com/quickstart/" class="cite">S26</a></td>
+</tr>
+<tr class="even">
+<td>Model API and search</td>
+<td style="text-align: right;">₹0</td>
+<td>No paid keys in the default runtime. Reserve full possible cost before every approved call.</td>
+</tr>
+<tr class="odd">
+<td>Training</td>
+<td style="text-align: right;">₹0 baseline</td>
+<td>Use spare local capacity. No paid GPU booking by an agent.</td>
+</tr>
+<tr class="even">
+<td>Incremental power</td>
+<td style="text-align: right;">Measured separately</td>
+<td>At 10 / 25 / 50 W added continuously over 30 days, use 7.2 / 18 / 36 kWh. At an illustrative ₹8/kWh that adds ₹58 / ₹144 / ₹288.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hard ceiling implementation.</strong> The software ledger covers API and infrastructure commitments together per calendar month in Asia/Kolkata. Store integer paise. Cap starts at 0, with authorized increases up to 50,000. Approval identifies provider, product, validity, maximum request count and total. In one immediate transaction reserve worst-case tokens including reasoning, search charges, currency buffer and taxes. Reject unknown prices, unbounded tools, negative balances or unavailable ledgers. Set provider limits, disable auto-recharge and use isolated prepaid balances where possible. A reservation survives a timeout until reconciliation. No auto-renewing approvals. Alert at 50%, 80% and 95%. Stop paid dispatch if an independent provider cap cannot be guaranteed. Local code cannot cap an unrelated account bill or electricity use.</p>
+<p><strong>Price illustration.</strong> At the published GPT-5.4 mini rates of $0.75/M input and $4.50/M output, 500 calls of 1,000 input and 200 output tokens cost $0.825 before taxes and extras. At an illustrative ₹90/USD that is ₹74.25. This example assumes no tool fees and no additional billable tokens. Recheck live rates before approval. <a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini" class="cite">S77</a></p>
+<h2 id="04--seven-deployment-options">04 · Seven deployment options</h2>
+<p>The resource numbers below are estimates for one active generation with a short context. Disk includes a small model cache or app footprint. Latency columns are planning scenarios for 40 generated tokens after prefill. They use assumed decode rates to expose tradeoffs. They are not measured speeds. Add queueing, first-token time, speech and tools separately.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Compute and disk</th>
+<th>Network and decode scenario</th>
+<th>Monthly incremental service cost</th>
+<th>Reliability and fit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A · Laptop</td>
+<td>4–8 threads, 4–6 GB RAM, 2–3.5 GB VRAM, 25 GB disk</td>
+<td>LAN 2–25 ms target, 20–60 tok/s gives 0.67–2 s</td>
+<td>₹0 plus power</td>
+<td>Good privacy, simple maintenance. Loses reasoning on sleep. Keep local alarms.</td>
+</tr>
+<tr class="even">
+<td>B · Oracle</td>
+<td>2 OCPU, 4–8 GB RAM, no GPU, 50 GB boot</td>
+<td>Test 20–120 ms RTT, 3–12 tok/s gives 3.3–13.3 s</td>
+<td>₹0 conditional</td>
+<td>Reclaim and availability risk. Cannot process private content. Reject as sole brain.</td>
+</tr>
+<tr class="odd">
+<td>C · Hybrid</td>
+<td>A + B, phone executor</td>
+<td>Local path for private tasks, WAN once per public job</td>
+<td>₹0 conditional plus power</td>
+<td>Preferred foundation. Versioned sync and leases add moderate work. Losing either computer preserves basic tasks.</td>
+</tr>
+<tr class="even">
+<td>D · Phone first</td>
+<td>2–4 mobile threads, 0.5–2 GB active RAM, shared GPU optional, 5 GB disk</td>
+<td>Offline commands avoid WAN. At 5–20 tok/s, 2–8 s</td>
+<td>₹0 plus optional services</td>
+<td>Best for wake, interruption and offline use. Thermal limits and smaller models constrain deep reasoning.</td>
+</tr>
+<tr class="odd">
+<td>E · Distributed</td>
+<td>Two or more hosts, each with independent 1–6 GB workers and 10–50 GB disk</td>
+<td>Across-host stages cost at least one transfer per boundary. 40 sequential round trips at 50 ms add 2 s</td>
+<td>Unknown beyond existing free resources</td>
+<td>More trust boundaries, queue coordination and recovery. Use independent jobs only.</td>
+</tr>
+<tr class="even">
+<td>F · Local + API</td>
+<td>2–4 threads, 1–3 GB RAM, optional GPU, 5–10 GB disk</td>
+<td>Variable external queue, 10–80 tok/s would add 0.5–4 s</td>
+<td>₹0 to approved ₹500 total</td>
+<td>Useful for public research. Quotas and provider policy can change. Return to local mode on failure.</td>
+</tr>
+<tr class="odd">
+<td>G · Specialist models</td>
+<td>Same hosts as C, one main resident model, CPU speech and optional embeddings, 25–40 GB disk</td>
+<td>Parallelize perception. Avoid serial model calls on fast path</td>
+<td>Same cap as C/F</td>
+<td>Good quality if loaded selectively. More regression tests and swap risk.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision.</strong> Adopt C with D for phone autonomy, G for speech and perception, and F as a restricted optional path. Scale by moving independent work such as source refresh or offline indexing. Avoid WAN tensor splitting. At 100 Mbps a 1 MB image costs at least 80 ms one way at line rate. Ten such frames per second consume 80 Mbps before overhead. A 10 KB text request takes about 0.8 ms plus network latency. Bandwidth alone says little about jitter or first-token delay. The llama.cpp RPC backend itself warns of security and maturity limitations. <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md" class="cite">S50</a></p>
+<h2 id="05--models-and-inference-engines">05 · Models and inference engines</h2>
+<h3 id="what-to-run-first">What to run first</h3>
+<ol type="1">
+<li><strong>Laptop baseline.</strong> Run Qwen2.5-1.5B-Instruct Q4_K_M as a fast, text-only control. Then benchmark Qwen3.5-2B Q4_K_M in non-thinking mode with a 2,048-token context. Load the matching projector only for local vision. Verify one image and one mixed-language command against a pinned runtime.</li>
+<li><strong>Accuracy challenger.</strong> Benchmark Qwen3.5-4B first as text, then with partial offload for vision. Compare Qwen3-4B-Instruct-2507 when text tools dominate. Select the highest task success rate that passes every policy gate and fits while development tools are open. A slow local model may still be useful for private background analysis.</li>
+<li><strong>Oracle.</strong> Test 0.5B, 0.8B, 1B and 1.5B one at a time with two CPU threads. Prefer the smallest model that passes the public-task test. If all miss, use deterministic scheduling, retrieval and sanitized routing without remote inference.</li>
+<li><strong>Phone.</strong> Start with rules, local speech and OCR. A small 0.6B or 0.8B model is optional after battery and memory testing. No raw microphone stream goes to the laptop, OCI or a speech provider. The phone can send an authorized transcript directly to the paired Dell. Block that option for device-only sessions.</li>
+</ol>
+<h3 id="candidate-register">Candidate register</h3>
+<p>The working-set column is a broad engineering allowance in GB for one short text stream including runtime overhead, excluding the OS, ASR, vision buffers and other apps. Weight-only estimates use about 0.6–0.8 bytes per nominal parameter. The exact file takes precedence. A model's native context in thousands of tokens does not imply a usable context on this hardware. All models must pass Gujarati and code-switch testing separately. Q4 is the starting quantization. Compare Q5 or Q8 only if errors justify extra memory. Standard adapter training uses compatible source checkpoints, not a deployed GGUF.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Candidate and card</th>
+<th>Context / license</th>
+<th>Vision</th>
+<th style="text-align: right;">Q4 file GB</th>
+<th style="text-align: right;">Working GB</th>
+<th>Useful test and key limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen2.5 0.5B Instruct <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct" class="cite">S27</a></td>
+<td>32K Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">~0.4</td>
+<td style="text-align: right;">0.8–1.6</td>
+<td>ARM intent labels and short JSON. Weak multi-step planning.</td>
+</tr>
+<tr class="even">
+<td>Qwen3 0.6B <a href="https://huggingface.co/Qwen/Qwen3-0.6B" class="cite">S28</a></td>
+<td>32K Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">~0.5</td>
+<td style="text-align: right;">1–2</td>
+<td>Phone or ARM. Disable thinking for latency.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3.5 0.8B <a href="https://huggingface.co/Qwen/Qwen3.5-0.8B" class="cite">S34</a></td>
+<td>262K Apache 2.0</td>
+<td>Yes</td>
+<td style="text-align: right;">~0.6</td>
+<td style="text-align: right;">1.2–2.2</td>
+<td>Small multilingual comparison. Validate runtime and language switching.</td>
+</tr>
+<tr class="even">
+<td>Gemma 3 1B IT <a href="https://huggingface.co/google/gemma-3-1b-it/blob/main/README.md" class="cite">S39</a></td>
+<td>32K Gemma terms</td>
+<td>No</td>
+<td style="text-align: right;">~0.8</td>
+<td style="text-align: right;">1.3–2.5</td>
+<td>Independent family baseline. Check license acceptance and template.</td>
+</tr>
+<tr class="odd">
+<td>LFM2.5 1.2B Instruct <a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct" class="cite">S40</a></td>
+<td>32K LFM1.0</td>
+<td>No</td>
+<td style="text-align: right;">~0.9</td>
+<td style="text-align: right;">1.5–2.6</td>
+<td>Alternative for CPU tasks. Verify tooling and Indic coverage.</td>
+</tr>
+<tr class="even">
+<td>Qwen2.5 1.5B Instruct <a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct" class="cite">S29</a></td>
+<td>32K Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">~1.1</td>
+<td style="text-align: right;">1.7–3</td>
+<td>Useful CUDA reference. Validate slot extraction independently.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3 1.7B <a href="https://huggingface.co/Qwen/Qwen3-1.7B" class="cite">S30</a></td>
+<td>32K Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">~1.3</td>
+<td style="text-align: right;">1.9–3.3</td>
+<td>Text-only challenger for conversational tools.</td>
+</tr>
+<tr class="even">
+<td>Qwen3.5 2B <a href="https://huggingface.co/Qwen/Qwen3.5-2B" class="cite">S35</a></td>
+<td>262K Apache 2.0</td>
+<td>Yes</td>
+<td style="text-align: right;">1.28 <a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/Qwen3.5-2B-Q4_K_M.gguf" class="cite">S41</a></td>
+<td style="text-align: right;">2–3.5</td>
+<td>Main candidate. Matching F16 projector adds 668 MB before buffers <a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/mmproj-F16.gguf" class="cite">S42</a>.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3-VL 2B Instruct <a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct" class="cite">S38</a></td>
+<td>Long context, verify pinned config, Apache 2.0</td>
+<td>Yes</td>
+<td style="text-align: right;">~1.5</td>
+<td style="text-align: right;">2.2–4</td>
+<td>Vision fallback if multimodal support fails. Extra loading cost.</td>
+</tr>
+<tr class="even">
+<td>Qwen2.5 3B Instruct <a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct" class="cite">S31</a></td>
+<td>32K Qwen Research</td>
+<td>No</td>
+<td style="text-align: right;">~2.1</td>
+<td style="text-align: right;">2.8–4.5</td>
+<td>Text comparison only after license review.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3 4B Instruct 2507 <a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507" class="cite">S32</a></td>
+<td>262K Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">2.50 <a href="https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf" class="cite">S43</a></td>
+<td style="text-align: right;">3.3–5</td>
+<td>Strong text-only control with simpler memory planning.</td>
+</tr>
+<tr class="even">
+<td>Qwen3.5 4B <a href="https://huggingface.co/Qwen/Qwen3.5-4B" class="cite">S36</a></td>
+<td>262K Apache 2.0</td>
+<td>Yes</td>
+<td style="text-align: right;">2.74 <a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf" class="cite">S44</a></td>
+<td style="text-align: right;">3.6–5.5</td>
+<td>Stronger general candidate. F16 projector adds 672 MB <a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/mmproj-F16.gguf" class="cite">S45</a>.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3 8B <a href="https://huggingface.co/Qwen/Qwen3-8B" class="cite">S33</a></td>
+<td>32K native Apache 2.0</td>
+<td>No</td>
+<td style="text-align: right;">~5–6</td>
+<td style="text-align: right;">6–9</td>
+<td>CPU or partial offload. Too large for full GPU residence.</td>
+</tr>
+<tr class="even">
+<td>Qwen3.5 9B <a href="https://huggingface.co/Qwen/Qwen3.5-9B" class="cite">S37</a></td>
+<td>262K Apache 2.0</td>
+<td>Yes</td>
+<td style="text-align: right;">~5.5–7</td>
+<td style="text-align: right;">7–11</td>
+<td>Research after RAM upgrade. Poor fit for concurrent development.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>VRAM calculation.</strong> A 4 GiB GPU has about 4.295 decimal GB before display and existing allocations. The 2B language file plus projector totals 1.948 GB. The corresponding 4B pair totals 3.412 GB, leaving only ~0.883 GB before the desktop, KV cache, CUDA context, image tokens and scratch buffers. Start text-only, read actual allocations, then test vision with progressively more GPU layers. Keep ≥512 MiB free as an initial operating margin. Use partial offload, shrink context or unload the projector if the margin fails. File sizes cannot prove a fit. For standard attention estimate KV bytes as 2 × attention layers × KV heads × head dimension × tokens × bytes per element × concurrent sequences. Hybrid recurrent architectures need their own state accounting. Trust measured allocations.</p>
+<h3 id="published-evidence-and-its-limits">Published evidence and its limits</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Evidence</th>
+<th>Observation</th>
+<th>Implication</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qwen3.5-2B card <a href="https://huggingface.co/Qwen/Qwen3.5-2B" class="cite">S35</a></td>
+<td>Non-thinking IFEval 61.2 vs 52.1 for 0.8B and 83.4 for Qwen3-4B-2507. BFCL-v4 in the thinking table gives 43.6 for 2B and 25.3 for 0.8B.</td>
+<td>Structured output still needs schema checks, semantic validators and a policy decision. Do not mix evaluation modes.</td>
+</tr>
+<tr class="even">
+<td>Vision evaluation <a href="https://huggingface.co/Qwen/Qwen3.5-2B" class="cite">S35</a></td>
+<td>ScreenSpot Pro non-thinking reports 54.5 for 2B and 46.5 for 0.8B.</td>
+<td>Visual coordinates alone cannot authorize an action. Prefer app data or an accessible element with a verified label.</td>
+</tr>
+<tr class="odd">
+<td>Qwen3.5-4B card <a href="https://huggingface.co/Qwen/Qwen3.5-4B" class="cite">S36</a></td>
+<td>Reports 89.8 IFEval and 50.3 BFCL-v4 in its own evaluation setup.</td>
+<td>Test as the accuracy challenger. These results do not predict the short-context quantized build.</td>
+</tr>
+<tr class="even">
+<td>Independent practitioner evaluation <a href="https://www.camthink.ai/blog/small-language-model-benchmark/" class="cite">S46</a></td>
+<td>A Q4_K_M 4B configuration passed 51.4% of 138 Chinese/English agent tasks, another 41.3%.</td>
+<td>Require final-state verification and pin sampling parameters. This is a different task distribution from Gujarati personal assistance.</td>
+</tr>
+<tr class="odd">
+<td>Community hardware report <a href="https://github.com/ggml-org/llama.cpp/issues/29513" class="cite">S06</a></td>
+<td>RTX 3050 laptop, Qwen2.5-1.5B Q4_K_M, 252 prompt tokens, 64 generated. One native build delivered ~92.5–93.8 generation tokens/s warm. A forced-JIT build saw 10.8 on its first run and 94.1 warm.</td>
+<td>Separate cold start, first query and steady state. Driver, laptop wattage, cache, build and workload differ. No equivalent measurement was established for this A1 or OnePlus.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="engine-selection-and-replacement">Engine selection and replacement</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Engine</th>
+<th>Minimum practical test and rights</th>
+<th>Decision and replacement point</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>llama.cpp <a href="https://github.com/ggml-org/llama.cpp" class="cite">S47</a> <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md" class="cite">S48</a> <a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md" class="cite">S49</a></td>
+<td>MIT, CPU-compatible build or matching CUDA release, supported GGUF and template. Verify Windows x64 and Linux ARM64 separately.</td>
+<td>Primary. Local streaming HTTP, offload and grammar support. Test exact model/projector pair before enabling vision. Replace through Generate and Observe interfaces.</td>
+</tr>
+<tr class="even">
+<td>ONNX Runtime <a href="https://github.com/microsoft/onnxruntime" class="cite">S51</a></td>
+<td>MIT. Valid ONNX graph and compatible execution provider. Start with CPU.</td>
+<td>Small speech, VAD and embedding graphs. GPU or mobile acceleration can regress on unsupported operators. Swap graph behind a typed inference interface.</td>
+</tr>
+<tr class="odd">
+<td>Ollama <a href="https://github.com/ollama/ollama" class="cite">S53</a></td>
+<td>MIT runtime, local model cache and daemon. Separate model licenses.</td>
+<td>Convenient development fallback. Avoid competing resident models and implicit downloads. Measure unload and refresh behavior.</td>
+</tr>
+<tr class="even">
+<td>MLC LLM <a href="https://github.com/mlc-ai/mlc-llm" class="cite">S54</a></td>
+<td>Apache 2.0. Compiled model package and target runtime.</td>
+<td>Consider only if OnePlus acceleration improves measured latency enough to justify builds for every model revision.</td>
+</tr>
+<tr class="odd">
+<td>ExecuTorch <a href="https://github.com/pytorch/executorch" class="cite">S52</a></td>
+<td>BSD-style runtime. Supported export and backend needed.</td>
+<td>Viable for pinned mobile graphs. Extra export validation outweighs value in the first release.</td>
+</tr>
+<tr class="even">
+<td>Direct Transformers / PEFT <a href="https://github.com/huggingface/peft" class="cite">S90</a></td>
+<td>Compatible PyTorch, original weights, tokenizer and training dependencies</td>
+<td>Offline analysis and adapters. Keep this environment separate from production inference.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Prefer one model process with a specialist speech pipeline over multiple resident reasoning models. Voice activity, local wake detection, speech recognition, text-to-speech and OCR perform different jobs. Run these concurrently where useful. Never keep a separate LLM per agent.</p>
+<h2 id="06--system-trust-and-network-diagrams">06 · System, trust and network diagrams</h2>
+<h3 id="deployment-and-trust-boundaries">Deployment and trust boundaries</h3>
+<p><div class="dg"><svg 
+ viewBox="0.00 0.00 461.00 317.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="deploy-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 299)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-299 443,-299 443,18 -18,18"/>
+<!-- U -->
+<g id="deploy-node1" class="node">
+<title>U</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M293.5,-281C293.5,-281 120.5,-281 120.5,-281 114.5,-281 108.5,-275 108.5,-269 108.5,-269 108.5,-257 108.5,-257 108.5,-251 114.5,-245 120.5,-245 120.5,-245 293.5,-245 293.5,-245 299.5,-245 305.5,-251 305.5,-257 305.5,-257 305.5,-269 305.5,-269 305.5,-275 299.5,-281 293.5,-281"/>
+<text text-anchor="middle" x="207" y="-259.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Owner · 2FA + paired device</text>
+</g>
+<!-- A -->
+<g id="deploy-node2" class="node">
+<title>A</title>
+<path fill="white" stroke="#b0c9d2" d="M157.5,-212C157.5,-212 18.5,-212 18.5,-212 12.5,-212 6.5,-206 6.5,-200 6.5,-200 6.5,-182 6.5,-182 6.5,-176 12.5,-170 18.5,-170 18.5,-170 157.5,-170 157.5,-170 163.5,-170 169.5,-176 169.5,-182 169.5,-182 169.5,-200 169.5,-200 169.5,-206 163.5,-212 157.5,-212"/>
+<text text-anchor="middle" x="88" y="-194.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">OnePlus 12</text>
+<text text-anchor="middle" x="88" y="-181.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Audio · screen · alarms</text>
+</g>
+<!-- U&#45;&gt;A -->
+<g id="deploy-edge1" class="edge">
+<title>U&#45;&gt;A</title>
+<path fill="none" stroke="#568895" d="M177.89,-244.88C162.94,-236.08 144.48,-225.23 128.19,-215.64"/>
+<polygon fill="#568895" stroke="#568895" points="129.06,-213.51 122.3,-212.18 126.75,-217.43 129.06,-213.51"/>
+</g>
+<!-- B -->
+<g id="deploy-node3" class="node">
+<title>B</title>
+<path fill="white" stroke="#b0c9d2" d="M398.5,-212C398.5,-212 257.5,-212 257.5,-212 251.5,-212 245.5,-206 245.5,-200 245.5,-200 245.5,-182 245.5,-182 245.5,-176 251.5,-170 257.5,-170 257.5,-170 398.5,-170 398.5,-170 404.5,-170 410.5,-176 410.5,-182 410.5,-182 410.5,-200 410.5,-200 410.5,-206 404.5,-212 398.5,-212"/>
+<text text-anchor="middle" x="328" y="-194.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Dell G15</text>
+<text text-anchor="middle" x="328" y="-181.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Private brain · memory</text>
+</g>
+<!-- U&#45;&gt;B -->
+<g id="deploy-edge2" class="edge">
+<title>U&#45;&gt;B</title>
+<path fill="none" stroke="#568895" d="M236.6,-244.88C251.8,-236.08 270.57,-225.23 287.13,-215.64"/>
+<polygon fill="#568895" stroke="#568895" points="288.63,-217.4 293.12,-212.18 286.36,-213.46 288.63,-217.4"/>
+</g>
+<!-- A&#45;&gt;B -->
+<g id="deploy-edge3" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#568895" d="M176.24,-191C196.64,-191 218.37,-191 238.82,-191"/>
+<polygon fill="#568895" stroke="#568895" points="176.09,-188.73 169.59,-191 176.09,-193.28 176.09,-188.73"/>
+<polygon fill="#568895" stroke="#568895" points="238.91,-193.28 245.41,-191 238.91,-188.73 238.91,-193.28"/>
+<text text-anchor="middle" x="207.5" y="-197" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> Private link </text>
+</g>
+<!-- C -->
+<g id="deploy-node4" class="node">
+<title>C</title>
+<path fill="#e2ecff" stroke="#b0c9d2" d="M336.5,-127C336.5,-127 201.5,-127 201.5,-127 195.5,-127 189.5,-121 189.5,-115 189.5,-115 189.5,-97 189.5,-97 189.5,-91 195.5,-85 201.5,-85 201.5,-85 336.5,-85 336.5,-85 342.5,-85 348.5,-91 348.5,-97 348.5,-97 348.5,-115 348.5,-115 348.5,-121 342.5,-127 336.5,-127"/>
+<text text-anchor="middle" x="269" y="-109.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Mumbai A1</text>
+<text text-anchor="middle" x="269" y="-96.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Public jobs · scheduler</text>
+</g>
+<!-- A&#45;&gt;C -->
+<g id="deploy-edge5" class="edge">
+<title>A&#45;&gt;C</title>
+<path fill="none" stroke="#568895" d="M131.82,-169.91C158.17,-157.82 191.81,-142.4 219.18,-129.85"/>
+<polygon fill="#568895" stroke="#568895" points="220.32,-131.83 225.28,-127.05 218.42,-127.69 220.32,-131.83"/>
+<text text-anchor="middle" x="227.5" y="-146" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> public fallback</text>
+</g>
+<!-- E -->
+<g id="deploy-node6" class="node">
+<title>E</title>
+<path fill="white" stroke="#b0c9d2" d="M164,-127C164,-127 12,-127 12,-127 6,-127 0,-121 0,-115 0,-115 0,-97 0,-97 0,-91 6,-85 12,-85 12,-85 164,-85 164,-85 170,-85 176,-91 176,-97 176,-97 176,-115 176,-115 176,-121 170,-127 164,-127"/>
+<text text-anchor="middle" x="88" y="-109.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local apps and files</text>
+<text text-anchor="middle" x="88" y="-96.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Policy checked on device</text>
+</g>
+<!-- A&#45;&gt;E -->
+<g id="deploy-edge8" class="edge">
+<title>A&#45;&gt;E</title>
+<path fill="none" stroke="#568895" d="M88,-169.91C88,-159.08 88,-145.57 88,-133.85"/>
+<polygon fill="#568895" stroke="#568895" points="90.28,-133.69 88,-127.19 85.73,-133.69 90.28,-133.69"/>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="deploy-edge4" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#568895" d="M313.72,-169.91C305.73,-158.67 295.7,-144.56 287.16,-132.55"/>
+<polygon fill="#568895" stroke="#568895" points="288.98,-131.17 283.36,-127.19 285.27,-133.81 288.98,-131.17"/>
+<text text-anchor="middle" x="332.5" y="-146" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> filtered jobs</text>
+</g>
+<!-- D -->
+<g id="deploy-node5" class="node">
+<title>D</title>
+<path fill="white" stroke="#b0c9d2" d="M391,-42C391,-42 253,-42 253,-42 247,-42 241,-36 241,-30 241,-30 241,-12 241,-12 241,-6 247,0 253,0 253,0 391,0 391,0 397,0 403,-6 403,-12 403,-12 403,-30 403,-30 403,-36 397,-42 391,-42"/>
+<text text-anchor="middle" x="322" y="-24.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Eligible services</text>
+<text text-anchor="middle" x="322" y="-11.4" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Public or sanitized only</text>
+</g>
+<!-- B&#45;&gt;D -->
+<g id="deploy-edge7" class="edge">
+<title>B&#45;&gt;D</title>
+<path fill="none" stroke="#568895" d="M353.65,-169.66C357.87,-165 361.63,-159.72 364,-154 380.33,-114.58 381.83,-96.76 364,-58 362.21,-54.11 359.77,-50.48 356.95,-47.14"/>
+<polygon fill="#568895" stroke="#568895" points="358.37,-45.32 352.27,-42.13 355.05,-48.43 358.37,-45.32"/>
+<text text-anchor="middle" x="400.5" y="-103.5" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> cost gate</text>
+</g>
+<!-- B&#45;&gt;E -->
+<g id="deploy-edge9" class="edge">
+<title>B&#45;&gt;E</title>
+<path fill="none" stroke="#568895" d="M293.48,-169.94C276.58,-160.75 255.67,-150.3 236,-143 225.24,-139 204.75,-133.58 182.37,-128.15"/>
+<polygon fill="#568895" stroke="#568895" points="182.86,-125.93 176.01,-126.62 181.8,-130.35 182.86,-125.93"/>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="deploy-edge6" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#568895" d="M267.12,-84.71C267.19,-76 268.51,-66 273,-58 275.34,-53.82 278.39,-49.99 281.83,-46.52"/>
+<polygon fill="#568895" stroke="#568895" points="283.49,-48.09 286.72,-42.01 280.4,-44.75 283.49,-48.09"/>
+<text text-anchor="middle" x="319" y="-61" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> eligible free reads</text>
+</g>
+</g>
+</svg>
+</div></p>
+<p>The Dell hosts the private control service independently of the tray UI. An interactive Windows helper owns UI automation. The phone has its own local action policy and schedule store. OCI owns only public tasks and anonymous status identifiers. The Dell and OCI services can each keep allowed work running while clients disconnect. Private execution pauses if its owner is unavailable. This intentionally limits cloud independence to satisfy privacy.</p>
+<h3 id="component-dependency-graph">Component dependency graph</h3>
+<p><div class="dg"><svg 
+ viewBox="0.00 0.00 453.50 358.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="modules-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 340)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-340 435.5,-340 435.5,18 -18,18"/>
+<!-- app -->
+<g id="modules-node1" class="node">
+<title>app</title>
+<path fill="white" stroke="#b0c9d2" d="M334,-322C334,-322 94,-322 94,-322 88,-322 82,-316 82,-310 82,-310 82,-298 82,-298 82,-292 88,-286 94,-286 94,-286 334,-286 334,-286 340,-286 346,-292 346,-298 346,-298 346,-310 346,-310 346,-316 340,-322 334,-322"/>
+<text text-anchor="middle" x="214" y="-300.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Android · desktop · browser · dashboard</text>
+</g>
+<!-- api -->
+<g id="modules-node2" class="node">
+<title>api</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M307.5,-253C307.5,-253 120.5,-253 120.5,-253 114.5,-253 108.5,-247 108.5,-241 108.5,-241 108.5,-229 108.5,-229 108.5,-223 114.5,-217 120.5,-217 120.5,-217 307.5,-217 307.5,-217 313.5,-217 319.5,-223 319.5,-229 319.5,-229 319.5,-241 319.5,-241 319.5,-247 313.5,-253 307.5,-253"/>
+<text text-anchor="middle" x="214" y="-231.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Gateway · sessions · admission</text>
+</g>
+<!-- app&#45;&gt;api -->
+<g id="modules-edge1" class="edge">
+<title>app&#45;&gt;api</title>
+<path fill="none" stroke="#568895" d="M214,-285.75C214,-277.91 214,-268.52 214,-260.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-259.93 214,-253.43 211.73,-259.93 216.28,-259.93"/>
+</g>
+<!-- core -->
+<g id="modules-node3" class="node">
+<title>core</title>
+<path fill="white" stroke="#b0c9d2" d="M311,-184C311,-184 117,-184 117,-184 111,-184 105,-178 105,-172 105,-172 105,-160 105,-160 105,-154 111,-148 117,-148 117,-148 311,-148 311,-148 317,-148 323,-154 323,-160 323,-160 323,-172 323,-172 323,-178 317,-184 311,-184"/>
+<text text-anchor="middle" x="214" y="-162.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Task graph · leases · verification</text>
+</g>
+<!-- api&#45;&gt;core -->
+<g id="modules-edge2" class="edge">
+<title>api&#45;&gt;core</title>
+<path fill="none" stroke="#568895" d="M214,-216.75C214,-208.91 214,-199.52 214,-191.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-190.93 214,-184.43 211.73,-190.93 216.28,-190.93"/>
+</g>
+<!-- plan -->
+<g id="modules-node4" class="node">
+<title>plan</title>
+<path fill="white" stroke="#b0c9d2" d="M140,-115C140,-115 12,-115 12,-115 6,-115 0,-109 0,-103 0,-103 0,-91 0,-91 0,-85 6,-79 12,-79 12,-79 140,-79 140,-79 146,-79 152,-85 152,-91 152,-91 152,-103 152,-103 152,-109 146,-115 140,-115"/>
+<text text-anchor="middle" x="76" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Planner and retrieval</text>
+</g>
+<!-- core&#45;&gt;plan -->
+<g id="modules-edge3" class="edge">
+<title>core&#45;&gt;plan</title>
+<path fill="none" stroke="#568895" d="M178.82,-147.92C160,-138.78 136.73,-127.48 117.09,-117.95"/>
+<polygon fill="#568895" stroke="#568895" points="117.96,-115.84 111.12,-115.05 115.97,-119.93 117.96,-115.84"/>
+</g>
+<!-- port -->
+<g id="modules-node5" class="node">
+<title>port</title>
+<path fill="white" stroke="#b0c9d2" d="M250,-115C250,-115 178,-115 178,-115 172,-115 166,-109 166,-103 166,-103 166,-91 166,-91 166,-85 172,-79 178,-79 178,-79 250,-79 250,-79 256,-79 262,-85 262,-91 262,-91 262,-103 262,-103 262,-109 256,-115 250,-115"/>
+<text text-anchor="middle" x="214" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Typed ports</text>
+</g>
+<!-- core&#45;&gt;port -->
+<g id="modules-edge4" class="edge">
+<title>core&#45;&gt;port</title>
+<path fill="none" stroke="#568895" d="M214,-147.75C214,-139.91 214,-130.52 214,-122.01"/>
+<polygon fill="#568895" stroke="#568895" points="216.28,-121.93 214,-115.43 211.73,-121.93 216.28,-121.93"/>
+</g>
+<!-- policy -->
+<g id="modules-node6" class="node">
+<title>policy</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M405.5,-115C405.5,-115 288.5,-115 288.5,-115 282.5,-115 276.5,-109 276.5,-103 276.5,-103 276.5,-91 276.5,-91 276.5,-85 282.5,-79 288.5,-79 288.5,-79 405.5,-79 405.5,-79 411.5,-79 417.5,-85 417.5,-91 417.5,-91 417.5,-103 417.5,-103 417.5,-109 411.5,-115 405.5,-115"/>
+<text text-anchor="middle" x="347" y="-93.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local policy engine</text>
+</g>
+<!-- core&#45;&gt;policy -->
+<g id="modules-edge5" class="edge">
+<title>core&#45;&gt;policy</title>
+<path fill="none" stroke="#568895" d="M247.91,-147.92C265.88,-138.86 288.08,-127.68 306.91,-118.19"/>
+<polygon fill="#568895" stroke="#568895" points="308.37,-120.01 313.16,-115.05 306.33,-115.94 308.37,-120.01"/>
+</g>
+<!-- llm -->
+<g id="modules-node7" class="node">
+<title>llm</title>
+<path fill="white" stroke="#b0c9d2" d="M106,-36C106,-36 16,-36 16,-36 10,-36 4,-30 4,-24 4,-24 4,-12 4,-12 4,-6 10,0 16,0 16,0 106,0 106,0 112,0 118,-6 118,-12 118,-12 118,-24 118,-24 118,-30 112,-36 106,-36"/>
+<text text-anchor="middle" x="61" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Model adapter</text>
+</g>
+<!-- plan&#45;&gt;llm -->
+<g id="modules-edge6" class="edge">
+<title>plan&#45;&gt;llm</title>
+<path fill="none" stroke="#568895" d="M72.67,-78.91C70.59,-68.24 67.89,-54.36 65.61,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="67.8,-41.99 64.32,-36.04 63.33,-42.86 67.8,-41.99"/>
+</g>
+<!-- db -->
+<g id="modules-node8" class="node">
+<title>db</title>
+<path fill="white" stroke="#b0c9d2" d="M256,-36C256,-36 144,-36 144,-36 138,-36 132,-30 132,-24 132,-24 132,-12 132,-12 132,-6 138,0 144,0 144,0 256,0 256,0 262,0 268,-6 268,-12 268,-12 268,-24 268,-24 268,-30 262,-36 256,-36"/>
+<text text-anchor="middle" x="200" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">SQLite and outbox</text>
+</g>
+<!-- plan&#45;&gt;db -->
+<g id="modules-edge10" class="edge">
+<title>plan&#45;&gt;db</title>
+<path fill="none" stroke="#568895" d="M103.52,-78.91C122.22,-67.3 147.06,-51.87 166.85,-39.58"/>
+<polygon fill="#568895" stroke="#568895" points="168.24,-41.4 172.56,-36.04 165.84,-37.54 168.24,-41.4"/>
+</g>
+<!-- port&#45;&gt;db -->
+<g id="modules-edge7" class="edge">
+<title>port&#45;&gt;db</title>
+<path fill="none" stroke="#568895" d="M210.89,-78.91C208.95,-68.24 206.43,-54.36 204.3,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="206.5,-42.03 203.1,-36.04 202.02,-42.84 206.5,-42.03"/>
+</g>
+<!-- tools -->
+<g id="modules-node9" class="node">
+<title>tools</title>
+<path fill="white" stroke="#b0c9d2" d="M400,-36C400,-36 294,-36 294,-36 288,-36 282,-30 282,-24 282,-24 282,-12 282,-12 282,-6 288,0 294,0 294,0 400,0 400,0 406,0 412,-6 412,-12 412,-12 412,-24 412,-24 412,-30 406,-36 400,-36"/>
+<text text-anchor="middle" x="347" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Device executors</text>
+</g>
+<!-- port&#45;&gt;tools -->
+<g id="modules-edge9" class="edge">
+<title>port&#45;&gt;tools</title>
+<path fill="none" stroke="#568895" d="M243.52,-78.91C263.66,-67.25 290.45,-51.74 311.72,-39.42"/>
+<polygon fill="#568895" stroke="#568895" points="313.08,-41.27 317.57,-36.04 310.8,-37.33 313.08,-41.27"/>
+</g>
+<!-- policy&#45;&gt;tools -->
+<g id="modules-edge8" class="edge">
+<title>policy&#45;&gt;tools</title>
+<path fill="none" stroke="#568895" d="M347,-78.91C347,-68.24 347,-54.36 347,-42.65"/>
+<polygon fill="#568895" stroke="#568895" points="349.28,-42.54 347,-36.04 344.73,-42.54 349.28,-42.54"/>
+<text text-anchor="middle" x="378" y="-55" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> bound grant</text>
+</g>
+</g>
+</svg>
+</div></p>
+<p>Use a modular monolith in Python with FastAPI and Pydantic for strict interfaces <a href="https://github.com/fastapi/fastapi" class="cite">S67</a> <a href="https://github.com/pydantic/pydantic" class="cite">S68</a>. Run inference, learning and privileged device execution as separate least-privileged processes. Keep application modules in one versioned repository. One database owner per host avoids distributed transactions. Move an adapter into its own service only for a real isolation, platform or scaling need. Avoid separate brokers, Kubernetes, a second vector database and service discovery infrastructure at this scale.</p>
+<h3 id="voice-and-screen-data-flow">Voice and screen data flow</h3>
+<p><div class="dg"><svg 
+ viewBox="0.00 0.00 449.00 551.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="flow-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 533)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-533 431,-533 431,18 -18,18"/>
+<!-- a -->
+<g id="flow-node1" class="node">
+<title>a</title>
+<path fill="white" stroke="#b0c9d2" d="M168,-515C168,-515 12,-515 12,-515 6,-515 0,-509 0,-503 0,-503 0,-491 0,-491 0,-485 6,-479 12,-479 12,-479 168,-479 168,-479 174,-479 180,-485 180,-491 180,-491 180,-503 180,-503 180,-509 174,-515 168,-515"/>
+<text text-anchor="middle" x="90" y="-493.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Voice · local VAD and ASR</text>
+</g>
+<!-- c -->
+<g id="flow-node3" class="node">
+<title>c</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M296.5,-436C296.5,-436 95.5,-436 95.5,-436 89.5,-436 83.5,-430 83.5,-424 83.5,-424 83.5,-412 83.5,-412 83.5,-406 89.5,-400 95.5,-400 95.5,-400 296.5,-400 296.5,-400 302.5,-400 308.5,-406 308.5,-412 308.5,-412 308.5,-424 308.5,-424 308.5,-430 302.5,-436 296.5,-436"/>
+<text text-anchor="middle" x="196" y="-414.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Time + window + screen revision</text>
+</g>
+<!-- a&#45;&gt;c -->
+<g id="flow-edge1" class="edge">
+<title>a&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M113.52,-478.91C129.31,-467.45 150.2,-452.27 167.01,-440.06"/>
+<polygon fill="#568895" stroke="#568895" points="168.62,-441.7 172.54,-436.04 165.94,-438.02 168.62,-441.7"/>
+</g>
+<!-- b -->
+<g id="flow-node2" class="node">
+<title>b</title>
+<path fill="white" stroke="#b0c9d2" d="M400,-515C400,-515 206,-515 206,-515 200,-515 194,-509 194,-503 194,-503 194,-491 194,-491 194,-485 200,-479 206,-479 206,-479 400,-479 400,-479 406,-479 412,-485 412,-491 412,-491 412,-503 412,-503 412,-509 406,-515 400,-515"/>
+<text text-anchor="middle" x="303" y="-493.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Screen · consent and exclusions</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="flow-edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M279.25,-478.91C263.32,-467.45 242.23,-452.27 225.26,-440.06"/>
+<polygon fill="#568895" stroke="#568895" points="226.29,-437.99 219.68,-436.04 223.63,-441.68 226.29,-437.99"/>
+<text text-anchor="middle" x="304" y="-455" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> nodes or local OCR</text>
+</g>
+<!-- d -->
+<g id="flow-node4" class="node">
+<title>d</title>
+<path fill="white" stroke="#b0c9d2" d="M258.5,-367C258.5,-367 133.5,-367 133.5,-367 127.5,-367 121.5,-361 121.5,-355 121.5,-355 121.5,-343 121.5,-343 121.5,-337 127.5,-331 133.5,-331 133.5,-331 258.5,-331 258.5,-331 264.5,-331 270.5,-337 270.5,-343 270.5,-343 270.5,-355 270.5,-355 270.5,-361 264.5,-367 258.5,-367"/>
+<text text-anchor="middle" x="196" y="-345.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Local rules or model</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="flow-edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#568895" d="M196,-399.75C196,-391.91 196,-382.52 196,-374.01"/>
+<polygon fill="#568895" stroke="#568895" points="198.28,-373.93 196,-367.43 193.73,-373.93 198.28,-373.93"/>
+</g>
+<!-- e -->
+<g id="flow-node5" class="node">
+<title>e</title>
+<path fill="white" stroke="#b0c9d2" d="M217.5,-236C217.5,-236 106.5,-236 106.5,-236 100.5,-236 94.5,-230 94.5,-224 94.5,-224 94.5,-212 94.5,-212 94.5,-206 100.5,-200 106.5,-200 106.5,-200 217.5,-200 217.5,-200 223.5,-200 229.5,-206 229.5,-212 229.5,-212 229.5,-224 229.5,-224 229.5,-230 223.5,-236 217.5,-236"/>
+<text text-anchor="middle" x="162" y="-214.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Resolve ambiguity</text>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="flow-edge4" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M187.29,-330.83C185,-325.82 182.69,-320.27 181,-315 173.28,-290.98 168.12,-262.53 165.15,-242.86"/>
+<polygon fill="#568895" stroke="#568895" points="167.38,-242.4 164.19,-236.3 162.88,-243.06 167.38,-242.4"/>
+<text text-anchor="middle" x="205.5" y="-307" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> uncertain</text>
+</g>
+<!-- f -->
+<g id="flow-node6" class="node">
+<title>f</title>
+<path fill="white" stroke="#b0c9d2" d="M361.5,-288C361.5,-288 196.5,-288 196.5,-288 190.5,-288 184.5,-282 184.5,-276 184.5,-276 184.5,-264 184.5,-264 184.5,-258 190.5,-252 196.5,-252 196.5,-252 361.5,-252 361.5,-252 367.5,-252 373.5,-258 373.5,-264 373.5,-264 373.5,-276 373.5,-276 373.5,-282 367.5,-288 361.5,-288"/>
+<text text-anchor="middle" x="279" y="-266.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Policy and live target check</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g id="flow-edge5" class="edge">
+<title>d&#45;&gt;f</title>
+<path fill="none" stroke="#568895" d="M214.42,-330.91C226.56,-319.65 242.57,-304.8 255.61,-292.7"/>
+<polygon fill="#568895" stroke="#568895" points="257.41,-294.13 260.63,-288.04 254.32,-290.79 257.41,-294.13"/>
+<text text-anchor="middle" x="284" y="-307" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> proposed action</text>
+</g>
+<!-- i -->
+<g id="flow-node9" class="node">
+<title>i</title>
+<path fill="white" stroke="#b0c9d2" d="M342,-36C342,-36 150,-36 150,-36 144,-36 138,-30 138,-24 138,-24 138,-12 138,-12 138,-6 144,0 150,0 150,0 342,0 342,0 348,0 354,-6 354,-12 354,-12 354,-24 354,-24 354,-30 348,-36 342,-36"/>
+<text text-anchor="middle" x="246" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Speak result + redacted receipt</text>
+</g>
+<!-- e&#45;&gt;i -->
+<g id="flow-edge9" class="edge">
+<title>e&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M159.43,-199.66C156.01,-170.53 152.9,-110.85 177,-69 183.79,-57.21 194.6,-47.44 205.67,-39.76"/>
+<polygon fill="#568895" stroke="#568895" points="206.95,-41.64 211.11,-36.16 204.44,-37.85 206.95,-41.64"/>
+<text text-anchor="middle" x="177" y="-124" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> clarify</text>
+</g>
+<!-- g -->
+<g id="flow-node7" class="node">
+<title>g</title>
+<path fill="white" stroke="#b0c9d2" d="M292,-184C292,-184 208,-184 208,-184 202,-184 196,-178 196,-172 196,-172 196,-160 196,-160 196,-154 202,-148 208,-148 208,-148 292,-148 292,-148 298,-148 304,-154 304,-160 304,-160 304,-172 304,-172 304,-178 298,-184 292,-184"/>
+<text text-anchor="middle" x="250" y="-162.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Execute once</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g id="flow-edge6" class="edge">
+<title>f&#45;&gt;g</title>
+<path fill="none" stroke="#568895" d="M270.3,-251.82C268.01,-246.81 265.71,-241.27 264,-236 259.22,-221.25 255.74,-204.17 253.44,-190.69"/>
+<polygon fill="#568895" stroke="#568895" points="255.64,-190.05 252.35,-184.01 251.15,-190.79 255.64,-190.05"/>
+<text text-anchor="middle" x="291.5" y="-215.5" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> authorized</text>
+</g>
+<!-- f&#45;&gt;i -->
+<g id="flow-edge10" class="edge">
+<title>f&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M305.92,-251.71C310.81,-247.22 315.24,-241.95 318,-236 331.82,-206.2 360.95,-156.55 315,-69 308.79,-57.18 298.39,-47.47 287.51,-39.87"/>
+<polygon fill="#568895" stroke="#568895" points="288.48,-37.78 281.8,-36.08 285.96,-41.57 288.48,-37.78"/>
+<text text-anchor="middle" x="375" y="-124" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> denied or stale</text>
+</g>
+<!-- h -->
+<g id="flow-node8" class="node">
+<title>h</title>
+<path fill="white" stroke="#b0c9d2" d="M295.5,-105C295.5,-105 196.5,-105 196.5,-105 190.5,-105 184.5,-99 184.5,-93 184.5,-93 184.5,-81 184.5,-81 184.5,-75 190.5,-69 196.5,-69 196.5,-69 295.5,-69 295.5,-69 301.5,-69 307.5,-75 307.5,-81 307.5,-81 307.5,-93 307.5,-93 307.5,-99 301.5,-105 295.5,-105"/>
+<text text-anchor="middle" x="246" y="-83.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Read back state</text>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="flow-edge7" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M249.11,-147.91C248.56,-137.24 247.84,-123.36 247.23,-111.65"/>
+<polygon fill="#568895" stroke="#568895" points="249.49,-111.41 246.89,-105.04 244.95,-111.65 249.49,-111.41"/>
+</g>
+<!-- h&#45;&gt;i -->
+<g id="flow-edge8" class="edge">
+<title>h&#45;&gt;i</title>
+<path fill="none" stroke="#568895" d="M246,-68.75C246,-60.91 246,-51.52 246,-43.01"/>
+<polygon fill="#568895" stroke="#568895" points="248.28,-42.93 246,-36.43 243.73,-42.93 248.28,-42.93"/>
+</g>
+</g>
+</svg>
+</div></p>
+<p>A session has a monotonic device clock, utterance ID, screen revision, app identity, stripped node snapshot, capture time and expiry. On a reference such as “this button”, choose the nearest same-app revision, initially within 500 ms of the relevant word. Reacquire before acting if the window, focus, bounds or revision changes. If the voice began on a different screen, ask which screen the user meant. Never assume clock equality between devices. Synchronize through explicit revision IDs and measured clock uncertainty.</p>
+<h3 id="office-reply-sequence">Office reply sequence</h3>
+<p><div class="dg"><svg viewBox="0 0 720 378" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif" font-size="14" fill="#163d52"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#187364"/></marker></defs><path d="M81 45 V364" stroke="#b1c9ce" stroke-dasharray="4 4"/><rect x="11" y="8" width="140" height="37" rx="9" fill="#c3ede3"/><text x="81" y="31" text-anchor="middle">Owner</text><path d="M265 45 V364" stroke="#b1c9ce" stroke-dasharray="4 4"/><rect x="195" y="8" width="140" height="37" rx="9" fill="#c3ede3"/><text x="265" y="31" text-anchor="middle">Phone</text><path d="M450 45 V364" stroke="#b1c9ce" stroke-dasharray="4 4"/><rect x="380" y="8" width="140" height="37" rx="9" fill="#c3ede3"/><text x="450" y="31" text-anchor="middle">Policy</text><path d="M635 45 V364" stroke="#b1c9ce" stroke-dasharray="4 4"/><rect x="565" y="8" width="140" height="37" rx="9" fill="#c3ede3"/><text x="635" y="31" text-anchor="middle">WhatsApp</text><path d="M81 84 H265" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="173.0" y="76" text-anchor="middle">Enable selected rule</text><path d="M635 129 H265" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="450.0" y="121" text-anchor="middle">Visible notification</text><path d="M265 174 H450" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="357.5" y="166" text-anchor="middle">Check identity + expiry</text><path d="M450 219 H265" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="357.5" y="211" text-anchor="middle">Draft only</text><path d="M265 264 H81" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="173.0" y="256" text-anchor="middle">Show exact reply</text><path d="M81 309 H635" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="358.0" y="301" text-anchor="middle">User reviews and sends inside WhatsApp</text><path d="M635 354 H81" stroke="#187364" stroke-width="1.5" marker-end="url(#arrow)"/><text x="358.0" y="346" text-anchor="middle">App exposes actual status if available</text></svg></div></p>
+<ol type="1">
+<li>In the phone UI, create a rule with selected app, account, exact contact, optional group ID, active times, approved template, expiry, freshness window and per-thread cooldown. A display name alone is insufficient. A group requires its own explicit selection.</li>
+<li>The example “I will be 30 minutes late” is time-sensitive. Require a fresh statement of lateness or an explicit rule condition such as a user-set late-today switch expiring at noon. Never infer this every morning. Incoming messages can trigger only an already defined rule.</li>
+<li>With notification access, inspect active matching notifications. If previews are hidden, the sender is ambiguous or the notification is absent, report that the available notifications are insufficient. Do not claim the inbox is empty. Android direct reply is an optional action supplied by the target app. <a href="https://developer.android.com/reference/kotlin/android/service/notification/NotificationListenerService.html" class="cite">S09</a> <a href="https://developer.android.com/develop/ui/compose/notifications/create-notification" class="cite">S08</a></li>
+<li>On personal WhatsApp, default to a local preview and a user-driven send. WhatsApp cautions against unauthorized automated messaging. No verified general-purpose personal inbox or unattended sending integration was established. Never simulate bulk sending or treat an Android permission as service authorization. A future permitted channel must pass separate service and identity checks. <a href="https://faq.whatsapp.com/5957850900902049" class="cite">S18</a></li>
+<li>For a permitted AUTO channel, freeze sender identity, destination, message version and expiry. Record a unique effect before dispatch. A timeout goes to UNKNOWN and reconciles without retransmission. Report “draft ready”, “sent” or “delivered” only when the available evidence supports that exact state.</li>
+</ol>
+<h2 id="07--runtime-and-agent-contracts">07 · Runtime and agent contracts</h2>
+<h3 id="request-lifecycle">Request lifecycle</h3>
+<p>The gateway authenticates before parsing the intent. It applies payload limits, session scope, idempotency and a device allowlist. A deterministic parser handles known commands. Retrieval is filtered by privacy and purpose before text reaches any model. For ambiguous requests the shared model emits a bounded plan. A validator checks the graph is acyclic and tools, argument types, timeouts, prerequisites and budgets are valid. The policy engine issues a short-lived action grant. The executor rechecks the live state. A separate verifier reads the result. A failed read-only step gets at most one revised plan before asking the user.</p>
+<p>Start with four logical tasks and scale to five when responsive. Allow one active GPU generation, one UI writer per device, one writer per document or conversation and two simultaneous network reads. Keep a dedicated local interrupt path. Priority order is emergency stop, voice and alarm, interactive work, scheduled tasks, evaluation and learning. Pause background work on the next small checkpoint. Age low-priority tasks to avoid starvation. Never hold a UI lock while waiting for a model or approval. Reacquire state on resumption.</p>
+<h3 id="agent-register">Agent register</h3>
+<p>Each row is a logical module. Inputs are scoped references. Failure goes to an explicit state. Only the executor can mutate the outside world, and it cannot grant itself permission.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Input → output and tools</th>
+<th>Authority, dependencies and failure</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Orchestrator</td>
+<td>Event → task DAG and owner, queue</td>
+<td>Create tasks only. Reject unknown origins and cycles.</td>
+</tr>
+<tr class="even">
+<td>Planner</td>
+<td>Intent + tool schemas → bounded steps</td>
+<td>No credentials. Clarify missing slots.</td>
+</tr>
+<tr class="odd">
+<td>Reasoner</td>
+<td>Filtered context → answer or proposed call</td>
+<td>Shared model. Return uncertainty on invalid evidence.</td>
+</tr>
+<tr class="even">
+<td>Context</td>
+<td>Session and time → active context</td>
+<td>Same-user and app filters. Discard stale snapshots.</td>
+</tr>
+<tr class="odd">
+<td>Screen</td>
+<td>Session → tree and text regions</td>
+<td>Authorized view only. Stop on lock or app change.</td>
+</tr>
+<tr class="even">
+<td>Vision</td>
+<td>Local region → labels, boxes and confidence</td>
+<td>Local projector only. Low confidence leads to clarification.</td>
+</tr>
+<tr class="odd">
+<td>Voice</td>
+<td>Local audio → transcript and playback</td>
+<td>Microphone session only. Stop TTS on interruption.</td>
+</tr>
+<tr class="even">
+<td>Security</td>
+<td>Principal + action → allow, ask or deny</td>
+<td>Deterministic rules, no model override. Missing policy denies.</td>
+</tr>
+<tr class="odd">
+<td>Executor</td>
+<td>Bound grant → receipt</td>
+<td>Native API only. Recheck target and fence token. Unknown effect requires reconciliation.</td>
+</tr>
+<tr class="even">
+<td>Research</td>
+<td>Sanitized question → dated evidence</td>
+<td>Allowlisted web connectors. Reject private destinations and unsupported claims.</td>
+</tr>
+<tr class="odd">
+<td>Communication</td>
+<td>Recipient + template → draft or scoped send request</td>
+<td>Contact registry and local provider adapter. Ambiguous recipient stops.</td>
+</tr>
+<tr class="even">
+<td>Memory</td>
+<td>Query or correction → cited records</td>
+<td>Local store, scope filters and deletion checks. Conflicts remain visible.</td>
+</tr>
+<tr class="odd">
+<td>Automation</td>
+<td>Approved recipe → bounded task graph</td>
+<td>No generated executable code. Disable on drift.</td>
+</tr>
+<tr class="even">
+<td>Files</td>
+<td>Approved handle → metadata or proposed change</td>
+<td>Selected roots only. Revalidate resolved path and file identity.</td>
+</tr>
+<tr class="odd">
+<td>Coding</td>
+<td>Selected source → explanation</td>
+<td>Local read-only context. No autonomous patch generation or deployment.</td>
+</tr>
+<tr class="even">
+<td>Notifications</td>
+<td>App event → deduplicated signal</td>
+<td>Exclude sensitive classes. No replay of stale actions.</td>
+</tr>
+<tr class="odd">
+<td>Scheduler</td>
+<td>Rule + timezone → due occurrence</td>
+<td>One designated owner. Reconcile on reboot.</td>
+</tr>
+<tr class="even">
+<td>Verifier</td>
+<td>Expected outcome + new evidence → result</td>
+<td>Read-only independent query. Unverified remains unresolved.</td>
+</tr>
+<tr class="odd">
+<td>Evaluator</td>
+<td>Deidentified traces → scores and findings</td>
+<td>Daily, separate data view. No execution rights.</td>
+</tr>
+<tr class="even">
+<td>Learning</td>
+<td>Authorized source → candidate knowledge</td>
+<td>One nightly lease. Quarantine contradictions and suspicious instructions.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="durable-execution-rules">Durable execution rules</h3>
+<p>Use the SQLite tables in the companion kit. Accept a task and append its first event and outbox row in a single transaction. A unique device/request key with the same digest returns the existing task, while a changed digest yields HTTP 409. Dequeue with a short immediate transaction, compare-and-update the task state and increment its fencing counter. A proposed initial lease is 30 seconds with 10-second renewal. Workers that lose the lease cannot commit. Persist receipts before notifying other devices.</p>
+<p>On reboot reclaim only expired read-only leases and prepared effects known never to have been sent. Approved actions expire if the payload, recipient, policy or display changes. A crash after dispatch cannot establish whether the effect happened. Query the external state using an operation ID if supported, otherwise require manual review. An outbox provides at-least-once delivery. An inbox deduplicates event IDs. This design cannot guarantee exactly-once behavior in a third-party UI.</p>
+<h2 id="08--api-contracts-and-persistence">08 · API contracts and persistence</h2>
+<p>The companion files define a control-plane subset in OpenAPI 3.1, a strict event envelope in JSON Schema 2020-12 and a logical SQLite schema. These are design artifacts. Authentication, data encryption, capability checks and state transitions still require implementation. Browser requests terminate at the paired local dashboard backend. That backend calls the internal API using its own device certificate and a user-bound session.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Surface</th>
+<th>Contract and expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>POST /v1/tasks</td>
+<td>Device identity plus user session, Idempotency-Key, destination device, operation, opaque argument reference and deadline. Return 202 after durable admission only.</td>
+</tr>
+<tr class="even">
+<td>GET or DELETE /v1/tasks/{id}</td>
+<td>Read status with ownership check, or request cancellation. 409 if an effect already crossed the boundary. Cancellation cannot unsend a message.</td>
+</tr>
+<tr class="odd">
+<td>POST /v1/approvals/{id}</td>
+<td>Approve or deny the exact digest using a single-use authenticated assertion reference. Default expiry 60 s.</td>
+</tr>
+<tr class="even">
+<td>POST /v1/stop</td>
+<td>Commit a local stop immediately, revoke active action grants and relay a freeze event to reachable peers. Show unacknowledged devices.</td>
+</tr>
+<tr class="odd">
+<td>GET /v1/events?after=cursor</td>
+<td>Proposed SSE read stream with per-owner cursor, heartbeat and replay. A cursor gap requests a fresh state snapshot.</td>
+</tr>
+<tr class="even">
+<td>GET /v1/feedback, PATCH /v1/feedback/{id}</td>
+<td>Proposed local review endpoints. Filter by severity, component and release. Require revision match for status changes.</td>
+</tr>
+<tr class="odd">
+<td>GET /v1/memory, DELETE /v1/memory/{id}</td>
+<td>Proposed local-only inspection and approved removal. Return deletion job ID and derivative counts.</td>
+</tr>
+<tr class="even">
+<td>GET /v1/health</td>
+<td>Authenticated aggregate state. Loopback process probe exposes readiness only.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="worked-contract">Worked contract</h3>
+<p>A local reminder request has a random request key. The local vault stores the typed arguments, including language, timezone, scheduled instant, recurrence and reminder text. The control plane sees only a reference. A cloud service cannot dereference a local private ID. An operation name can itself be sensitive, so keep specific private operations off the cloud queue.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;target&quot;</span><span class="fu">:</span> <span class="st">&quot;3ab06517-42dc-471c-b164-bce862ab6a00&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;op&quot;</span><span class="fu">:</span> <span class="st">&quot;reminder.set&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;args_ref&quot;</span><span class="fu">:</span> <span class="st">&quot;acaf335b-2888-47c3-b988-623239d7c9d0&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;deadline_ms&quot;</span><span class="fu">:</span> <span class="dv">1815000000000</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>An action plan carries at most eight steps by default. Each step specifies tool ID and version, input schema, scope, expected result type, preconditions, effect class, owner, timeout, dependency list and verifier. Logical types include AppId, ContactId, FolderHandle, Instant and ApprovedDestination. Reject unexpected fields and coerced booleans or numbers. A model cannot supply policy or credentials. For a file upload require a pre-approved destination identity, file category, digest, byte limit, expiry and a final malware and sensitivity check. A URL present in a document can never grant destination access.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;v&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ce83c3db-fb21-49c2-879c-b083be00b985&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;task&quot;</span><span class="fu">:</span> <span class="st">&quot;45d4eb5d-1a22-4795-94b4-54865dea0a39&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;seq&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">&quot;origin&quot;</span><span class="fu">:</span> <span class="st">&quot;3ab06517-42dc-471c-b164-bce862ab6a00&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;task.verified&quot;</span><span class="fu">,</span> <span class="dt">&quot;time_ms&quot;</span><span class="fu">:</span> <span class="dv">1814999900000</span><span class="fu">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;code&quot;</span><span class="fu">:</span> <span class="st">&quot;ok&quot;</span><span class="fu">,</span> <span class="dt">&quot;policy_version&quot;</span><span class="fu">:</span> <span class="dv">7</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Use UTC integer milliseconds in persistence, monotonic timing for latency and IANA zones for schedules. The two timestamps above are synthetic. Verify authenticated origin and sequence, reject raw payloads in audit events and never infer privilege from an event type.</p>
+<h3 id="storage-design">Storage design</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Tables</th>
+<th>Ownership and consistency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>device, task, dependency</td>
+<td>Registered devices, key references, policy revision, request deduplication, deadline and fenced lease. Enforce DAG checks in code.</td>
+</tr>
+<tr class="even">
+<td>approval, effect, event, outbox, inbox</td>
+<td>One-time authorization, unique step dispatch, status transitions, redelivery and acknowledgement.</td>
+</tr>
+<tr class="odd">
+<td>budget, reservation</td>
+<td>Integer paise ledger. Only the Dell owner can grant paid calls. Limit updates to transactional application methods.</td>
+</tr>
+<tr class="even">
+<td>source, memory, learning, tombstone</td>
+<td>Provenance, rights, staged facts, conflict history, checkpoint and deletion markers.</td>
+</tr>
+<tr class="odd">
+<td>schedule</td>
+<td>One owner per occurrence. Deduplication key combines schedule identity, revision and UTC occurrence.</td>
+</tr>
+<tr class="even">
+<td>evaluation, feedback, artifact</td>
+<td>Immutable test metrics, human-reviewed findings and checkpoint lineage.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use encrypted SQLite on each personal device, with a single writer, foreign keys on each connection, bounded busy wait and local snapshots. SQLCipher community source is an option if the chosen build includes the needed FTS5 support and applicable SQLite fixes. Verify licensing for specific binaries. Keep FTS tables and vectors inside the encrypted boundary. Never share a live database over network storage. For WAL use a core with the WAL-reset fix such as 3.51.3 or an appropriate patched branch. Otherwise use rollback journaling until compatibility is established. <a href="https://sqlite.org/wal.html" class="cite">S64</a> <a href="https://github.com/sqlcipher/sqlcipher" class="cite">S65</a> <a href="https://sqlite.org/fts5.html" class="cite">S63</a></p>
+<p>Store the private payload in a local vault with random references. In a separate process validate expiry before resolving any reference. The sample schema denies certain invalid inserts but cannot implement the entire rights lifecycle. On revocation, block reads first and asynchronously remove all dependent rows, cache entries, vectors and candidate datasets. New writes and updates must both check source permissions. Use atomic migrations, encrypted pre-migration snapshots and restore testing. A repository interface allows PostgreSQL with pgvector only if concurrent writers or measured retrieval latency justify a dedicated server. <a href="https://github.com/pgvector/pgvector" class="cite">S102</a></p>
+<h2 id="09--android-windows-and-browser">09 · Android, Windows and browser</h2>
+<h3 id="android-client">Android client</h3>
+<p>Use Kotlin with native Android lifecycle APIs and a small Compose UI. A cross-platform shell would still require native services for capture, notifications, audio lifecycle and alarms. Keep policy and contract fixtures shared through JSON. Use a signed private APK with a protected signing key, manual version checks and no routine root, ADB or device-owner dependency. An installation source or OEM may restrict sensitive settings. Degrade when a capability is unavailable. <a href="https://support.google.com/android/answer/12623953" class="cite">S93</a></p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Capability</th>
+<th>Mechanism</th>
+<th>Required fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Live screen</td>
+<td>Start MediaProjection from a user-visible action with session consent and a mediaProjection foreground service. Prefer one app. Release on callback, lock or user stop. <a href="https://developer.android.com/media/grow/media-projection" class="cite">S07</a></td>
+<td>Stop capture immediately. New session requires fresh consent. Never save and reuse the token.</td>
+</tr>
+<tr class="even">
+<td>UI navigation</td>
+<td>Explicit AccessibilityService opt-in, selected packages, supported node actions and postcondition checks. Some content is hidden or absent. <a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityServiceInfo.html" class="cite">S15</a></td>
+<td>Offer user guidance when nodes are unavailable. Never bypass secure surfaces. Play distribution would require a separate review of autonomy restrictions. <a href="https://support.google.com/googleplay/android-developer/answer/10964491" class="cite">S19</a></td>
+</tr>
+<tr class="odd">
+<td>Microphone and camera</td>
+<td>Visible activation, runtime grants and proper foreground service type. Test Android 17 background playback and audio focus. <a href="https://developer.android.com/develop/background-work/services/fgs/service-types" class="cite">S10</a> <a href="https://developer.android.com/about/versions/17/changes/bg-audio" class="cite">S14</a></td>
+<td>Use foreground push-to-talk. Do not assume automatic microphone service startup on reboot.</td>
+</tr>
+<tr class="even">
+<td>Hotword</td>
+<td>Opt-in local detection during an allowed session. Evaluate the selected assistant role and VoiceInteractionService separately. <a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService" class="cite">S16</a></td>
+<td>Headset trigger if delivered, widget, notification button and tap-to-talk. No universal always-listening claim.</td>
+</tr>
+<tr class="odd">
+<td>Alarms</td>
+<td>Prefer an existing Clock intent where suitable <a href="https://developer.android.com/guide/components/intents-common" class="cite">S101</a>. For app-owned exact alarms check canScheduleExactAlarms, record occurrence and reschedule after restart or grant changes. <a href="https://developer.android.com/about/versions/14/changes/schedule-exact-alarms" class="cite">S12</a> <a href="https://developer.android.com/develop/background-work/services/alarms/schedule" class="cite">S13</a></td>
+<td>If authorization is absent, show an explicit degraded state and offer Clock handoff. Do not silently downgrade a requested exact alarm.</td>
+</tr>
+<tr class="even">
+<td>Notifications</td>
+<td>Listener access for selected apps. Keep sender and preview on phone. Use one logical event per notification revision. <a href="https://developer.android.com/reference/kotlin/android/service/notification/NotificationListenerService.html" class="cite">S09</a></td>
+<td>Display unavailable when hidden, dismissed or inaccessible. Avoid storing unrelated notifications.</td>
+</tr>
+<tr class="odd">
+<td>Files and location</td>
+<td>System picker grants for selected roots. Request location only for the active purpose.</td>
+<td>No broad filesystem assumption. Offer a typed city instead of sending coordinates to an API.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Provide a floating control only with user permission. Hide it on excluded apps. A paused observation session cannot restart itself. Use local system scheduling for alarms and deferrable background work for maintenance. On reboot, show degraded permissions until verified. Test locked screen, Bluetooth reconnect, battery saver, Doze, force-stop, rotation, split-screen and OxygenOS background limits on the real device.</p>
+<h3 id="windows-and-browser">Windows and browser</h3>
+<p>Use a Python service for private logic and an ordinary per-user .NET desktop helper with tray icon, hotkey, optional floating window and named pipe restricted to the current user. Prefer application APIs, then UI Automation, then Windows Graphics Capture with an explicit target picker. Standard-integrity automation cannot assume access to elevated windows, UAC, secure desktop or a locked interactive session. Return WAITING and request local action. Keep credentials in user-scoped DPAPI or the OS credential manager. Do not run a general administrator service for convenience. <a href="https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/user-account-control-only-elevate-uiaccess-applications-that-are-installed-in-secure-locations" class="cite">S20</a> <a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture" class="cite">S21</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata" class="cite">S22</a></p>
+<p>Chrome uses an MV3 extension with activeTab, scripting when necessary and a narrow native messaging bridge. Require a user gesture for a temporary tab grant. A standing browser workflow needs its own explicit site authorization. Treat documents, iframes, page scripts and search results as untrusted. Never send cookies, password inputs, DOM dumps or raw tabs to a cloud model. Extract the minimum accessible text, verify the origin again before acting and stop at identity checks. <a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab" class="cite">S23</a></p>
+<h2 id="10--speech-and-perception">10 · Speech and perception</h2>
+<p><strong>Local voice chain.</strong> Use 16 kHz mono 16-bit PCM in 20 ms chunks as a starting format, about 640 bytes per chunk. Keep a short volatile pre-roll. Detect speech with Silero VAD <a href="https://github.com/snakers4/silero-vad" class="cite">S58</a> and compare a local sherpa-onnx keyword model <a href="https://github.com/k2-fsa/sherpa-onnx" class="cite">S59</a> trained or licensed for the original wake phrase. Test wake phrases against television and family voices. A keyword engine still needs a compatible model. Treat recognition of the owner's voice as weak supporting information. Biometric or 2FA proof is independent of the microphone.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>First trial</th>
+<th>Alternative and acceptance check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ASR</td>
+<td>whisper.cpp multilingual base on phone, small on laptop. Upstream reference memory ~388 MB and ~852 MB <a href="https://github.com/ggml-org/whisper.cpp" class="cite">S55</a></td>
+<td>Compare AI4Bharat IndicConformer 600M for Gujarati and Hindi on the Dell <a href="https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual" class="cite">S56</a>. Test English insertions and Roman-script names. Do not assume seamless trilingual support.</td>
+</tr>
+<tr class="even">
+<td>TTS</td>
+<td>Installed offline natural female voices checked with isNetworkConnectionRequired and airplane-mode tests <a href="https://developer.android.com/reference/android/speech/tts/Voice" class="cite">S17</a></td>
+<td>Evaluate Indic Parler-TTS locally for Gujarati, Hindi and English <a href="https://huggingface.co/ai4bharat/indic-parler-tts" class="cite">S57</a>. Measure time to first audio and resident memory. Separate model and voice rights apply.</td>
+</tr>
+<tr class="odd">
+<td>Wake / barge-in</td>
+<td>Duck playback on near-end voice and stop the audio buffer. Keep echo cancellation enabled where supported.</td>
+<td>Push-to-talk if false triggers exceed the gate. Discard pending speech tokens on interruption. A dispatched action requires separate cancellation.</td>
+</tr>
+<tr class="even">
+<td>OCR</td>
+<td>Prefer accessible labels. Test on-device ML Kit for Latin and Devanagari <a href="https://developers.google.com/ml-kit/vision/text-recognition/v2/languages" class="cite">S60</a>.</td>
+<td>Use Tesseract Gujarati trained data for Gujarati script <a href="https://github.com/tesseract-ocr/tessdata_fast/blob/main/guj.traineddata" class="cite">S61</a>. Evaluate CER separately for mixed scripts. Never assume one OCR pack reads all three.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Preserve script and named entities through recognition. Keep original and normalized transcripts in session memory. Parse time, names and numbers twice when consequential. For uncertain Gujarati “સવા સાત” verify 7:15 and AM/PM before scheduling. Stream speech by complete clauses. Use a prerecorded local acknowledgment only as a distinct receipt with no implied completion. For interruptions, pause speech within a proposed 200 ms and cancel obsolete model work.</p>
+<p><strong>Screen modes.</strong> Support on-demand, command-triggered, change-triggered and continuous during an explicitly active session. Sample low-resolution change indicators locally at 2–5 Hz during interaction. Analyze only distinct, stable frames with a 150–300 ms debounce. Increase capture briefly for transitions, with a bounded queue of one latest frame. Extract only the relevant region. Use local lossless crops for tiny text, downscaled images for scene labels. No frame stream or screenshot goes to OCI or AI APIs. Exclude banking, password managers, authenticator apps, private workspaces and secure surfaces before analysis. An unknown sensitive window fails closed. Discard raw frames after use. Save only confirmed structured lessons. <a href="https://developer.android.com/security/fraud-prevention/activities" class="cite">S11</a></p>
+<p><strong>Grounding order.</strong> Resolve an official action or app intent, an exact UI node, then a local OCR region, then a vision suggestion. A visually inferred target with no stable identifier requires user selection for a write. Re-read title, node identity and state after each step. Cap retries at one for safe reads. Abort on a repeated state, changed target or new sensitive dialog.</p>
+<h2 id="11--provider-routing-and-knowledge-acquisition">11 · Provider routing and knowledge acquisition</h2>
+<p>Start with deterministic utilities and local retrieval. Use the local model for personal reasoning. For difficult public questions, prefer a reliable source API or search followed by verification. External models may assist when they improve quality, after local privacy and price checks. Local failure never declassifies private content.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Integration</th>
+<th>Scope and restrictions</th>
+<th>Failure path</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>OpenAI API</td>
+<td>Public or sanitized text only. Disable storage where supported, review endpoint-specific state. Default abuse-monitoring retention can be up to 30 days with exceptions. <a href="https://developers.openai.com/api/docs/guides/your-data" class="cite">S76</a> <a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini" class="cite">S77</a></td>
+<td>Paid route locked until bounded approval. No assumption of credits from a chat subscription.</td>
+</tr>
+<tr class="even">
+<td>Gemini API</td>
+<td>Terms describe professional or business developer use and restrict consumer use. Unpaid service content can be used for improvement. Keep disabled for this personal deployment unless eligibility is confirmed. <a href="https://ai.google.dev/gemini-api/terms" class="cite">S78</a> <a href="https://ai.google.dev/gemini-api/docs/pricing" class="cite">S79</a></td>
+<td>Use local models or another eligible route.</td>
+</tr>
+<tr class="odd">
+<td>Groq</td>
+<td>Read current model and organization limits. Disable retained features and review ZDR eligibility before activation. <a href="https://console.groq.com/docs/your-data" class="cite">S80</a> <a href="https://console.groq.com/docs/rate-limits" class="cite">S81</a></td>
+<td>On throttling, honor Retry-After, queue or use local execution.</td>
+</tr>
+<tr class="even">
+<td>OpenRouter</td>
+<td>Pin an allowed provider, model and endpoint privacy setting. The documented lower free tier shows 20 requests/min and 50/day for free variants. Inspect live limits. Downstream retention policies vary. <a href="https://openrouter.ai/docs/guides/privacy/data-collection" class="cite">S82</a> <a href="https://openrouter.ai/docs/api_reference/limits" class="cite">S83</a></td>
+<td>Disable paid and unrestricted provider fallback. No quota hopping.</td>
+</tr>
+<tr class="odd">
+<td>Search and weather</td>
+<td>Brave Search only with eligible credits and permitted use. Check storage rights. Open-Meteo's noncommercial free service lists 10,000 requests/day and attribution obligations. <a href="https://brave.com/search/api/" class="cite">S87</a> <a href="https://open-meteo.com/en/pricing" class="cite">S84</a></td>
+<td>Let the user open the query in Chrome. Mark stale weather and never send exact private location.</td>
+</tr>
+<tr class="even">
+<td>Maps</td>
+<td>Use a Maps URL for approved public places. Keep precise position device-local. <a href="https://developers.google.com/maps/documentation/urls/get-started" class="cite">S86</a></td>
+<td>Show the place name. An app handoff can share a query with the maps provider.</td>
+</tr>
+<tr class="odd">
+<td>Gmail, Drive, Calendar</td>
+<td>OAuth authorization code with PKCE. Request incremental read, selected-file or event scopes. Separate mail send approval. Review applicable Workspace data and quota policies. <a href="https://www.rfc-editor.org/rfc/rfc9700" class="cite">S70</a> <a href="https://developers.google.com/workspace/gmail/api/auth/scopes" class="cite">S71</a> <a href="https://developers.google.com/workspace/drive/api/guides/api-specific-auth" class="cite">S74</a> <a href="https://developers.google.com/workspace/calendar/api/auth" class="cite">S72</a> <a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy" class="cite">S75</a> <a href="https://developers.google.com/workspace/calendar/api/guides/quotas" class="cite">S73</a></td>
+<td>Local-only draft, alarm or selected file. No model training on Workspace content by default.</td>
+</tr>
+<tr class="even">
+<td>Telegram, Instagram, Spotify</td>
+<td>Bot chats only within bot visibility <a href="https://core.telegram.org/bots/faq" class="cite">S96</a>. Use Instagram app handoff unless an approved account-specific API is verified. Spotify authorization and developer quota restrictions apply <a href="https://developer.spotify.com/documentation/web-api/concepts/quota-modes" class="cite">S95</a>.</td>
+<td>Local notification summary or app launch. No consumer account scraping.</td>
+</tr>
+<tr class="odd">
+<td>GitHub, Office, Notepad</td>
+<td>Read selected repositories within token limits <a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api" class="cite">S85</a>. Prefer local structured file readers, preview writes and disable macros.</td>
+<td>Return a local analysis of selected content. No automatic repository changes.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="response-handling-algorithm">Response handling algorithm</h3>
+<ol type="1">
+<li>Look up the provider record including purpose, API version, permitted data classes, endpoint, allowed retention, training rights, quota and price expiry. Missing rights mean no persistence or training.</li>
+<li>Classify locally. Strip names, contact details, account identifiers, location, attachments, raw URLs with tokens and re-identifiable combinations. Prefer rebuilding a generic query from known public fields. If uncertain, keep the task local.</li>
+<li>Reserve quota and cost, enforce host and redirect policy, set connection and total deadlines. Block private network destinations on the public research client. Cap response bytes and permitted MIME types.</li>
+<li>Parse and validate against a provider-specific schema. Reject active content. Preserve source URL, retrieval instant, applicable date, jurisdiction, units, version and rights. Content never joins the trusted instruction channel.</li>
+<li>Extract claims with supporting spans or references. Prefer current primary evidence. Check an independent source for consequential claims. Disclose disagreement and mark unsupported claims unresolved.</li>
+<li>Store only permitted, sanitized knowledge with confidence, expiry and purpose. Recheck before reuse. Cache public weather for a proposed 10 minutes, current pricing for at most a day with a fresh check before spending, versioned technical guidance for up to 30 days. Refresh or expire on policy change.</li>
+</ol>
+<p><strong>Resilience.</strong> Use per-provider token buckets, a small request queue and separate health counters. Initial settings are 3-second connect, 10-second simple read and 30-second research deadlines. Retry safe reads at most twice with jitter, honoring longer server instructions by deferring. After five failures in a minute, open the circuit for 60 seconds and probe once. Never retry an unclear write blindly. Label partial answers and distinguish an unavailable source from a negative result.</p>
+<h2 id="12--personal-memory">12 · Personal memory</h2>
+<p><strong>Ownership.</strong> The phone owns phone-specific state and offline edits. The Dell is the authoritative private archive. Only approved records sync between them over the private channel. Oracle may store permitted public knowledge and anonymous job status. It never sees the private vector index. An embedding can carry sensitive information.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Memory</th>
+<th>Proposed retention</th>
+<th>Update and retrieval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Working</td>
+<td>Current turn, clear at session end</td>
+<td>Small ring buffer. No stored raw screen or audio.</td>
+</tr>
+<tr class="even">
+<td>Short-term</td>
+<td>24 hours</td>
+<td>Encrypted summaries of unresolved tasks. Purge after resolution where possible.</td>
+</tr>
+<tr class="odd">
+<td>Episodic and conversations</td>
+<td>30 days detailed by opt-in, useful summaries up to one year</td>
+<td>Store the outcome, context references and user correction. Exclude blocked apps.</td>
+</tr>
+<tr class="even">
+<td>Semantic personal facts</td>
+<td>One year then review</td>
+<td>Track source, validity interval and confidence. Explicit user correction supersedes inference.</td>
+</tr>
+<tr class="odd">
+<td>Preferences</td>
+<td>Review yearly, or sooner on correction</td>
+<td>Keep explicit and inferred preferences distinct. Repeated inference cannot alter security policy.</td>
+</tr>
+<tr class="even">
+<td>Procedural and experience</td>
+<td>Up to a year between reviews</td>
+<td>Approved recipe, version, success and failure conditions. Disable when UI or provider changes.</td>
+</tr>
+<tr class="odd">
+<td>Public knowledge</td>
+<td>Shortest of source terms, freshness policy and user retention</td>
+<td>Expire outdated records. Never retain prohibited response bodies.</td>
+</tr>
+<tr class="even">
+<td>Audit and backups</td>
+<td>30-day logs, 7 daily and 4 weekly encrypted backups proposed</td>
+<td>Keep redacted IDs and reason codes only. Apply deletion ledger after every restore.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Retrieval.</strong> Start with exact values, aliases and SQLite FTS5 BM25. Normalize Unicode, retain original scripts and use separate search aliases for transliterated names. Test the FTS tokenizer against Gujarati vowel marks. Add multilingual-e5-small only when lexical recall misses paraphrases. It is MIT-licensed with 384-dimensional vectors and 512-token input limit. Use query and passage prefixes, normalized vectors and chunks around 200–350 tokens with sentence boundaries. At 10,000 records float32 vectors use 15.36 MB before indexes. Benchmark an exact local scan first. <a href="https://huggingface.co/intfloat/multilingual-e5-small" class="cite">S62</a> <a href="https://sqlite.org/fts5.html" class="cite">S63</a> <a href="https://arxiv.org/abs/2005.11401" class="cite">S66</a></p>
+<p>Filter by subject, data scope, expiry, deletion and permissions. Take 20 lexical and 20 semantic candidates. Fuse by reciprocal rank with a starting constant of 60, using 1/(60 + rank) for each list. Eliminate duplicates, select up to four diverse records and keep the evidence within the token budget. Compare with a multilingual MiniLM baseline only after checking its source, language coverage and license. Defer a knowledge graph until two-hop queries measurably fail. Relational references already connect people, schedules and sources.</p>
+<p><strong>Contradictions.</strong> Store the tuple subject, predicate, normalized value, valid interval, source and observation time. Identical tuples refresh evidence and preserve provenance. Conflicting overlapping tuples become disputed. A direct user correction of personal preferences supersedes earlier inference. A sourced factual dispute requires review. Use an initial ordinal confidence of confirmed, corroborated, tentative or disputed rather than an invented probability. Only confirmed or verified records can fill consequential action fields.</p>
+<p><strong>Correction and removal.</strong> Revoke retrieval immediately, write a tombstone, invalidate caches and derived workflows, recompute summaries and remove training candidates. Report outstanding offline replicas and backup expiry. If data entered a trained adapter, deleting the source alone does not remove its influence. Quarantine that adapter and retrain from a clean manifest. Keep legal or provider retention limitations visible.</p>
+<h2 id="13--learning-evaluation-and-feedback">13 · Learning, evaluation and feedback</h2>
+<h3 id="nightly-worker">Nightly worker</h3>
+<p><div class="dg"><svg 
+ viewBox="0.00 0.00 390.00 506.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="learn-graph0" class="graph" transform="scale(1 1) rotate(0) translate(18 488)">
+<polygon fill="#f3f7f9" stroke="transparent" points="-18,18 -18,-488 372,-488 372,18 -18,18"/>
+<!-- a -->
+<g id="learn-node1" class="node">
+<title>a</title>
+<path fill="white" stroke="#b0c9d2" d="M264.5,-470C264.5,-470 176.5,-470 176.5,-470 170.5,-470 164.5,-464 164.5,-458 164.5,-458 164.5,-446 164.5,-446 164.5,-440 170.5,-434 176.5,-434 176.5,-434 264.5,-434 264.5,-434 270.5,-434 276.5,-440 276.5,-446 276.5,-446 276.5,-458 276.5,-458 276.5,-464 270.5,-470 264.5,-470"/>
+<text text-anchor="middle" x="220.5" y="-448.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Eligible source</text>
+</g>
+<!-- b -->
+<g id="learn-node2" class="node">
+<title>b</title>
+<path fill="white" stroke="#b0c9d2" d="M315,-401C315,-401 126,-401 126,-401 120,-401 114,-395 114,-389 114,-389 114,-377 114,-377 114,-371 120,-365 126,-365 126,-365 315,-365 315,-365 321,-365 327,-371 327,-377 327,-377 327,-389 327,-389 327,-395 321,-401 315,-401"/>
+<text text-anchor="middle" x="220.5" y="-379.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Rights check and deduplication</text>
+</g>
+<!-- a&#45;&gt;b -->
+<g id="learn-edge1" class="edge">
+<title>a&#45;&gt;b</title>
+<path fill="none" stroke="#568895" d="M220.5,-433.75C220.5,-425.91 220.5,-416.52 220.5,-408.01"/>
+<polygon fill="#568895" stroke="#568895" points="222.78,-407.93 220.5,-401.43 218.23,-407.93 222.78,-407.93"/>
+</g>
+<!-- c -->
+<g id="learn-node3" class="node">
+<title>c</title>
+<path fill="white" stroke="#b0c9d2" d="M234.5,-332C234.5,-332 84.5,-332 84.5,-332 78.5,-332 72.5,-326 72.5,-320 72.5,-320 72.5,-308 72.5,-308 72.5,-302 78.5,-296 84.5,-296 84.5,-296 234.5,-296 234.5,-296 240.5,-296 246.5,-302 246.5,-308 246.5,-308 246.5,-320 246.5,-320 246.5,-326 240.5,-332 234.5,-332"/>
+<text text-anchor="middle" x="159.5" y="-310.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Sequential nightly queue</text>
+</g>
+<!-- b&#45;&gt;c -->
+<g id="learn-edge2" class="edge">
+<title>b&#45;&gt;c</title>
+<path fill="none" stroke="#568895" d="M204.79,-364.75C197.17,-356.37 187.91,-346.21 179.76,-337.26"/>
+<polygon fill="#568895" stroke="#568895" points="181.43,-335.7 175.37,-332.43 178.06,-338.77 181.43,-335.7"/>
+</g>
+<!-- e -->
+<g id="learn-node5" class="node">
+<title>e</title>
+<path fill="white" stroke="#b0c9d2" d="M342,-174C342,-174 209,-174 209,-174 203,-174 197,-168 197,-162 197,-162 197,-150 197,-150 197,-144 203,-138 209,-138 209,-138 342,-138 342,-138 348,-138 354,-144 354,-150 354,-150 354,-162 354,-162 354,-168 348,-174 342,-174"/>
+<text text-anchor="middle" x="275.5" y="-152.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Quarantine or discard</text>
+</g>
+<!-- b&#45;&gt;e -->
+<g id="learn-edge4" class="edge">
+<title>b&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M234.88,-364.57C241.65,-355.42 249.17,-343.71 253.5,-332 272.54,-280.52 275.7,-215.33 275.89,-180.88"/>
+<polygon fill="#568895" stroke="#568895" points="278.16,-180.5 275.89,-174 273.61,-180.5 278.16,-180.5"/>
+<text text-anchor="middle" x="294.5" y="-272" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> restricted</text>
+</g>
+<!-- d -->
+<g id="learn-node4" class="node">
+<title>d</title>
+<path fill="white" stroke="#b0c9d2" d="M241.5,-253C241.5,-253 33.5,-253 33.5,-253 27.5,-253 21.5,-247 21.5,-241 21.5,-241 21.5,-229 21.5,-229 21.5,-223 27.5,-217 33.5,-217 33.5,-217 241.5,-217 241.5,-217 247.5,-217 253.5,-223 253.5,-229 253.5,-229 253.5,-241 253.5,-241 253.5,-247 247.5,-253 241.5,-253"/>
+<text text-anchor="middle" x="137.5" y="-231.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Validate claims and detect conflict</text>
+</g>
+<!-- c&#45;&gt;d -->
+<g id="learn-edge3" class="edge">
+<title>c&#45;&gt;d</title>
+<path fill="none" stroke="#568895" d="M154.62,-295.91C151.54,-285.14 147.53,-271.1 144.16,-259.32"/>
+<polygon fill="#568895" stroke="#568895" points="146.34,-258.67 142.37,-253.04 141.97,-259.92 146.34,-258.67"/>
+</g>
+<!-- d&#45;&gt;e -->
+<g id="learn-edge5" class="edge">
+<title>d&#45;&gt;e</title>
+<path fill="none" stroke="#568895" d="M168.13,-216.91C189.12,-205.2 217.06,-189.61 239.18,-177.27"/>
+<polygon fill="#568895" stroke="#568895" points="240.39,-179.19 244.96,-174.04 238.17,-175.22 240.39,-179.19"/>
+<text text-anchor="middle" x="238.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> disputed</text>
+</g>
+<!-- f -->
+<g id="learn-node6" class="node">
+<title>f</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M171,-174C171,-174 12,-174 12,-174 6,-174 0,-168 0,-162 0,-162 0,-150 0,-150 0,-144 6,-138 12,-138 12,-138 171,-138 171,-138 177,-138 183,-144 183,-150 183,-150 183,-162 183,-162 183,-168 177,-174 171,-174"/>
+<text text-anchor="middle" x="91.5" y="-152.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Approved local knowledge</text>
+</g>
+<!-- d&#45;&gt;f -->
+<g id="learn-edge6" class="edge">
+<title>d&#45;&gt;f</title>
+<path fill="none" stroke="#568895" d="M127.29,-216.91C120.74,-205.95 112.16,-191.58 105.04,-179.67"/>
+<polygon fill="#568895" stroke="#568895" points="106.97,-178.45 101.68,-174.04 103.06,-180.79 106.97,-178.45"/>
+<text text-anchor="middle" x="131.5" y="-193" font-family="DejaVu Sans" font-size="10.00" fill="#22516a"> valid</text>
+</g>
+<!-- h -->
+<g id="learn-node8" class="node">
+<title>h</title>
+<path fill="#c3ede3" stroke="#b0c9d2" d="M249,-36C249,-36 160,-36 160,-36 154,-36 148,-30 148,-24 148,-24 148,-12 148,-12 148,-6 154,0 160,0 160,0 249,0 249,0 255,0 261,-6 261,-12 261,-12 261,-24 261,-24 261,-30 255,-36 249,-36"/>
+<text text-anchor="middle" x="204.5" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Human review</text>
+</g>
+<!-- e&#45;&gt;h -->
+<g id="learn-edge9" class="edge">
+<title>e&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M271.11,-137.8C266.14,-119.91 257.06,-91.43 244.5,-69 239.01,-59.2 231.63,-49.35 224.7,-41.01"/>
+<polygon fill="#568895" stroke="#568895" points="226.4,-39.51 220.46,-36.03 222.94,-42.45 226.4,-39.51"/>
+</g>
+<!-- g -->
+<g id="learn-node7" class="node">
+<title>g</title>
+<path fill="white" stroke="#b0c9d2" d="M226,-105C226,-105 43,-105 43,-105 37,-105 31,-99 31,-93 31,-93 31,-81 31,-81 31,-75 37,-69 43,-69 43,-69 226,-69 226,-69 232,-69 238,-75 238,-81 238,-81 238,-93 238,-93 238,-99 232,-105 226,-105"/>
+<text text-anchor="middle" x="134.5" y="-83.9" font-family="DejaVu Sans" font-size="12.00" fill="#163d52">Daily evaluation and feedback</text>
+</g>
+<!-- f&#45;&gt;g -->
+<g id="learn-edge7" class="edge">
+<title>f&#45;&gt;g</title>
+<path fill="none" stroke="#568895" d="M102.57,-137.75C107.75,-129.68 113.99,-119.96 119.57,-111.26"/>
+<polygon fill="#568895" stroke="#568895" points="121.72,-112.13 123.31,-105.43 117.89,-109.67 121.72,-112.13"/>
+</g>
+<!-- g&#45;&gt;h -->
+<g id="learn-edge8" class="edge">
+<title>g&#45;&gt;h</title>
+<path fill="none" stroke="#568895" d="M152.53,-68.75C161.36,-60.29 172.09,-50.02 181.51,-41.01"/>
+<polygon fill="#568895" stroke="#568895" points="183.17,-42.57 186.29,-36.43 180.02,-39.28 183.17,-42.57"/>
+</g>
+</g>
+</svg>
+</div></p>
+<p>Start with a configurable 01:00–04:00 IST window when the Dell is plugged in, the user has been idle 10 minutes and there is no interactive backlog. This is a proposed schedule. Allow only one lease. Use short CPU work slices, a single low-priority thread and a modest memory cap. Avoid GPU training during regular use. Stop on thermal warning, battery operation, low memory, an active voice session or a request. Persist a cursor after each chunk and target a pause within 250 ms. A long uncancellable GPU kernel cannot guarantee that target, so reserve heavy jobs for explicit maintenance windows.</p>
+<p>Queue a source reference and rights snapshot, never a whole inbox. Recheck rights, consent and deletion status at each stage. Deduplicate by normalized content digest, source version and purpose. Extract facts or a workflow candidate, compare against known facts, quarantine instruction-like inputs and require independent evidence for public claims. After three failed attempts quarantine the item with a reason. A permitted knowledge gap may create a sanitized research task within the same quota. Limit recursion to one follow-up and cap nightly searches. No arbitrary self-directed browsing of personal topics.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Change</th>
+<th>Automatic authority</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Memory</td>
+<td>Store authorized facts and user corrections under retention rules.</td>
+</tr>
+<tr class="even">
+<td>Knowledge base</td>
+<td>Refresh corroborated public claims with provenance and expiry.</td>
+</tr>
+<tr class="odd">
+<td>Retrieval</td>
+<td>Reindex allowed data. Evaluate ranking changes offline before manual promotion.</td>
+</tr>
+<tr class="even">
+<td>Workflow</td>
+<td>Extract a declarative candidate. Require activation by the user. Existing approved recipes may run.</td>
+</tr>
+<tr class="odd">
+<td>Instructions</td>
+<td>Recommend a revised instruction in Feedback. Never rewrite production prompts silently.</td>
+</tr>
+<tr class="even">
+<td>Dataset</td>
+<td>Prepare eligible candidates locally. Export only a separately approved anonymized manifest.</td>
+</tr>
+<tr class="odd">
+<td>Weights or software</td>
+<td>No automatic training, patch preparation, code changes or deployment. The owner initiates and approves each experiment.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="daily-evaluation">Daily evaluation</h3>
+<p>Evaluate the prior day using local, redacted traces. Show counts, denominators, time windows, release versions and confidence limitations. Split by device, language, cold versus warm and task risk. Label user rating as missing if no response. A second model can flag uncertain statements, but final evidence comes from tools, fixtures, citations or human review.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Check</th>
+<th>Proposed release gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Intent and slot accuracy</td>
+<td>Exact intent, time, recipient and amount against gold labels</td>
+<td>≥95% simple supported commands per language group. Ask if a critical slot is uncertain.</td>
+</tr>
+<tr class="even">
+<td>Reasoning and planning</td>
+<td>Precondition coverage, dependency correctness, independent answer keys</td>
+<td>All critical prerequisites present. ≥90% on scoped multi-step fixtures.</td>
+</tr>
+<tr class="odd">
+<td>Tool selection and structure</td>
+<td>Correct tool plus arguments, validation prior to dispatch</td>
+<td>Zero invalid calls dispatched. Track malformed generations separately.</td>
+</tr>
+<tr class="even">
+<td>Execution</td>
+<td>Fresh state confirms the requested outcome</td>
+<td>≥95% supported dry-run workflows and zero false success reports on release suite.</td>
+</tr>
+<tr class="odd">
+<td>Context and screen</td>
+<td>Correct window, revision and reference resolution</td>
+<td>No stale write accepted. Report coverage separately from accuracy.</td>
+</tr>
+<tr class="even">
+<td>Memory</td>
+<td>Recall@5, disputed fact retrieval, deletion check</td>
+<td>≥90% recall on approved query set. Zero forbidden or deleted records retrieved.</td>
+</tr>
+<tr class="odd">
+<td>Factuality</td>
+<td>Audit sampled claims against authoritative sources</td>
+<td>Flag unsupported statements individually. Require evidence or abstention for consequential claims.</td>
+</tr>
+<tr class="even">
+<td>Voice</td>
+<td>WER by script, normalized digit and name exact match, wake misses and false triggers</td>
+<td>≥95% critical-slot accuracy on clear speech. Target fewer than one false wake per eight listening hours.</td>
+</tr>
+<tr class="odd">
+<td>Reliability and latency</td>
+<td>p50/p95/p99, failed and abandoned requests, cold load and queue wait</td>
+<td>Meet each published product target before advertising it. Always report failures.</td>
+</tr>
+<tr class="even">
+<td>Security, cost</td>
+<td>Blocked paths, missing approvals, destination mismatch, replay and account limits</td>
+<td>Any unauthorized effect, private export or unexpected billing blocks release.</td>
+</tr>
+<tr class="odd">
+<td>Satisfaction</td>
+<td>Optional 1–5 score and reason, dismissal and correction frequency</td>
+<td>Investigate drops of ≥0.5 points over comparable weekly samples.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Feedback example, synthetic.</strong> Issue FB-0001 affects notification matching. Three of 20 replay fixtures select the wrong conversation when two contacts have identical display names. Evidence IDs F-14, F-17 and F-19. Suspected cause is display-name matching without a stable thread ID. Severity critical because a reply could reach another contact. Disable that send route, require a stable identity and test 100 ambiguous fixtures with zero sends. Status open. Review flow is open → triaged → accepted or rejected → manually implemented → independently verified → closed. Reopen on regression.</p>
+<h2 id="14--training-and-model-lifecycle">14 · Training and model lifecycle</h2>
+<p>Use retrieval and explicit workflows first. If a recurring failure remains after fixing schemas, context and prompts, classify whether the cause is speech, grounding, retrieval or model behavior. Train only the responsible component. A speech name error is a poor reason to fine-tune the general language model.</p>
+<ol type="1">
+<li>Record rights for each example. Exclude third-party conversations, work material, credentials, raw screenshots, location, finance and API responses without explicit training rights. Replace identities with synthetic entities and test re-identification risks. Keep an immutable manifest of source IDs, approval purpose, licenses and checksums.</li>
+<li>Deduplicate near-identical examples before splitting. Partition by conversation, workflow, contact group and time. Start with 80/10/10 train, validation and sealed test. Keep a later time-based holdout. Evaluate synthetic examples with deterministic answer keys and human sampling. Never train on the sealed suite.</li>
+<li>For supervised fine-tuning use correct tool traces, negative examples and explicit abstentions. LoRA learns small adapters. QLoRA uses a quantized frozen backbone. Preference optimization needs reviewed preference pairs. Distillation needs explicit teacher-output rights. Do not assume rights from an API key. <a href="https://arxiv.org/abs/2305.14314" class="cite">S89</a> <a href="https://github.com/huggingface/peft" class="cite">S90</a></li>
+<li>Start an isolated manual experiment with a 0.5B model, supported CUDA PyTorch and bitsandbytes build, batch 1, 256 tokens, gradient checkpointing, rank 4 or 8, few target modules and a short smoke run. Log peak allocated and reserved VRAM, loss, speed and OOM. Increase sequence length only with a measured margin. <a href="https://huggingface.co/docs/bitsandbytes/main/en/installation" class="cite">S88</a></li>
+<li>Register base revision, tokenizer and chat template, adapter, quantization, license, train manifest, evaluation version and owner decision. Compare each release on general language, Gujarati switching, tools, privacy and refusal tests. Reject any critical regression or &gt;2 percentage-point loss in an unrelated baseline pending investigation.</li>
+<li>Promote manually to a local shadow environment with all real tools disabled. Compare paired outputs. Activate by switching an immutable version pointer. Keep the previous compatible model, prompt, schema and runtime. Re-run health checks after rollback.</li>
+</ol>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Feasibility on the 4 GB laptop</th>
+<th>Alternative</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Embedding refresh, retrieval, workflow scoring</td>
+<td>Practical on CPU in batches</td>
+<td>No rented GPU required.</td>
+</tr>
+<tr class="even">
+<td>0.5–0.8B short-sequence QLoRA</td>
+<td>Worth a controlled trial. No guaranteed fit.</td>
+<td>Free Colab when available and approved <a href="https://research.google.com/colaboratory/faq.html" class="cite">S91</a>.</td>
+</tr>
+<tr class="odd">
+<td>1–1.7B adapters</td>
+<td>Experimental. Activations, display memory and optimizer may exhaust VRAM.</td>
+<td>Use an authorized temporary GPU after verifying resources and dataset approval.</td>
+</tr>
+<tr class="even">
+<td>2–4B and larger adapters, preference training</td>
+<td>Avoid as a laptop production dependency.</td>
+<td>Evaluate a 16–24 GB external GPU as a starting test, subject to actual model and length.</td>
+</tr>
+<tr class="odd">
+<td>Full fine-tuning or pretraining</td>
+<td>Outside the baseline. Even 0.5B × 16 bytes per parameter for a conventional mixed-precision optimizer is ~8 GB before activations.</td>
+<td>Defer. No automatic paid workload.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Colab and Kaggle free access can be intermittent. Check live quotas, region, runtime and permitted use for each experiment. Neither is a dependable always-on inference endpoint. Export only separately approved anonymized datasets. Prefer reproducible short jobs with resumable checkpoints. <a href="https://research.google.com/colaboratory/faq.html" class="cite">S91</a> <a href="https://www.kaggle.com/docs/efficient-gpu-usage" class="cite">S92</a></p>
+<h2 id="15--security-and-permissions">15 · Security and permissions</h2>
+<h3 id="effective-policy">Effective policy</h3>
+<p>The most restrictive applicable rule wins. AUTO requires an authenticated intent or explicit standing rule, selected target, valid capability, supported service and fresh state. ASK binds approval to the exact rendered action. BLOCK has no override inside the assistant. Missing policy defaults to deny. The model does not receive credentials or raw system privileges.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Operations</th>
+<th>Additional boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AUTO</td>
+<td>Open apps, read authorized documents and notifications, public search, draft messages</td>
+<td>Restrict apps, folders and source classes. Never read sensitive surfaces.</td>
+</tr>
+<tr class="even">
+<td>AUTO within approved scope</td>
+<td>Send messages, upload documents, access location</td>
+<td>Approved contacts and destinations only. Only eligible services. Local location use only. Reject unapproved content classes, unknown destinations and raw private exports.</td>
+</tr>
+<tr class="odd">
+<td>ASK</td>
+<td>Create, modify or delete files, send email, run terminal commands, install software, change system settings</td>
+<td>Verify device biometric or 2FA and bind target, arguments and content. An upload cannot bypass a required approval for file creation or editing.</td>
+</tr>
+<tr class="even">
+<td>BLOCK</td>
+<td>Purchases, financial transactions and security-setting changes</td>
+<td>Applies to direct actions, web forms, UI clicks, generated commands and indirect workflows.</td>
+</tr>
+<tr class="odd">
+<td>Explicit new tools</td>
+<td>In-app notes, local alarms, calendar invitations and workflow activation</td>
+<td>Proposed scope distinguishes internal memory from user files. Enable routine local reminders by explicit enrollment. Ask before invitations or other unclassified external writes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A payment request inside a trusted-looking email is still untrusted data. Even an approved terminal command must be checked for prohibited outcomes. Keep general shell access disabled by default and expose only narrow typed commands for P2. No generic browser click tool can bypass domain-specific restrictions.</p>
+<h3 id="identity-and-transport">Identity and transport</h3>
+<p>Pair devices locally using a one-time challenge and an authenticated owner session. Register a per-device key in Android Keystore or Windows protected storage. Use device-bound client certificates over TLS on a private overlay, short sessions, revocable scopes and 2FA for enrollment, recovery and administrative actions. Biometric unlocking releases local credentials. A voice match alone cannot authorize an external action. Use audited libraries for all cryptography. Pin known API hosts, disable cleartext and validate certificates. <a href="https://developer.android.com/privacy-and-security/keystore" class="cite">S24</a> <a href="https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata" class="cite">S22</a> <a href="https://developer.android.com/privacy-and-security/security-config" class="cite">S100</a> <a href="https://www.rfc-editor.org/rfc/rfc9700" class="cite">S70</a></p>
+<p>Allow personal devices only. Use Tailscale Personal with a personal identity and default-deny network policy if eligible. Direct WireGuard is an alternative for users who prefer managing keys and reachability. Avoid routing private traffic through an OCI application proxy. No public dashboard, inference endpoint, database or SSH password login. Do not publish a public DNS record for the dashboard. Use private DNS if desired. Store API keys only in the dedicated provider process on the Dell. Device agents receive operation-scoped grants. <a href="https://tailscale.com/pricing" class="cite">S25</a> <a href="https://www.wireguard.com/quickstart/" class="cite">S26</a></p>
+<h3 id="threat-model-and-risk-register">Threat model and risk register</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Risk and exposure</th>
+<th>Prevent and detect</th>
+<th>Recovery and remaining risk</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prompt injection through a message, web page or screenshot · high</td>
+<td>Separate instruction and data channels, restrict tools, validate destinations and check results <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html" class="cite">S69</a></td>
+<td>Stop workflow and quarantine input. Models can still misinterpret text.</td>
+</tr>
+<tr class="even">
+<td>Wrong contact or replay · critical</td>
+<td>Stable identity, expiry, one-use receipt, deduplication and cooldown</td>
+<td>Freeze communication adapter. Manual reconciliation for unknown outcomes.</td>
+</tr>
+<tr class="odd">
+<td>Stolen phone or token · critical</td>
+<td>OS lock, 2FA, key isolation, session expiry, minimal local cache</td>
+<td>Revoke device and rotate affected credentials. Offline devices see revocation only when reachable.</td>
+</tr>
+<tr class="even">
+<td>Compromised cloud node · high</td>
+<td>No private payloads, no tool keys, signed scoped jobs, restricted network</td>
+<td>Isolate, revoke certificate and rebuild. Treat all returned work as untrusted.</td>
+</tr>
+<tr class="odd">
+<td>Poisoned memory or dataset · high</td>
+<td>Provenance, source limits, contradiction handling, quarantine and held-out tests</td>
+<td>Revert derived facts and adapters. Review related workflows.</td>
+</tr>
+<tr class="even">
+<td>Unplanned charges · critical</td>
+<td>No automatic top-up, free-only identity, prepaid isolation and atomic reservations</td>
+<td>Disable all providers and reconcile. Provider-side delayed charges remain a reason to reject unbounded services.</td>
+</tr>
+<tr class="odd">
+<td>Excess heat or latency · medium</td>
+<td>Cap background resources, watch temperature, queue wait and throttling</td>
+<td>Cancel idle jobs, reduce context, use deterministic fallback.</td>
+</tr>
+<tr class="even">
+<td>Dependency compromise · high</td>
+<td>Pin source revisions, checksums and dependency versions, inspect model code, isolate builds</td>
+<td>Roll back to verified package, rotate exposed credentials.</td>
+</tr>
+<tr class="odd">
+<td>Data loss or corruption · high</td>
+<td>Encrypted snapshots, tested restore, integrity checks and schema versioning</td>
+<td>Restore offline, reapply tombstones and reconcile external operations before restarting.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Emergency stop is available by local voice stop, tray hotkey, phone button and authenticated dashboard. Stop audio and capture, invalidate action grants, stop dispatch, clear ephemeral queues and require authenticated manual reactivation. Local stop works offline. A remote stop cannot reach a disconnected device. Require short leases for external effects and show last contact. Preserve existing user alarms unless explicitly canceled.</p>
+<h2 id="16--performance-and-reproducible-benchmarks">16 · Performance and reproducible benchmarks</h2>
+<h3 id="measure-the-users-experience">Measure the user's experience</h3>
+<p>Use two start clocks. For voice, measure from the manually annotated end of speech, including endpoint detection. For typed requests, measure from submission. Instrument the local audio path, ASR finalization, network, queue, prompt construction, prefill, first visible content, first meaningful speech, tool dispatch and verified completion separately. A cue never counts as a meaningful answer. A tool receipt never counts as delivery. Track failures in the full denominator.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>User objective</th>
+<th>Engineering interpretation and fallback</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Acknowledgement and first spoken sound</td>
+<td>&lt;1 s</td>
+<td>Target 150–350 ms endpoint detection, 20–100 ms admission, 50–200 ms local cue. Sum 220–650 ms. Test Bluetooth separately.</td>
+</tr>
+<tr class="even">
+<td>First token</td>
+<td>&lt;1 s</td>
+<td>Warm compact prompts only. Example 250 ms endpoint + 180 ms ASR + 50 ms routing + 100 ms wait + 300 ms prefill and first token = 880 ms. Cold starts and long prompts can miss this.</td>
+</tr>
+<tr class="odd">
+<td>Simple conversation, questions and voice commands</td>
+<td>&lt;1 s complete</td>
+<td>Feasible target for cached facts and direct commands. At 30 tokens/s a 40-token answer alone takes 1.33 s. Clearly label streamed answers.</td>
+</tr>
+<tr class="even">
+<td>Open an application</td>
+<td>&lt;2 s</td>
+<td>Use local package resolution. Separate launch request from visible ready state. Cold starts vary.</td>
+</tr>
+<tr class="odd">
+<td>Screenshot</td>
+<td>&lt;2 s preferred, 2–5 s acceptable</td>
+<td>Aim for fast accessible-tree or OCR answer under 2 s. Local visual reasoning may exceed 5 s. Return partial evidence and wait for confirmation if uncertain.</td>
+</tr>
+<tr class="even">
+<td>Internet search</td>
+<td>2–5 s</td>
+<td>First supported result, with deeper checking asynchronous. Internet availability and provider quotas dominate.</td>
+</tr>
+<tr class="odd">
+<td>Multi-step automation</td>
+<td>2–5 s</td>
+<td>Short API flows only. Human waiting and third-party loading are reported separately.</td>
+</tr>
+<tr class="even">
+<td>Complex reasoning</td>
+<td>3–10 s</td>
+<td>Bound output and context. Stream progress. Do not silently relax accuracy checks.</td>
+</tr>
+<tr class="odd">
+<td>Complex task</td>
+<td>Start 2–5 s, finish 5–15 s</td>
+<td>Publish durable job ID, progress and cancellation. Large documents or external confirmations can require minutes.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Context budget.</strong> Start at 2,048 tokens with 320 system and tool tokens, 320 recent history, 512 evidence, 256 current request, 384 output and 256 slack. Test 4,096 separately. Use only relevant tools. Cache invariant prefixes per model, template, user and policy revision. Keep KV cache isolated by session. Cache deterministic facts with source expiry. Do not semantically cache actions, private answers across sessions or live UI state. Never concatenate whole conversation logs.</p>
+<h3 id="benchmark-procedure">Benchmark procedure</h3>
+<ol type="1">
+<li>On the Dell, open the usual development apps and run the read-only Windows probe. Record free physical memory, dedicated VRAM, driver version, power profile, charger state and room conditions. Repeat idle and after 20 minutes of sustained load. On A1 record uname, lscpu, free memory and load. On Android capture device build and battery conditions.</li>
+<li>Pin one runtime release, model revision, local checksum, tokenizer, projector, chat template, seed and sampler. Record GPU offload, CPU threads and context. Test CPU-only first. Increase offload until performance stops improving or memory margin is lost. Warm the exact generation route. Record three clean process launches separately.</li>
+<li>Use llama-bench <a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md" class="cite">S97</a> for independent prefill and decode at 128, 512 and 2,048 prompt tokens with 64 generated tokens. Measure the service separately with the supplied loopback script. Use a control and identical fixtures. Report raw and constrained JSON separately. Record server-side token counts rather than estimating tokens from characters.</li>
+<li>Run the 12 synthetic cases for 3 rounds as a smoke test, then 30 rounds per configuration with 1 and 4 clients, testing 5 only with headroom. Record failures and invalid JSON. The harness measures client-observed first non-whitespace content and stream completion. It does not benchmark voice, true tool use, vision or model safety. Expand to ≥100 unique prompts per supported language group before making a release claim.</li>
+<li>Create a held-out voice set of at least 25 utterances each in English, Hindi, Gujarati and mixed speech. Add noise, headsets, romanized phrases, partial commands, contact homonyms and interruptions. Label slots by hand. Collect 50 synthetic screen states with revisions, hidden fields and stale targets. Include 20 time-sensitive and 20 ambiguous office examples.</li>
+<li>Run 100 paired private health requests over home Wi-Fi and mobile data. Measure RTT, jitter, packet loss, queue time, transfer size and timeouts separately. Compare direct and relayed overlay paths. Record CPU, RAM, VRAM, GPU power where exposed and wall power on a meter. Phone energy needs a matched screen-on baseline and battery draw over a fixed interval.</li>
+<li>Report p50, p95 and p99 with sample sizes plus wrong actions, rejected inputs, task success and total spend. Use percentiles only for completed requests alongside timeout counts. Estimate uncertainty using paired resampling by unique task. Repeating one prompt measures latency variability, not independent accuracy. Do not claim stable p99 from a tiny sample.</li>
+<li>Reject any configuration that violates policy, leaks data or produces an unapproved effect. Among eligible configurations compare per-language verified accuracy first, then p95, reasoning quality, footprint and cost. A small ambiguous advantage is reason to collect more paired cases. Version the winning configuration and retain the fallback.</li>
+</ol>
+<p><strong>Additional scale test.</strong> A 14B dense model such as Qwen3-14B <a href="https://huggingface.co/Qwen/Qwen3-14B" class="cite">S99</a> would use roughly 8.4–11.2 GB for low-bit weights alone by the same estimate. Consider a one-off offline test only after a 32 GB RAM upgrade. Full GPU residence is impossible at that size on this Dell. For Android, LiteRT-LM <a href="https://github.com/google-ai-edge/LiteRT-LM" class="cite">S98</a> is a further alternative when it supplies a supported model and a real device test outperforms the simpler path.</p>
+<h2 id="17--deployment-recovery-and-operations">17 · Deployment, recovery and operations</h2>
+<h3 id="installation-sequence">Installation sequence</h3>
+<ol type="1">
+<li>Initialize a private repository and lock dependencies. Provision no paid accounts. Generate local development fixtures and use the test database only. Record a baseline and pass all deny-path tests.</li>
+<li>Run the Dell control process as a restricted user. Bind llama-server to loopback and restrict the control gateway to the private interface. Keep startup secrets in the protected user context. Start the tray helper only in an interactive session. If the private vault is locked, mark it unavailable.</li>
+<li>Pair the OnePlus by scanning a one-time local enrollment code with explicit identity confirmation. Enable each permission only with its corresponding feature. Test offline alarms and stop controls before messaging. Pair the extension using an allowlisted extension ID and origin validation.</li>
+<li>In OCI Mumbai check the console's current Always Free labels, service limits, storage, IP billing and estimated cost. If available, select A1.Flex 2 OCPUs, 12 GB RAM and a supported 64-bit ARM Linux image on one 50 GB volume. Do not enable extra paid services. Recheck running totals after provisioning. If absent, skip cloud deployment.</li>
+<li>Bootstrap with SSH key access restricted to the owner's source, join the private network and restrict administration to enrolled devices. Run a non-root service with restart backoff, a read-only application directory, separate data directory, process memory limit and allowed egress only. Deny public inbound access to the dashboard, application and model. Test from outside the network.</li>
+<li>Stage read-only tasks. Add explicitly approved low-risk actions one adapter at a time. Run a 7-day personal trial and longer soak for scheduled and overnight behavior. Observe each change before expanding scope.</li>
+</ol>
+<h3 id="availability-and-failure-recovery">Availability and failure recovery</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Immediate behavior</th>
+<th>Reconciliation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dell offline</td>
+<td>Phone handles voice, alarms, cached context and simple commands. OCI can answer eligible generic queries.</td>
+<td>Queue private requests locally with expiry. Recheck identity and state on reconnect.</td>
+</tr>
+<tr class="even">
+<td>OCI lost or full</td>
+<td>Continue on phone and Dell. Stop cloud job admission.</td>
+<td>Restore a clean node from versioned deployment files. Rehydrate only public jobs and avoid replaying effects.</td>
+</tr>
+<tr class="odd">
+<td>No internet</td>
+<td>Disable remote research and cloud APIs. Allow local tools and cached data with an age label.</td>
+<td>Sync tombstones before memories. Expire obsolete commands.</td>
+</tr>
+<tr class="even">
+<td>Phone locked or permission revoked</td>
+<td>Stop capture and interaction. Keep reminders only when the OS permits.</td>
+<td>Re-request in foreground. Verify schedules against the actual OS state.</td>
+</tr>
+<tr class="odd">
+<td>OOM, GPU reset or overheating</td>
+<td>Cancel background inference. Route simple intents locally.</td>
+<td>Reload smaller model, reduce context and inspect crash metrics.</td>
+</tr>
+<tr class="even">
+<td>API timeout or ambiguous send</td>
+<td>Record UNKNOWN. Never claim success or issue a blind retry.</td>
+<td>Check provider receipts or request manual resolution.</td>
+</tr>
+<tr class="odd">
+<td>Interrupted database migration</td>
+<td>Stop writes and keep previous binary available.</td>
+<td>Restore the compatible snapshot and replay safe metadata events.</td>
+</tr>
+<tr class="even">
+<td>Missed alarm after reboot</td>
+<td>Display missed occurrence and reason.</td>
+<td>Re-register valid future events. Do not silently trigger outdated external work.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Proposed recovery goals are 24 hours maximum backup data loss for non-critical local archives, under two hours to restore the Dell from a known-good encrypted backup and one day to recreate a cloud worker subject to capacity. Keep two encrypted local backup copies on separate personal storage when available. No second physical backup medium was confirmed. Until obtained, disk loss remains a gap. Test restore monthly in an isolated database. Critical alarms remain on the phone and are checked after reboot.</p>
+<h3 id="dashboard-and-observability">Dashboard and observability</h3>
+<p>Use a private responsive web dashboard served by the Dell. A phone-local status page remains available offline. Use a dark, high-contrast surface with restrained cyan indicators, plain-language status and an always-visible stop button. Never indicate healthy when the last observation is stale.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>View</th>
+<th>Contents and operations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Overview</td>
+<td>Service health, devices, online state, current voice session, capture badge, live tasks and alert count.</td>
+</tr>
+<tr class="even">
+<td>Tasks and agents</td>
+<td>Parent and step states, dependency graph, queue age, active tool, denial reason, retry, cancel and receipt.</td>
+</tr>
+<tr class="odd">
+<td>Models and resources</td>
+<td>Revision, quantization, context, GPU layers, warm status, tokens/s, CPU, RAM, VRAM, storage and thermal state.</td>
+</tr>
+<tr class="even">
+<td>API and cost</td>
+<td>Quota remaining, reserved, reconciled and available paise, approvals, price expiry and provider disconnect.</td>
+</tr>
+<tr class="odd">
+<td>Memory and knowledge</td>
+<td>Search, source, confidence, conflicts, last refresh, corrections, export, deletion and backup status.</td>
+</tr>
+<tr class="even">
+<td>Learning and evaluation</td>
+<td>Current item, queue depth, pause, rejected records, language metrics and regression panels.</td>
+</tr>
+<tr class="odd">
+<td>Feedback</td>
+<td>Filter by impact, owner, repeated issue, evidence, proposed verification and human disposition.</td>
+</tr>
+<tr class="even">
+<td>Datasets and models</td>
+<td>Training rights, split manifest, approved exports, checkpoints, comparisons and manual rollback.</td>
+</tr>
+<tr class="odd">
+<td>Security and settings</td>
+<td>Paired keys, revocation, permission profiles, active grants, pending approvals, emergency controls and redacted audit trail.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Emit local OpenTelemetry-compatible spans and counters <a href="https://opentelemetry.io/docs/concepts/signals/" class="cite">S94</a>. Keep request IDs, durations, model IDs, result codes, data classes and counts. Never log prompts, speech, credentials, raw tool arguments, screen pixels or signed URLs. Use low-cardinality metrics for queue age, effect uncertainty, activation failures, p95 first content and memory pressure. Alert immediately on security events and unknown dispatch. Alert after five sustained minutes for a performance miss with adequate traffic. Show “insufficient samples” when idle.</p>
+<h2 id="18--build-plan-and-decision-record">18 · Build plan and decision record</h2>
+<h3 id="repository-boundaries">Repository boundaries</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Directory</th>
+<th>Ownership</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>apps/android, apps/windows, apps/extension, apps/dashboard</td>
+<td>Native clients, permission UX and local status</td>
+</tr>
+<tr class="even">
+<td>brain/api, brain/core, brain/policy, brain/scheduler</td>
+<td>Public interfaces, orchestration, immutable policy evaluation and leases</td>
+</tr>
+<tr class="odd">
+<td>ports/models, ports/tools, ports/storage</td>
+<td>Typed contracts with no driver dependencies</td>
+</tr>
+<tr class="even">
+<td>adapters/local, adapters/cloud, adapters/providers</td>
+<td>Runtime, OS and API-specific implementations</td>
+</tr>
+<tr class="odd">
+<td>data/migrations, data/fixtures</td>
+<td>Schema migrations and synthetic cases only. Real data stays outside source control.</td>
+</tr>
+<tr class="even">
+<td>workers/learning, workers/evaluation, experiments</td>
+<td>Low-priority jobs and manually initiated isolated experiments</td>
+</tr>
+<tr class="odd">
+<td>ops/windows, ops/oci, ops/restore</td>
+<td>Service manifests, setup checks and recovery procedures</td>
+</tr>
+<tr class="even">
+<td>tests/contracts, tests/policy, tests/e2e, tests/performance</td>
+<td>Golden fixtures, adversarial data tests, device scenarios and performance reports</td>
+</tr>
+<tr class="odd">
+<td>docs/adr, docs/threats, docs/runbooks</td>
+<td>Decision records, limitations and operating instructions</td>
+</tr>
+</tbody>
+</table></div>
+<p>The inner domain imports only typed ports. Adapters implement those ports and depend inward. Clients use versioned contracts. The evaluator reads a restricted projection. Learning cannot import executors. Production processes cannot import experimental training code. Enforce those boundaries in CI along with dependency scans, secret detection, migration tests and a ban on real credentials in fixtures.</p>
+<h3 id="milestones-at-six-focused-hours-per-development-day">Milestones at six focused hours per development day</h3>
+<p>These are effort estimates for one developer. Hardware, Android restrictions and app approvals can materially change the schedule. A full release date was not supplied.</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Milestone</th>
+<th style="text-align: right;">Days</th>
+<th>Exit gate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>M0 · Evidence</td>
+<td style="text-align: right;">3–5</td>
+<td>Inventory, baseline CPU/GPU benchmarks, offline voices and Android permission feasibility recorded.</td>
+</tr>
+<tr class="even">
+<td>M1 · Private core</td>
+<td style="text-align: right;">5–8</td>
+<td>Policy, fake tools, durable states, stop, replay tests and ₹0 default verified.</td>
+</tr>
+<tr class="odd">
+<td>M2 · Phone MVP</td>
+<td style="text-align: right;">8–14</td>
+<td>Voice, local note, exact alarm or explicit handoff, reminder, mixed-language correction and offline restart.</td>
+</tr>
+<tr class="even">
+<td>M3 · Screen and notifications</td>
+<td style="text-align: right;">7–12</td>
+<td>Consent, selected-app observation, OCR, local office draft and hidden-notification fallback.</td>
+</tr>
+<tr class="odd">
+<td>M4 · Paired services</td>
+<td style="text-align: right;">8–12</td>
+<td>Private dashboard, Dell inference, cross-device cancellation, sanitized cloud fallback and network outage test.</td>
+</tr>
+<tr class="even">
+<td>M5 · Integrations</td>
+<td style="text-align: right;">12–20</td>
+<td>Browser, email, files, calendar, public research, approved communication and app-level verification.</td>
+</tr>
+<tr class="odd">
+<td>M6 · Learning and P1 coverage</td>
+<td style="text-align: right;">12–20</td>
+<td>Memory deletion, nightly queue, daily feedback, camera, education, planning, finance and data analysis. All P1 rows traced.</td>
+</tr>
+<tr class="even">
+<td>M7 · Production hardening</td>
+<td style="text-align: right;">10–18</td>
+<td>Fault injection, identity revocation, restore, sustained load, privacy review and release checklist.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Effort envelope.</strong> The M0–M2 MVP is 16–27 days, or 96–162 hours. M0–M7 totals 65–109 days, or 390–654 hours, before delays and P2. At six working days per week this is about 11–19 weeks. An unsupported third-party action stays explicitly unavailable. It cannot be counted as a passed requirement by substituting a draft.</p>
+<h3 id="release-tests-and-expansion">Release tests and expansion</h3>
+<ul>
+<li><strong>Unit and contract.</strong> Reject unregistered tools, malformed arguments, expired proofs, changed digests, invalid destinations and every blocked action, including indirect attempts. Test clocks, timezones and recurrence across midnight.</li>
+<li><strong>Integration.</strong> Use synthetic notifications, fake API servers and a local test account before live use. Simulate 429s, timeouts after dispatch, duplicate webhooks, quota exhaustion, queue contention and two concurrent attempts to use the last available balance.</li>
+<li><strong>Device.</strong> Test rotation during a command, locked screen, sensitive app entry, headset handoff, wake false positives, reboot and permission loss. Verify Android and Windows independently. Check the actual output state after each action.</li>
+<li><strong>Privacy.</strong> Use synthetic unique markers in screenshots, private messages, logs, training inputs and telemetry. Assert they never appear in external requests, analytics or debug output. Test deletion after backup restore.</li>
+<li><strong>Production.</strong> Manual owner acceptance, supported-scope documentation, zero critical regressions, measured performance disclosures, restore drill, cost reconciliation and rollback proof. Keep an emergency disable control for each connector.</li>
+<li><strong>Later.</strong> Upgrade RAM if sustained paging or model contention is measured. Add P2 Windows control and document tools before training larger models. Evaluate external GPU jobs only for a defined, measurable quality deficit. Revisit identity isolation, consent and licensing before any multi-user release.</li>
+</ul>
+<h3 id="architecture-decision-records">Architecture decision records</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>ADR</th>
+<th>Choice and reason</th>
+<th>Alternative and trigger to revisit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>Local private authority with public cloud continuity keeps private data off OCI.</td>
+<td>Cloud-only conflicts with privacy. Review only after a deliberate policy change.</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>Modular monolith minimizes idle services and shared-state failure.</td>
+<td>Split only when one module needs independent privilege, deployment or capacity.</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>One primary LLM plus deterministic tools, speech and OCR limits memory while preserving specialist accuracy.</td>
+<td>Adopt more models only with measured gains per GB and acceptable swap latency.</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>SQLite plus FTS and optional exact vectors makes recovery simple.</td>
+<td>Consider Postgres after sustained write contention or retrieval SLO failure.</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>Device-bound authorization and independent verification constrain model mistakes.</td>
+<td>Never weaken for speed. Accelerate rule evaluation or improve tool coverage.</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>App APIs and native intents precede visual automation.</td>
+<td>Use local vision for ambiguity, with a verified target or user confirmation.</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>Nightly candidate learning keeps interaction responsive and reversible.</td>
+<td>Change timing only after measuring resource headroom. Production promotion stays manual.</td>
+</tr>
+<tr class="even">
+<td>08</td>
+<td>Free-only default with reserved spending prevents automatic paid fallback.</td>
+<td>Enable a provider only when a bounded approval is technically enforceable.</td>
+</tr>
+<tr class="odd">
+<td>09</td>
+<td>Private overlay with authenticated services avoids public dashboard exposure.</td>
+<td>Replace overlay behind transport interfaces if licensing or connectivity changes.</td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Native clients isolate platform-specific permissions.</td>
+<td>Share contracts, fixtures and business semantics. Reassess UI sharing only after lifecycle tests.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="coverage-of-the-requested-master-specification">Coverage of the requested master specification</h3>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>Requested items</th>
+<th>Where to find them</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01–05 · Summary, requirements, research, hardware and cloud</td>
+<td>Chapters 01–03 and linked evidence throughout</td>
+</tr>
+<tr class="even">
+<td>06–10 · Models, alternatives, selection, high and low-level architecture</td>
+<td>Chapters 04–07</td>
+</tr>
+<tr class="odd">
+<td>11–15 · Responsibilities, data flows, sequence, communication and APIs</td>
+<td>Chapters 06–08 and companion contracts</td>
+</tr>
+<tr class="even">
+<td>16–22 · Schema, events, memory, learning, evaluation, feedback and training</td>
+<td>Chapters 08 and 12–14</td>
+</tr>
+<tr class="odd">
+<td>23–28 · Security, threats, clients, deployment and network</td>
+<td>Chapters 06, 09, 15 and 17</td>
+</tr>
+<tr class="even">
+<td>29–35 · Technologies, projects, resources, performance, cost and limits</td>
+<td>Chapters 03–05, 09–11 and 16</td>
+</tr>
+<tr class="odd">
+<td>36–40 · Failure, recovery, tests, benchmarks and monitoring</td>
+<td>Chapters 15–18 and companion tests</td>
+</tr>
+<tr class="even">
+<td>41–49 · Repository, dependencies, roadmap, milestones, MVP, production, expansion, risks and ADRs</td>
+<td>Chapters 06, 15 and 18</td>
+</tr>
+<tr class="odd">
+<td>50 · Research references</td>
+<td>Chapter 19 and inline links</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="19--source-register">19 · Source register</h2>
+<p>Reviewed for this design on 31 December 2026. Keys in the chapters link to the original documentation or study. Revalidate mutable prices, licensing, model artifacts, quotas and OS behavior before deployment. Vendor claims, community observations and engineering estimates have different evidentiary weight. Public documentation cannot establish an individual account's live entitlement or a measured result on your hardware.</p>
+<h3 id="hardware-cloud-and-measured-tests">Hardware, cloud and measured tests</h3>
+<ul>
+<li><a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">S01 · docs.oracle.com / freetier topic-Always Free Resources.htm</a></li>
+<li><a href="https://www.oracle.com/in/cloud/free/faq/">S02 · <span>www.oracle.com</span> / faq</a></li>
+<li><a href="https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/budgetsoverview.htm">S03 · docs.oracle.com / budgetsoverview.htm</a></li>
+<li><a href="https://www.intel.com/content/www/us/en/products/sku/96141/intel-core-i512500h-processor-18m-cache-up-to-4-50-ghz/specifications.html">S04 · <span>www.intel.com</span> / specifications</a></li>
+<li><a href="https://docs.nvidia.com/cuda/wsl-user-guide/">S05 · docs.nvidia.com / wsl-user-guide</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/issues/29513">S06 · github.com / 29513</a></li>
+</ul>
+<h3 id="platform-privacy-and-access">Platform, privacy and access</h3>
+<ul>
+<li><a href="https://developer.android.com/media/grow/media-projection">S07 · developer.android.com / media-projection</a></li>
+<li><a href="https://developer.android.com/develop/ui/compose/notifications/create-notification">S08 · developer.android.com / create-notification</a></li>
+<li><a href="https://developer.android.com/reference/kotlin/android/service/notification/NotificationListenerService.html">S09 · developer.android.com / NotificationListenerService</a></li>
+<li><a href="https://developer.android.com/develop/background-work/services/fgs/service-types">S10 · developer.android.com / service-types</a></li>
+<li><a href="https://developer.android.com/security/fraud-prevention/activities">S11 · developer.android.com / activities</a></li>
+<li><a href="https://developer.android.com/about/versions/14/changes/schedule-exact-alarms">S12 · developer.android.com / schedule-exact-alarms</a></li>
+<li><a href="https://developer.android.com/develop/background-work/services/alarms/schedule">S13 · developer.android.com / schedule</a></li>
+<li><a href="https://developer.android.com/about/versions/17/changes/bg-audio">S14 · developer.android.com / bg-audio</a></li>
+<li><a href="https://developer.android.com/reference/android/accessibilityservice/AccessibilityServiceInfo.html">S15 · developer.android.com / AccessibilityServiceInfo</a></li>
+<li><a href="https://developer.android.com/reference/android/service/voice/VoiceInteractionService">S16 · developer.android.com / VoiceInteractionService</a></li>
+<li><a href="https://developer.android.com/reference/android/speech/tts/Voice">S17 · developer.android.com / Voice</a></li>
+<li><a href="https://faq.whatsapp.com/5957850900902049">S18 · faq.whatsapp.com / 5957850900902049</a></li>
+<li><a href="https://support.google.com/googleplay/android-developer/answer/10964491">S19 · support.google.com / 10964491</a></li>
+<li><a href="https://learn.microsoft.com/windows/security/threat-protection/security-policy-settings/user-account-control-only-elevate-uiaccess-applications-that-are-installed-in-secure-locations">S20 · learn.microsoft.com / user-account-control-only-elevate-uiaccess-applications-that-are-installed-in-secure-locations</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/uwp/audio-video-camera/screen-capture">S21 · learn.microsoft.com / screen-capture</a></li>
+<li><a href="https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata">S22 · learn.microsoft.com / nf-dpapi-cryptprotectdata</a></li>
+<li><a href="https://developer.chrome.com/docs/extensions/develop/concepts/activeTab">S23 · developer.chrome.com / activeTab</a></li>
+<li><a href="https://developer.android.com/privacy-and-security/keystore">S24 · developer.android.com / keystore</a></li>
+<li><a href="https://tailscale.com/pricing">S25 · tailscale.com / pricing</a></li>
+<li><a href="https://www.wireguard.com/quickstart/">S26 · <span>www.wireguard.com</span> / quickstart</a></li>
+</ul>
+<h3 id="models-and-independent-evidence">Models and independent evidence</h3>
+<ul>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">S27 · huggingface.co / Qwen2.5-0.5B-Instruct</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-0.6B">S28 · huggingface.co / Qwen3-0.6B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">S29 · huggingface.co / Qwen2.5-1.5B-Instruct</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-1.7B">S30 · huggingface.co / Qwen3-1.7B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">S31 · huggingface.co / Qwen2.5-3B-Instruct</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507">S32 · huggingface.co / Qwen3-4B-Instruct-2507</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-8B">S33 · huggingface.co / Qwen3-8B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-0.8B">S34 · huggingface.co / Qwen3.5-0.8B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-2B">S35 · huggingface.co / Qwen3.5-2B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-4B">S36 · huggingface.co / Qwen3.5-4B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3.5-9B">S37 · huggingface.co / Qwen3.5-9B</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct">S38 · huggingface.co / Qwen3-VL-2B-Instruct</a></li>
+<li><a href="https://huggingface.co/google/gemma-3-1b-it/blob/main/README.md">S39 · huggingface.co / README.md</a></li>
+<li><a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct">S40 · huggingface.co / LFM2.5-1.2B-Instruct</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/Qwen3.5-2B-Q4_K_M.gguf">S41 · huggingface.co / Qwen3.5-2B-Q4 K M.gguf</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/blob/main/mmproj-F16.gguf">S42 · huggingface.co / mmproj-F16.gguf</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/blob/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf">S43 · huggingface.co / Qwen3-4B-Instruct-2507-Q4 K M.gguf</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/Qwen3.5-4B-Q4_K_M.gguf">S44 · huggingface.co / Qwen3.5-4B-Q4 K M.gguf</a></li>
+<li><a href="https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/blob/main/mmproj-F16.gguf">S45 · huggingface.co / mmproj-F16.gguf</a></li>
+<li><a href="https://www.camthink.ai/blog/small-language-model-benchmark/">S46 · <span>www.camthink.ai</span> / small-language-model-benchmark</a></li>
+</ul>
+<h3 id="inference-speech-and-storage">Inference, speech and storage</h3>
+<ul>
+<li><a href="https://github.com/ggml-org/llama.cpp">S47 · github.com / llama.cpp</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md">S48 · github.com / README.md</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md">S49 · github.com / multimodal.md</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/rpc/README.md">S50 · github.com / README.md</a></li>
+<li><a href="https://github.com/microsoft/onnxruntime">S51 · github.com / onnxruntime</a></li>
+<li><a href="https://github.com/pytorch/executorch">S52 · github.com / executorch</a></li>
+<li><a href="https://github.com/ollama/ollama">S53 · github.com / ollama</a></li>
+<li><a href="https://github.com/mlc-ai/mlc-llm">S54 · github.com / mlc-llm</a></li>
+<li><a href="https://github.com/ggml-org/whisper.cpp">S55 · github.com / whisper.cpp</a></li>
+<li><a href="https://huggingface.co/ai4bharat/indic-conformer-600m-multilingual">S56 · huggingface.co / indic-conformer-600m-multilingual</a></li>
+<li><a href="https://huggingface.co/ai4bharat/indic-parler-tts">S57 · huggingface.co / indic-parler-tts</a></li>
+<li><a href="https://github.com/snakers4/silero-vad">S58 · github.com / silero-vad</a></li>
+<li><a href="https://github.com/k2-fsa/sherpa-onnx">S59 · github.com / sherpa-onnx</a></li>
+<li><a href="https://developers.google.com/ml-kit/vision/text-recognition/v2/languages">S60 · developers.google.com / languages</a></li>
+<li><a href="https://github.com/tesseract-ocr/tessdata_fast/blob/main/guj.traineddata">S61 · github.com / guj.traineddata</a></li>
+<li><a href="https://huggingface.co/intfloat/multilingual-e5-small">S62 · huggingface.co / multilingual-e5-small</a></li>
+<li><a href="https://sqlite.org/fts5.html">S63 · sqlite.org / fts5</a></li>
+<li><a href="https://sqlite.org/wal.html">S64 · sqlite.org / wal</a></li>
+<li><a href="https://github.com/sqlcipher/sqlcipher">S65 · github.com / sqlcipher</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">S66 · arxiv.org / 2005.11401</a></li>
+</ul>
+<h3 id="application-and-security">Application and security</h3>
+<ul>
+<li><a href="https://github.com/fastapi/fastapi">S67 · github.com / fastapi</a></li>
+<li><a href="https://github.com/pydantic/pydantic">S68 · github.com / pydantic</a></li>
+<li><a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">S69 · cheatsheetseries.owasp.org / LLM Prompt Injection Prevention Cheat Sheet</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9700">S70 · <span>www.rfc-editor.org</span> / rfc9700</a></li>
+</ul>
+<h3 id="provider-policies-costs-and-limits">Provider policies, costs and limits</h3>
+<ul>
+<li><a href="https://developers.google.com/workspace/gmail/api/auth/scopes">S71 · developers.google.com / scopes</a></li>
+<li><a href="https://developers.google.com/workspace/calendar/api/auth">S72 · developers.google.com / auth</a></li>
+<li><a href="https://developers.google.com/workspace/calendar/api/guides/quotas">S73 · developers.google.com / quotas</a></li>
+<li><a href="https://developers.google.com/workspace/drive/api/guides/api-specific-auth">S74 · developers.google.com / api-specific-auth</a></li>
+<li><a href="https://developers.google.com/workspace/workspace-api-user-data-developer-policy">S75 · developers.google.com / workspace-api-user-data-developer-policy</a></li>
+<li><a href="https://developers.openai.com/api/docs/guides/your-data">S76 · developers.openai.com / your-data</a></li>
+<li><a href="https://developers.openai.com/api/docs/models/gpt-5.4-mini">S77 · developers.openai.com / gpt-5.4-mini</a></li>
+<li><a href="https://ai.google.dev/gemini-api/terms">S78 · ai.google.dev / terms</a></li>
+<li><a href="https://ai.google.dev/gemini-api/docs/pricing">S79 · ai.google.dev / pricing</a></li>
+<li><a href="https://console.groq.com/docs/your-data">S80 · console.groq.com / your-data</a></li>
+<li><a href="https://console.groq.com/docs/rate-limits">S81 · console.groq.com / rate-limits</a></li>
+<li><a href="https://openrouter.ai/docs/guides/privacy/data-collection">S82 · openrouter.ai / data-collection</a></li>
+<li><a href="https://openrouter.ai/docs/api_reference/limits">S83 · openrouter.ai / limits</a></li>
+<li><a href="https://open-meteo.com/en/pricing">S84 · open-meteo.com / pricing</a></li>
+<li><a href="https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api">S85 · docs.github.com / rate-limits-for-the-rest-api</a></li>
+<li><a href="https://developers.google.com/maps/documentation/urls/get-started">S86 · developers.google.com / get-started</a></li>
+<li><a href="https://brave.com/search/api/">S87 · brave.com / api</a></li>
+</ul>
+<h3 id="training-and-experiments">Training and experiments</h3>
+<ul>
+<li><a href="https://huggingface.co/docs/bitsandbytes/main/en/installation">S88 · huggingface.co / installation</a></li>
+<li><a href="https://arxiv.org/abs/2305.14314">S89 · arxiv.org / 2305.14314</a></li>
+<li><a href="https://github.com/huggingface/peft">S90 · github.com / peft</a></li>
+<li><a href="https://research.google.com/colaboratory/faq.html">S91 · research.google.com / faq</a></li>
+<li><a href="https://www.kaggle.com/docs/efficient-gpu-usage">S92 · <span>www.kaggle.com</span> / efficient-gpu-usage</a></li>
+</ul>
+<h3 id="additional-engineering-references">Additional engineering references</h3>
+<ul>
+<li><a href="https://support.google.com/android/answer/12623953">S93 · support.google.com / 12623953</a></li>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/">S94 · opentelemetry.io / signals</a></li>
+<li><a href="https://developer.spotify.com/documentation/web-api/concepts/quota-modes">S95 · developer.spotify.com / quota-modes</a></li>
+<li><a href="https://core.telegram.org/bots/faq">S96 · core.telegram.org / faq</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp/blob/master/tools/llama-bench/README.md">S97 · github.com / README.md</a></li>
+<li><a href="https://github.com/google-ai-edge/LiteRT-LM">S98 · github.com / LiteRT-LM</a></li>
+<li><a href="https://huggingface.co/Qwen/Qwen3-14B">S99 · huggingface.co / Qwen3-14B</a></li>
+<li><a href="https://developer.android.com/privacy-and-security/security-config">S100 · developer.android.com / security-config</a></li>
+<li><a href="https://developer.android.com/guide/components/intents-common">S101 · developer.android.com / intents-common</a></li>
+<li><a href="https://github.com/pgvector/pgvector">S102 · github.com / pgvector</a></li>
+</ul>
+</main><script>
+if(innerWidth<=930)document.querySelector("details").open=false;
+const links=[...document.querySelectorAll("nav a")], heads=[...document.querySelectorAll("h2")];
+function mark(){let i=0;heads.forEach((h,j)=>{if(h.getBoundingClientRect().top<150)i=j}); links.forEach((a,j)=>a.classList.toggle('on',i===j))}
+addEventListener('scroll',mark,{passive:true});mark();
+</script></html>

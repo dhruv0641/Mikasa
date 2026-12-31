@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Least-privilege scaffold permissions (reference/kit/MIKASA.md §09, §15).
+        Intentionally excluded:
+        - USE_EXACT_ALARM (bypasses user revocation control; use SCHEDULE_EXACT_ALARM + Clock fallback)
+        - MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE / WRITE_EXTERNAL_STORAGE
+        - ACCESS_BACKGROUND_LOCATION
+        - SYSTEM_ALERT_WINDOW (floating control requires separate opt-in milestone)
+        - QUERY_ALL_PACKAGES
+        - REQUEST_INSTALL_PACKAGES
+        - BIND_DEVICE_ADMIN
+        - INTERNET (deferred until paired private-overlay mTLS transport is wired and reviewed)
+        - FOREGROUND_SERVICE* (deferred until capture/audio foreground lifecycle UI is wired)
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Package visibility strictly for explicit Clock app handoff fallback (no QUERY_ALL_PACKAGES). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_TIMER" />
+        </intent>
+    </queries>
+
+    <application
+        android:allowBackup="false"
+        android:label="MIKASA"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="false">
+
+        <!--
+            Component declarations intentionally deferred until concrete Android
+            Activity/Service/Receiver classes, consent UX, and selected-package XML configs
+            are implemented and verified:
+            - MainActivity (launcher, permission status & emergency stop UI)
+            - BootCompletedReceiver (RECEIVE_BOOT_COMPLETED -> mark permissions degraded & reschedule alarms)
+            - AlarmTriggerReceiver (exact alarm firing & deduplicated receipt)
+            - MikasaNotificationListenerService (opt-in NotificationListenerService, selected apps only)
+            - MikasaAccessibilityService (opt-in AccessibilityService, selected packages only)
+            - MediaProjectionCaptureService (foreground service, fresh per-session consent only)
+        -->
+
+    </application>
+
+</manifest>

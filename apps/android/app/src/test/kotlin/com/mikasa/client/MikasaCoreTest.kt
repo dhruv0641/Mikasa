@@ -482,6 +482,139 @@ class MikasaCoreTest {
         }
     }
 
+    // --- Component handler / runtime controller tests ---
+
+    @Test
+    fun bootCompletedHandlerDegradesPermissionsAndSafelySkipsUnconfiguredOrLockedStore() {
+        val verified = PermissionSnapshot()
+            .onPermissionsVerified(true, true, true, baseNowMs)
+            .setAccessibilitySelection(true, setOf("com.example.notes"), policy, baseNowMs)
+
+        // Unknown action is ignored without modifying snapshot.
+        val ignored = BootCompletedHandler.handle(
+            action = "com.evil.SPOOF",
+            currentSnapshot = verified,
+            nowUtcMs = baseNowMs + 100L
+        )
+        assertFalse(ignored.handled)
+        assertFalse(ignored.snapshot.rebootVerificationPending)
+
+        // Locked boot degrades permissions and never invokes CE alarm store.
+        val store = InMemoryAlarmStore()
+        val scheduler = FakeAlarmScheduler(exactGranted = false)
+        val manager = OfflineAlarmManager(store, scheduler, InMemoryDraftStore())
+        val occ = AlarmOccurrence("b1", 1, baseNowMs + 60_000L, kind = ScheduleKind.LOCAL_REMINDER, labelRef = "r1")
+        store.putIfAbsent(occ)
+
+        val locked = BootCompletedHandler.handle(
+            action = BootCompletedHandler.ACTION_LOCKED_BOOT_COMPLETED,
+            currentSnapshot = verified,
+            nowUtcMs = baseNowMs + 200L,
+            alarmManager = manager
+        )
+        assertTrue(locked.handled)
+        assertTrue(locked.snapshot.rebootVerificationPending)
+        assertEquals(AccessibilityState.Disabled, locked.snapshot.accessibility)
+        assertEquals(null, locked.rescheduleReport)
+        assertEquals(0, scheduler.reminderScheduled.size)
+
+        // Normal boot with null store degrades safely without throwing.
+        val unconfigured = BootCompletedHandler.handle(
+            action = BootCompletedHandler.ACTION_BOOT_COMPLETED,
+            currentSnapshot = verified,
+            nowUtcMs = baseNowMs + 300L,
+            alarmManager = null
+        )
+        assertTrue(unconfigured.handled)
+        assertTrue(unconfigured.snapshot.rebootVerificationPending)
+        assertEquals(null, unconfigured.error)
+
+        // Normal boot with wired store invokes rescheduleAfterReboot.
+        val wired = BootCompletedHandler.handle(
+            action = BootCompletedHandler.ACTION_BOOT_COMPLETED,
+            currentSnapshot = verified,
+            nowUtcMs = baseNowMs + 400L,
+            alarmManager = manager
+        )
+        assertTrue(wired.handled)
+        assertEquals(listOf(occ.occurrenceId), wired.rescheduleReport?.rescheduledReminder)
+
+        // Throwing store is captured in error field instead of crashing receiver.
+        val failingManager = OfflineAlarmManager(
+            store = object : AlarmOccurrenceStore {
+                override fun putIfAbsent(occurrence: AlarmOccurrence) = false
+                override fun get(occurrenceId: String): AlarmOccurrence? = null
+                override fun listPending(nowUtcMs: Long): List<AlarmOccurrence> {
+                    throw IllegalStateException("store locked")
+                }
+                override fun markCancelled(occurrenceId: String) = Unit
+            },
+            scheduler = scheduler,
+            noteDraftStore = InMemoryDraftStore()
+        )
+        val failed = BootCompletedHandler.handle(
+            action = BootCompletedHandler.ACTION_BOOT_COMPLETED,
+            currentSnapshot = verified,
+            nowUtcMs = baseNowMs + 500L,
+            alarmManager = failingManager
+        )
+        assertTrue(failed.handled)
+        assertTrue(failed.snapshot.rebootVerificationPending)
+        assertEquals("IllegalStateException", failed.error)
+    }
+
+    @Test
+    fun alarmTriggerHandlerValidatesFormatAndDeduplicatesOccurrences() {
+        val handler = AlarmTriggerHandler()
+        var notifications = 0
+        val occId = "wake:1:${baseNowMs + 60_000L}"
+
+        val badAction = handler.handle("other.action", occId) { notifications++; true }
+        assertEquals(AlarmTriggerResult.Rejected("unexpected_action"), badAction)
+
+        listOf(null, "", "bad", "a:0:123", "a:1:0", " :1:123", "a:1:2:3").forEach { bad ->
+            val res = handler.handle(AlarmTriggerReceiver.ACTION_ALARM_TRIGGERED, bad) {
+                notifications++
+                true
+            }
+            assertEquals("Expected rejected for '$bad'", AlarmTriggerResult.Rejected("invalid_occurrence_id"), res)
+        }
+        assertEquals(0, notifications)
+
+        val first = handler.handle(AlarmTriggerReceiver.ACTION_ALARM_TRIGGERED, occId) {
+            notifications++
+            true
+        }
+        assertEquals(AlarmTriggerResult.Fired(occId, true), first)
+        assertEquals(1, notifications)
+
+        val duplicate = handler.handle(AlarmTriggerReceiver.ACTION_ALARM_TRIGGERED, occId) {
+            notifications++
+            true
+        }
+        assertEquals(AlarmTriggerResult.DuplicateIgnored(occId), duplicate)
+        assertEquals(1, notifications)
+    }
+
+    @Test
+    fun runtimeControllerEmergencyStopPreservesLocalAlarms() {
+        val store = InMemoryAlarmStore()
+        val scheduler = FakeAlarmScheduler(exactGranted = true)
+        val manager = OfflineAlarmManager(store, scheduler, InMemoryDraftStore())
+        val occ = AlarmOccurrence("keep", 1, baseNowMs + 120_000L, kind = ScheduleKind.EXACT_ALARM, labelRef = "r1")
+        manager.schedule(occ, baseNowMs)
+
+        val controller = MikasaRuntimeController(
+            initialSnapshot = PermissionSnapshot().onPermissionsVerified(true, true, true, baseNowMs),
+            alarmManagerProvider = { manager },
+            nowProvider = { baseNowMs + 1000L }
+        )
+        val stopped = controller.emergencyStop()
+        assertTrue(stopped.emergencyStopped)
+        assertEquals(MicrophoneState.DENIED_FOREGROUND_DISABLED, stopped.microphone)
+        assertEquals(listOf(occ), store.listPending(baseNowMs + 1000L))
+    }
+
     // --- Minimal in-memory test fakes ---
 
     private class InMemoryAlarmStore : AlarmOccurrenceStore {

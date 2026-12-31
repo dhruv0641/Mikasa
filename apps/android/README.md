@@ -1,17 +1,17 @@
 # MIKASA Android Client (MVP Scaffold)
 
-**Build status:** `COMPILED (debug APK) & JVM UNIT-TESTED (9/9 passed)`
+**Build status:** `COMPILED (debug APK) & JVM UNIT-TESTED (12/12 passed, --offline)`
 **Device status:** `UNVERIFIED ON ONEPLUS 12`
 
-Built and unit-tested locally on the Dell using JDK 17 (`jbr-17.0.14`), Gradle `8.13`, AGP `8.2.2`, Kotlin `1.9.22`, Android SDK `compileSdk = 34` / `targetSdk = 34` / `buildToolsVersion = "34.0.0"`, and `junit:junit:4.13.2`. Initial `--offline` run passed 18 tasks and stopped at `:app:processDebugResources` because `com.android.tools.build:aapt2:8.2.2-10154469-windows.jar` was not cached; subsequent online run fetched it and succeeded (`BUILD SUCCESSFUL in 1m 8s`, 39 actionable tasks: 23 executed, 16 up-to-date).
+Built and unit-tested locally on the Dell using JDK 17 (`jbr-17.0.14`), Gradle `8.13`, AGP `8.2.2`, Kotlin `1.9.22`, Android SDK `compileSdk = 34` / `targetSdk = 34` / `buildToolsVersion = "34.0.0"`, and `junit:junit:4.13.2`. Initial `--offline` run fetched missing `com.android.tools.build:aapt2:8.2.2-10154469-windows.jar` once online; subsequent full `--offline` run succeeded (`BUILD SUCCESSFUL in 44s`, 39 actionable tasks: 13 executed, 26 up-to-date).
 
-- Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (`2,438,302` bytes, gitignored; no `Activity` components wired yet).
-- Unit test report: `app/build/test-results/testDebugUnitTest/TEST-com.mikasa.client.MikasaCoreTest.xml` (`tests="9" skipped="0" failures="0" errors="0"`, `0.168s`).
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (`2,575,190` bytes, gitignored).
+- Unit test report: `app/build/test-results/testDebugUnitTest/TEST-com.mikasa.client.MikasaCoreTest.xml` (`tests="12" skipped="0" failures="0" errors="0"`, `0.181s`).
 - Build command (no `local.properties` committed; pass `ANDROID_HOME` and `JAVA_HOME` in environment):
   ```powershell
   $env:JAVA_HOME = "<jdk-17-home>"
   $env:ANDROID_HOME = "<android-sdk-home>"
-  <gradle-8.13.bat> assembleDebug testDebugUnitTest --no-daemon
+  <gradle-8.13.bat> assembleDebug testDebugUnitTest --offline --no-daemon
   ```
 
 No physical OnePlus 12 device verification or instrumented Android test has been performed.
@@ -26,7 +26,10 @@ No physical OnePlus 12 device verification or instrumented Android test has been
 | `app/src/main/kotlin/com/mikasa/client/PermissionState.kt` | Pure-Kotlin permission & capture degradation state machine (per-session MediaProjection consent, excluded banking/OTP/authenticator/password-manager apps, reboot degradation, offline emergency stop). |
 | `app/src/main/kotlin/com/mikasa/client/OfflineAlarmManager.kt` | Deterministic alarm vs reminder routing, `Asia/Kolkata` timezone resolution, `scheduleId:revision:utcMs` occurrence deduplication, explicit Clock handoff fallback (`skipUi = false`), reboot rescheduling contract, offline note draft store interface. |
 | `app/src/main/kotlin/com/mikasa/client/MikasaApiClient.kt` | Strict OpenAPI 3.1 (`openapi.yaml`) and JSON Schema (`event.schema.json`) models, mTLS/session interfaces, HTTPS + approved-host guard, fail-closed `UnconfiguredMikasaApiClient`. |
-| `app/src/test/kotlin/com/mikasa/client/MikasaCoreTest.kt` | JVM JUnit 4 suite (9 tests) covering MediaProjection non-reuse & stop triggers, excluded apps/work profiles, accessibility/notification listener filtering & hidden previews, offline emergency stop preserving alarms, exact alarm Clock handoff, `scheduleId:revision:utcMs` dedup & reboot rescheduling, and API client HTTPS/host/UUID/SHA-256/fail-closed checks. |
+| `app/src/main/kotlin/com/mikasa/client/MainActivity.kt` | Minimal framework `Activity` (no Compose/AndroidX), `MikasaRuntimeController`, honest scaffold status, offline emergency-stop button (preserves local alarms). |
+| `app/src/main/kotlin/com/mikasa/client/BootCompletedReceiver.kt` | Handles `BOOT_COMPLETED` / `LOCKED_BOOT_COMPLETED` (degrades permissions via `onReboot`, skips CE store on locked boot, never crashes if store unconfigured/throws). |
+| `app/src/main/kotlin/com/mikasa/client/AlarmTriggerReceiver.kt` | Internal-only (`exported="false"`) local occurrence receiver with `scheduleId:revision:utcMs` validation, in-memory dedup registry, and permission-checked local notification placeholder. |
+| `app/src/test/kotlin/com/mikasa/client/MikasaCoreTest.kt` | JVM JUnit 4 suite (12 tests) covering MediaProjection non-reuse & stop triggers, excluded apps/work profiles, accessibility/notification listener filtering & hidden previews, offline emergency stop preserving alarms, exact alarm Clock handoff, `scheduleId:revision:utcMs` dedup & reboot rescheduling, API client HTTPS/host/UUID/SHA-256/fail-closed checks, and `BootCompletedHandler`/`AlarmTriggerHandler`/`MikasaRuntimeController`. |
 
 ## Permission & Fallback Table
 

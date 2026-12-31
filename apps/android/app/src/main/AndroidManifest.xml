@@ -35,13 +35,41 @@
         android:supportsRtl="true"
         android:usesCleartextTraffic="false">
 
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!--
-            Component declarations intentionally deferred until concrete Android
-            Activity/Service/Receiver classes, consent UX, and selected-package XML configs
-            are implemented and verified:
-            - MainActivity (launcher, permission status & emergency stop UI)
-            - BootCompletedReceiver (RECEIVE_BOOT_COMPLETED -> mark permissions degraded & reschedule alarms)
-            - AlarmTriggerReceiver (exact alarm firing & deduplicated receipt)
+            Protected system broadcasts (ACTION_BOOT_COMPLETED, ACTION_LOCKED_BOOT_COMPLETED).
+            android:exported="true" is required explicitly on Android 12+ for receivers with an
+            intent-filter; AMS restricts sending these protected broadcasts to the system UID,
+            and BootCompletedHandler also validates intent.action before updating state.
+        -->
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Internal-only alarm occurrence receiver; never exported to other apps. -->
+        <receiver
+            android:name=".AlarmTriggerReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!--
+            Still deferred until concrete opt-in service implementations, consent UX,
+            and selected-package XML configs are implemented and verified:
             - MikasaNotificationListenerService (opt-in NotificationListenerService, selected apps only)
             - MikasaAccessibilityService (opt-in AccessibilityService, selected packages only)
             - MediaProjectionCaptureService (foreground service, fresh per-session consent only)

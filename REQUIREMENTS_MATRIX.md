@@ -7,7 +7,7 @@ F01–F35 retain the acceptance examples and priority from §02. Rows record act
 | F01 Conversation | P1 | Answer a follow-up using the correct prior subject. | M2 | Synthetic core: `brain/router.py`, `brain/inference.py`, `brain/memory.py` (`WorkingBuffer`). Live conversation eval pending. |
 | F02 Voice | P1 | Speak naturally in Gujarati, Hindi and English, accept interruptions and preserve names. | M2 | Contract only: `brain/perception.py` (`SpeechTurnState`, zero voice authority). Local STT/TTS hardware pending. |
 | F03 Live screen | P1 | Explain the selected app during an authorized session and stop on revocation. | M3 | Contract only: `brain/perception.py` (`ExcludedAppGuard`, `VolatileFrameBuffer`), `apps/android/PermissionState.kt`. Live capture pending. |
-| F04 Android | P1 | Navigate a supported app, check each transition and stop on unexpected UI. | M3 | Compiled `--offline` & JVM-tested (`12/12` pass, debug APK built): `apps/android/` (`PermissionState`, `OfflineAlarmManager`, `MikasaApiClient`, `BootCompletedReceiver`, `AlarmTriggerReceiver`, `MainActivity`). Unverified on physical OnePlus 12. |
+| F04 Android | P1 | Navigate a supported app, check each transition and stop on unexpected UI. | M3 | **`DEVICE_VERIFIED` (offline base slice on OnePlus 12 `CPH2573`, Android 17 / API 37):** installed/launched `com.mikasa.client` (`targetSdk=34`, `18/18` JVM tests), generated real **StrongBox** EC P-256 key (`5a51:b988:2b34:3405`), proved `emergencyStopped` survives `am force-stop`. Live app navigation / mTLS / Clock handoff tap pending. |
 | F05 Windows control | P2 | In an unlocked user session, operate an approved control and verify its value. | P2 | Partial: `apps/windows/monitor.py` (read-only telemetry + allowlisted resolver verified). UI automation pending. |
 | F06 Browser | P1 | Read the selected tab after a gesture. Show the source before acting. | M5 | Local MV3 extension: `apps/extension/` (`10/10` JS checks OK). Live browser E2E pending. |
 | F07 Research | P1 | Return dated source links, competing claims and an uncertainty label. | M5 | Mock-verified: `brain/integrations.py` (`MockResearchConnector`, SSRF-safe). Live connector pending. |
@@ -38,7 +38,7 @@ F01–F35 retain the acceptance examples and priority from §02. Rows record act
 | F32 Planning | P1 | Propose a day plan and flag overlaps. | M6 | Local-tested: `brain/tools_local.py` (`plan_day_schedule`). |
 | F33 Education | P1 | Explain a topic, quiz the user and retain approved progress. | M6 | Local-tested: `brain/tools_local.py` (`grade_quiz`). Progress persistence pending. |
 | F34 Workflow creation | P1 | Extract a versioned sequence of allowed operations and preview before activation. | M6 | Local-tested: `brain/tools_local.py` (`extract_workflow_draft`, policy-checked, inactive). |
-| F35 Offline | P1 | Keep alarms, notes, basic commands and locally available memory usable without WAN. | M2 | Synthetic vertical slice verified: `tests/test_vertical_slice.py` + `brain/cli.py` offline `stop`/`route`/`health`. Real OnePlus offline test pending. |
+| F35 Offline | P1 | Keep alarms, notes, basic commands and locally available memory usable without WAN. | M2 | **`INTEGRATION_TESTED` / partial `DEVICE_VERIFIED`:** live OnePlus 12 offline app launch + StrongBox key + force-stop persistent emergency stop verified; Dell `brain/cli.py ask` + vertical slice pass without WAN. Full offline alarm/reboot test pending. |
 
 ## Engineering controls
 

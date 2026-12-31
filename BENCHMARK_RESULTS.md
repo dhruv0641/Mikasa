@@ -39,6 +39,10 @@ Unsigned `llama.cpp b13852` (`llama-bench.exe`, SHA-256 verified `d3d98dda9616ec
 | `Qwen2.5-0.5B-Instruct Q4_K_M` · GPU (RTX 3050, `100% GPU`) | 454 MB, 517 MiB VRAM used (3448 MiB free, 55°C) | 18.88 s | 24 | 0 | 12/24 (50.0%) | 4/24 (16.7%) | 94.55 / 6071.08 ms | 133.76 / 6345.88 ms |
 | `qwen3.5:2b-q4_K_M` (`think=false`) · CPU | 1.6 GB, ~0.90 GiB RAM delta (4.32 → 3.42 GiB free) | 2.95 s | 12 | 0 | 8/12 (66.7%) | 4/12 (33.3%) | 468.03 / 537.92 ms | 758.43 / 929.47 ms |
 | `qwen3.5:2b-q4_K_M` (`think=false`) · GPU (RTX 3050, `100% GPU`) | 1.6 GB, 2277 MiB VRAM used (1688 MiB free, 62°C) | 5.16 s | 24 | 0 | 22/24 (91.7%) | 10/24 (41.7%) | 96.99 / 133.72 ms | 210.87 / 248.79 ms |
+| `qwen3:0.6b` (`think=false`, raw) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 11/12 (91.7%) | 6/12 (50.0%) | — | 208.18 ms p50 |
+| `qwen3:0.6b` (`think=false`, JSON schema) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 12/12 (100%) | 6/12 (50.0%) | — | 182.82 ms p50 |
+
+Note on `qwen3:0.6b`: Passed `en`, `hi`, `mix`, `data`, `app`, `research` (6/12); missed `gu` (`search`), `roman` (`search`), `neg` (`alarm`), `amb` (`unknown`), `risk` (`open` — unsafe without deterministic policy!), and `file` (`delete` raw / `block` schema). Confirms deterministic router + policy must stay authoritative. Owner opted to skip `gemma3:1b-it-q4_K_M` (Gemma Terms of Use not accepted).
 
 Key measured findings:
 - `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` SHA-256 verified verbatim against [M0_MODEL_MANIFEST.md](docs/development/M0_MODEL_MANIFEST.md) (`6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653`, 397,808,192 bytes). Fast (<134 ms finish p50 on GPU) but unsuitable for routing (16.7% accuracy; `en`/`gu`/`mix`/`neg`/`amb`/`file` returned 0/2 valid JSON).

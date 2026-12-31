@@ -123,6 +123,138 @@ class CryptoVaultTests(unittest.TestCase):
             finally:
                 reopen.close()
 
+    @unittest.skipUnless(has_cryptography(), "cryptography not installed in this interpreter")
+    def test_mtls_device_auth_adapter_and_encrypted_snapshot_restore(self):
+        import sqlite3
+        from brain.auth import AuthError, MtlsDeviceAuthAdapter
+        from brain.memory import configure_memory_connection, export_tombstones, get_memory, register_source, revoke_memory, write_memory
+        from brain.storage import apply_migrations
+        from ops.backup_restore import create_encrypted_snapshot, verify_and_restore_encrypted
+
+        # 1. MtlsDeviceAuthAdapter roundtrip + fail-closed checks
+        ca = generate_local_ca()
+        dev = issue_device_cert(ca, device_id="oneplus-12-mtls", valid_days=30)
+        # Disabled by default (fail-closed unless explicit trusted proxy opt-in).
+        default_adapter = MtlsDeviceAuthAdapter(ca.cert_pem)
+        adapter = MtlsDeviceAuthAdapter(ca.cert_pem, allow_proxy_cert_header=True)
+        conn = sqlite3.connect(":memory:")
+        self.addCleanup(conn.close)
+        root = Path(__file__).resolve().parents[1]
+        conn.executescript((root / "reference" / "kit" / "contracts" / "schema.sql").read_text(encoding="utf-8"))
+        apply_migrations(conn, root / "migrations")
+        conn.execute(
+            "INSERT INTO device (id, key_ref, revoked_ms, policy_version) VALUES (?, ?, NULL, ?)",
+            ("oneplus-12-mtls", f"sha256:{dev.fingerprint_sha256}", 2),
+        )
+        conn.commit()
+        cert_hdr = dev.cert_pem.decode("ascii").replace("\n", "\\n")
+        with self.assertRaises(AuthError):
+            default_adapter.authenticate(
+                {"X-Mikasa-Device-Id": "oneplus-12-mtls", "X-Mikasa-Session-Id": "sess-1", "X-Mikasa-Peer-Cert-Pem": cert_hdr},
+                conn,
+            )
+        principal = adapter.authenticate(
+            {
+                "X-Mikasa-Device-Id": "oneplus-12-mtls",
+                "X-Mikasa-Session-Id": "sess-1",
+                "X-Mikasa-Peer-Cert-Pem": cert_hdr,
+            },
+            conn,
+        )
+        self.assertEqual(principal.device_id, "oneplus-12-mtls")
+        self.assertEqual(principal.policy_version, 2)
+
+        # Re-issued cert for same device_id with different fingerprint fails key_ref pin.
+        other_cert = issue_device_cert(ca, device_id="oneplus-12-mtls", valid_days=30)
+        other_hdr = other_cert.cert_pem.decode("ascii").replace("\n", "\\n")
+        with self.assertRaises(AuthError):
+            adapter.authenticate(
+                {"X-Mikasa-Device-Id": "oneplus-12-mtls", "X-Mikasa-Session-Id": "s", "X-Mikasa-Peer-Cert-Pem": other_hdr},
+                conn,
+            )
+
+        # Wrong device ID or missing cert fails closed.
+        with self.assertRaises(AuthError):
+            adapter.authenticate(
+                {"X-Mikasa-Device-Id": "other-dev", "X-Mikasa-Session-Id": "s", "X-Mikasa-Peer-Cert-Pem": cert_hdr},
+                conn,
+            )
+        with self.assertRaises(AuthError):
+            adapter.authenticate({"X-Mikasa-Device-Id": "oneplus-12-mtls", "X-Mikasa-Session-Id": "s"}, conn)
+        # Revoked fingerprint fails closed (even when provided in uppercase hex).
+        revoked_adapter = MtlsDeviceAuthAdapter(
+            ca.cert_pem,
+            revoked_fingerprints=frozenset({dev.fingerprint_sha256.upper()}),
+            allow_proxy_cert_header=True,
+        )
+        with self.assertRaises(AuthError):
+            revoked_adapter.authenticate(
+                {"X-Mikasa-Device-Id": "oneplus-12-mtls", "X-Mikasa-Session-Id": "s", "X-Mikasa-Peer-Cert-Pem": cert_hdr},
+                conn,
+            )
+
+        # 2. Encrypted snapshot & restore roundtrip (zero plaintext leftover)
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            src_db = base / "src.sqlite3"
+            snap_dir = base / "snaps"
+            sconn = sqlite3.connect(str(src_db))
+            configure_memory_connection(sconn)
+            sconn.executescript((root / "reference" / "kit" / "contracts" / "schema.sql").read_text(encoding="utf-8"))
+            apply_migrations(sconn, root / "migrations")
+            register_source(sconn, source_id="src-1", observed_ms=1000, allow_store=True, scope="private", purpose="memory")
+            kept = write_memory(
+                sconn, source_id="src-1", kind="semantic", subject_ref="u:1",
+                predicate="p1", value="kept-val", display_text="kept-secret-text",
+                now_ms=1000, memory_id="m-keep", confidence="confirmed",
+            )
+            doomed = write_memory(
+                sconn, source_id="src-1", kind="semantic", subject_ref="u:1",
+                predicate="p2", value="canary-secret", display_text="canary-secret-text",
+                now_ms=1000, memory_id="m-del", confidence="confirmed",
+            )
+            sconn.commit()
+            sconn.close()
+
+            key = generate_key_bytes()
+            enc_manifest = create_encrypted_snapshot(src_db, snap_dir, key, now_ms=2000)
+            self.assertTrue(enc_manifest.encrypted)
+            # Only .enc and .enc.manifest.json remain (no plaintext snapshot).
+            remaining = sorted(p.name for p in snap_dir.iterdir())
+            self.assertEqual(len(remaining), 2)
+            raw_enc = enc_manifest.snapshot_path.read_bytes()
+            self.assertNotIn(b"SQLite format 3", raw_enc)
+            self.assertNotIn(b"canary-secret", raw_enc)
+
+            # Delete doomed record after snapshot.
+            sconn = sqlite3.connect(str(src_db))
+            configure_memory_connection(sconn)
+            revoke_memory(sconn, doomed.record.id, reason_code="user_delete", now_ms=3000)
+            tombs = export_tombstones(sconn)
+            sconn.close()
+
+            # Wrong key fails closed without creating restore_target.
+            restored_bad = base / "bad.sqlite3"
+            with self.assertRaises(CryptoVaultError):
+                verify_and_restore_encrypted(
+                    enc_manifest.snapshot_path, enc_manifest.manifest_path,
+                    restored_bad, tombs, generate_key_bytes(), now_ms=4000,
+                )
+            self.assertFalse(restored_bad.exists())
+
+            # Valid key restores cleanly and replays tombstones.
+            restored_ok = base / "ok.sqlite3"
+            report = verify_and_restore_encrypted(
+                enc_manifest.snapshot_path, enc_manifest.manifest_path,
+                restored_ok, tombs, key, now_ms=4000,
+            )
+            self.assertEqual(report.memory_restore_state, "ready")
+            rconn = sqlite3.connect(str(restored_ok))
+            configure_memory_connection(rconn)
+            self.assertIsNotNone(get_memory(rconn, kept.record.id, now_ms=5000))
+            self.assertIsNone(get_memory(rconn, doomed.record.id, now_ms=5000))
+            rconn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

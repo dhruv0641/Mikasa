@@ -436,3 +436,181 @@ def verify_and_restore(
         raise
     finally:
         conn.close()
+
+
+MAX_ENCRYPTED_SNAPSHOT_BYTES = 256 * 1024 * 1024  # 256 MiB cap before reading into RAM
+
+
+def _snapshot_aad(snapshot_name: str, created_ms: int) -> bytes:
+    return json.dumps(
+        ["mikasa-snapshot-v1", snapshot_name, created_ms],
+        separators=(",", ":"),
+    ).encode("utf-8")
+
+
+def create_encrypted_snapshot(
+    src_db: Path,
+    dst_dir: Path,
+    key: bytes,
+    *,
+    now_ms: int,
+    max_snapshot_bytes: int = MAX_ENCRYPTED_SNAPSHOT_BYTES,
+) -> SnapshotManifest:
+    """Create an AES-256-GCM encrypted SQLite snapshot and redacted manifest.
+
+    Validates key and crypto availability up front, stages the temporary
+    plaintext snapshot inside a private local ``TemporaryDirectory`` (never in
+    ``dst_dir``), writes only ``.enc`` and ``.enc.manifest.json`` to ``dst_dir``.
+    """
+    import tempfile
+    from brain.crypto_vault import KEY_LEN, BackendUnavailableError, encrypt_bytes, has_cryptography
+
+    if type(key) is not bytes or len(key) != KEY_LEN:
+        raise ValueError(f"key must be exactly {KEY_LEN} bytes")
+    if not has_cryptography():
+        raise BackendUnavailableError("cryptography package is required for encrypted snapshots")
+    dst_dir = _validate_path(dst_dir, "dst_dir")
+    if dst_dir.is_symlink():
+        raise UnsafePathError("dst_dir must not be a symlink")
+    dst_dir.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.TemporaryDirectory(prefix="mikasa-stage-") as stage_str:
+        stage_dir = Path(stage_str)
+        if os.name == "posix":
+            os.chmod(stage_dir, 0o700)
+        plain_manifest = create_snapshot(src_db, stage_dir, now_ms=now_ms)
+        assert plain_manifest.snapshot_path is not None
+        if plain_manifest.byte_size > max_snapshot_bytes:
+            raise SnapshotIntegrityError("snapshot exceeds max_snapshot_bytes")
+        enc_name = f"{plain_manifest.snapshot_name}.enc"
+        enc_path = dst_dir / enc_name
+        enc_manifest_path = dst_dir / f"{enc_name}.manifest.json"
+        aad = _snapshot_aad(enc_name, now_ms)
+        enc_created = False
+        try:
+            plaintext = plain_manifest.snapshot_path.read_bytes()
+            ciphertext = encrypt_bytes(plaintext, key, aad=aad)
+            with _open_exclusive_private(enc_path) as handle:
+                enc_created = True
+                handle.write(ciphertext)
+            enc_sha256, enc_size = _hash_file(enc_path)
+            enc_manifest = SnapshotManifest(
+                schema_version=MANIFEST_SCHEMA_VERSION,
+                snapshot_name=enc_name,
+                sha256=enc_sha256,
+                byte_size=enc_size,
+                created_ms=now_ms,
+                schema_migrations=plain_manifest.schema_migrations,
+                tombstone_count=plain_manifest.tombstone_count,
+                tombstone_digest=plain_manifest.tombstone_digest,
+                encrypted=True,
+                manifest_path=enc_manifest_path,
+                snapshot_path=enc_path,
+            )
+            payload = json.dumps(
+                enc_manifest.to_manifest_dict(), indent=2, sort_keys=True
+            ).encode("utf-8") + b"\n"
+            with _open_exclusive_private(enc_manifest_path) as handle:
+                handle.write(payload)
+            return enc_manifest
+        except Exception:
+            if enc_created:
+                enc_path.unlink(missing_ok=True)
+            enc_manifest_path.unlink(missing_ok=True)
+            raise
+
+
+def verify_and_restore_encrypted(
+    snapshot_path: Path,
+    manifest_path: Path,
+    restore_target: Path,
+    external_tombstones: Sequence[TombstoneRecord],
+    key: bytes,
+    *,
+    now_ms: int,
+    max_snapshot_bytes: int = MAX_ENCRYPTED_SNAPSHOT_BYTES,
+) -> RestoreReport:
+    """Verify, decrypt (AES-256-GCM), quarantine, verify integrity/tombstones, and restore."""
+    from brain.crypto_vault import KEY_LEN, decrypt_bytes
+
+    if type(key) is not bytes or len(key) != KEY_LEN:
+        raise ValueError(f"key must be exactly {KEY_LEN} bytes")
+
+    snapshot_path = _validate_path(snapshot_path, "snapshot_path")
+    manifest_path = _validate_path(manifest_path, "manifest_path")
+    restore_target = _validate_path(restore_target, "restore_target")
+    now_ms = _require_non_negative_int(now_ms, "now_ms")
+
+    if restore_target.exists() or restore_target.is_symlink():
+        raise FileExistsError(f"refusing to overwrite existing restore_target: {restore_target.name}")
+    if restore_target.parent.is_symlink():
+        raise UnsafePathError("restore_target parent must not be a symlink")
+
+    manifest = _load_manifest(manifest_path)
+    if not manifest.encrypted:
+        raise SnapshotIntegrityError("expected an encrypted snapshot manifest")
+    if manifest.byte_size > max_snapshot_bytes:
+        raise SnapshotIntegrityError("encrypted snapshot exceeds max_snapshot_bytes")
+    if snapshot_path.is_symlink() or not snapshot_path.is_file():
+        raise UnsafePathError("snapshot_path must be an existing regular file")
+    if snapshot_path.name != manifest.snapshot_name:
+        raise SnapshotIntegrityError("snapshot filename does not match manifest snapshot_name")
+
+    actual_sha256, actual_size = _hash_file(snapshot_path)
+    if actual_size != manifest.byte_size or not hmac.compare_digest(actual_sha256, manifest.sha256):
+        raise SnapshotIntegrityError("encrypted snapshot checksum or size mismatch")
+
+    ciphertext = snapshot_path.read_bytes()
+    plaintext = decrypt_bytes(ciphertext, key, aad=_snapshot_aad(manifest.snapshot_name, manifest.created_ms))
+
+    restore_target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with _open_exclusive_private(restore_target) as dst:
+            dst.write(plaintext)
+    except Exception:
+        restore_target.unlink(missing_ok=True)
+        raise
+
+    conn = sqlite3.connect(str(restore_target))
+    quarantined = False
+    try:
+        configure_memory_connection(conn)
+        mark_restored_quarantined(conn)
+        quarantined = True
+        integrity = _check_integrity(conn)
+        actual_migrations = _read_schema_migrations(conn)
+        if actual_migrations != manifest.schema_migrations:
+            raise SnapshotIntegrityError("restored schema_migration versions do not match manifest")
+        internal_tombstones = export_tombstones(conn)
+        if len(internal_tombstones) != manifest.tombstone_count or not hmac.compare_digest(
+            _compute_tombstone_digest(internal_tombstones), manifest.tombstone_digest
+        ):
+            raise SnapshotIntegrityError("restored tombstone ledger does not match manifest")
+        replay = replay_tombstones(conn, tuple(external_tombstones), now_ms=now_ms)
+        state_row = conn.execute("SELECT state FROM memory_restore_state WHERE id = 1").fetchone()
+        state = "" if state_row is None else str(state_row[0])
+        if state != "ready":
+            raise SnapshotIntegrityError(f"restored database did not reach ready state: {state!r}")
+        if _check_integrity(conn) != "ok":
+            raise SnapshotIntegrityError("post-replay SQLite integrity_check failed")
+        return RestoreReport(
+            snapshot_sha256=actual_sha256,
+            byte_size=actual_size,
+            integrity_check=integrity,
+            schema_migrations=actual_migrations,
+            memory_restore_state=state,
+            replay=replay,
+            restored_ms=now_ms,
+        )
+    except Exception:
+        if quarantined:
+            _best_effort_quarantine(conn)
+        else:
+            conn.close()
+            restore_target.unlink(missing_ok=True)
+        raise
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass

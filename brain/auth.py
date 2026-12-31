@@ -149,3 +149,98 @@ class SyntheticLocalAuthAdapter:
             session_id=matched_session,
             policy_version=policy_version,
         )
+
+
+class MtlsDeviceAuthAdapter:
+    """Production-boundary AuthPort backed by pinned CA mTLS device certificate verification.
+
+    Expects the TLS terminator (same-host reverse proxy / mTLS listener) to pass
+    the verified peer certificate PEM via ``peer_cert_pem`` or a trusted
+    internal header mapping entry. Never trusts unverified client-supplied
+    ``X-Mikasa-Device-Id`` alone. Fails closed if ``cryptography`` is absent,
+    cert validation fails, device is missing/revoked, or policy version is invalid.
+    """
+
+    def __init__(
+        self,
+        ca_cert_pem: bytes,
+        *,
+        revoked_fingerprints: frozenset[str] = frozenset(),
+        cert_header_name: str = "x-mikasa-peer-cert-pem",
+        allow_proxy_cert_header: bool = False,
+    ) -> None:
+        if type(ca_cert_pem) is not bytes or not ca_cert_pem:
+            raise ValueError("ca_cert_pem must be non-empty bytes")
+        if type(cert_header_name) is not str or not cert_header_name.strip():
+            raise ValueError("cert_header_name must be a non-empty string")
+        if type(allow_proxy_cert_header) is not bool:
+            raise TypeError("allow_proxy_cert_header must be a bool")
+        self._ca_cert_pem = ca_cert_pem
+        self._revoked_fingerprints = frozenset(fp.strip().lower() for fp in revoked_fingerprints)
+        self._cert_header = cert_header_name.strip().lower()
+        self._allow_proxy_cert_header = allow_proxy_cert_header
+
+    def authenticate(
+        self,
+        headers: Mapping[str, str],
+        conn: sqlite3.Connection,
+    ) -> Principal:
+        if self._allow_proxy_cert_header is not True:
+            raise AuthError()
+        if not isinstance(conn, sqlite3.Connection):
+            raise AuthError()
+        norm = _extract_headers(headers)
+        device_id = norm.get("x-mikasa-device-id")
+        session_id = norm.get("x-mikasa-session-id")
+        cert_pem_raw = norm.get(self._cert_header)
+        if not _is_valid_token(device_id) or not _is_valid_token(session_id):
+            raise AuthError()
+        if (
+            type(cert_pem_raw) is not str
+            or not cert_pem_raw.strip()
+            or len(cert_pem_raw) > 16_384
+            or not cert_pem_raw.isascii()
+        ):
+            raise AuthError()
+        # Normalize escaped newlines passed by some loopback TLS terminators.
+        normalized_pem = cert_pem_raw.replace("\\n", "\n")
+        if any(ord(ch) < 32 and ch not in ("\n", "\r") or ord(ch) == 127 for ch in normalized_pem):
+            raise AuthError()
+        cert_pem = normalized_pem.encode("ascii")
+
+        from brain.crypto_vault import CryptoVaultError, verify_device_mtls_cert
+
+        try:
+            fingerprint = verify_device_mtls_cert(
+                self._ca_cert_pem,
+                cert_pem,
+                expected_device_id=device_id,  # type: ignore[arg-type]
+                revoked_fingerprints=self._revoked_fingerprints,
+            )
+        except CryptoVaultError as exc:
+            raise AuthError() from exc
+
+        row = conn.execute(
+            "SELECT key_ref, revoked_ms, policy_version FROM device WHERE id = ?",
+            (device_id,),
+        ).fetchone()
+        if row is None:
+            raise AuthError()
+        key_ref, revoked_ms, policy_version = row
+        if revoked_ms is not None or type(policy_version) is not int or policy_version < 1:
+            raise AuthError()
+        if type(key_ref) is not str:
+            raise AuthError()
+        key_ref_bytes = key_ref.lower().encode("utf-8")
+        fp_bytes = fingerprint.encode("ascii")
+        if not (
+            hmac.compare_digest(key_ref_bytes, fp_bytes)
+            or hmac.compare_digest(key_ref_bytes, b"sha256:" + fp_bytes)
+        ):
+            raise AuthError()
+
+        return Principal(
+            device_id=device_id,  # type: ignore[arg-type]
+            session_id=session_id,  # type: ignore[arg-type]
+            policy_version=policy_version,
+        )

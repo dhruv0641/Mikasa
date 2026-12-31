@@ -151,7 +151,7 @@ class BackupRestoreTests(unittest.TestCase):
 
     def test_tampered_snapshot_aborts_before_creating_restore_target(self) -> None:
         manifest = create_snapshot(self.src_db, self.snap_dir, now_ms=self.now + 10)
-        tampered = self.base / "tampered.sqlite3"
+        tampered = self.base / manifest.snapshot_name
         data = bytearray(manifest.snapshot_path.read_bytes())
         data[len(data) // 2] ^= 0xFF
         tampered.write_bytes(bytes(data))
@@ -239,6 +239,36 @@ class BackupRestoreTests(unittest.TestCase):
                 now_ms=self.now + 15,
             )
         self.assertFalse(restore_target.exists())
+
+        # Reject encrypted=True on unencrypted stdlib restore path.
+        enc_manifest = self.base / "enc.manifest.json"
+        payload = json.loads(manifest.manifest_path.read_text(encoding="utf-8"))
+        payload["encrypted"] = True
+        enc_manifest.write_text(json.dumps(payload), encoding="utf-8")
+        with self.assertRaises(SnapshotIntegrityError):
+            verify_and_restore(
+                manifest.snapshot_path,
+                enc_manifest,
+                restore_target,
+                [],
+                now_ms=self.now + 16,
+            )
+        self.assertFalse(restore_target.exists())
+
+        # Reject tampered tombstone_digest against snapshot internals.
+        bad_tomb_manifest = self.base / "bad_tomb.manifest.json"
+        payload = json.loads(manifest.manifest_path.read_text(encoding="utf-8"))
+        payload["tombstone_digest"] = "0" * 64
+        bad_tomb_manifest.write_text(json.dumps(payload), encoding="utf-8")
+        tomb_target = self.base / "quarantined-bad-tomb.sqlite3"
+        with self.assertRaises(SnapshotIntegrityError):
+            verify_and_restore(
+                manifest.snapshot_path,
+                bad_tomb_manifest,
+                tomb_target,
+                [],
+                now_ms=self.now + 17,
+            )
 
     def test_post_copy_verification_failure_leaves_db_quarantined(self) -> None:
         manifest = create_snapshot(self.src_db, self.snap_dir, now_ms=self.now + 10)

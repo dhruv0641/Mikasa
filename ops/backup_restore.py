@@ -144,6 +144,18 @@ def _validate_migrations_map(value: object) -> dict[str, str]:
     return dict(sorted(out.items()))
 
 
+def _open_exclusive_private(path: Path):
+    """Create a new file exclusively with 0o600 permissions before writing bytes."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(str(path), flags, 0o600)
+    try:
+        return os.fdopen(fd, "wb")
+    except Exception:
+        os.close(fd)
+        path.unlink(missing_ok=True)
+        raise
+
+
 def _hash_file(path: Path) -> tuple[str, int]:
     digest = hashlib.sha256()
     total = 0
@@ -261,8 +273,8 @@ def create_snapshot(src_db: Path, dst_dir: Path, *, now_ms: int) -> SnapshotMani
     if manifest_path.exists() or manifest_path.is_symlink():
         raise FileExistsError(f"refusing to overwrite existing manifest: {manifest_path.name}")
 
-    # Exclusively reserve the snapshot file before opening it with SQLite.
-    with snapshot_path.open("xb"):
+    # Exclusively reserve the snapshot file with 0o600 before opening it with SQLite.
+    with _open_exclusive_private(snapshot_path):
         pass
 
     manifest_created = False
@@ -304,11 +316,9 @@ def create_snapshot(src_db: Path, dst_dir: Path, *, now_ms: int) -> SnapshotMani
             indent=2,
             sort_keys=True,
         ).encode("utf-8") + b"\n"
-        with manifest_path.open("xb") as handle:
+        with _open_exclusive_private(manifest_path) as handle:
             manifest_created = True
             handle.write(payload)
-        if os.name == "posix":
-            os.chmod(manifest_path, 0o600)
 
         return manifest
     except Exception:
@@ -345,9 +355,15 @@ def verify_and_restore(
         raise UnsafePathError("restore_target parent must not be a symlink")
 
     manifest = _load_manifest(manifest_path)
+    if manifest.encrypted:
+        raise SnapshotIntegrityError(
+            "encrypted snapshots cannot be restored through the unencrypted stdlib path"
+        )
 
     if snapshot_path.is_symlink() or not snapshot_path.is_file():
         raise UnsafePathError("snapshot_path must be an existing regular file")
+    if snapshot_path.name != manifest.snapshot_name:
+        raise SnapshotIntegrityError("snapshot filename does not match manifest snapshot_name")
 
     actual_sha256, actual_size = _hash_file(snapshot_path)
     if actual_size != manifest.byte_size or not hmac.compare_digest(actual_sha256, manifest.sha256):
@@ -357,7 +373,7 @@ def verify_and_restore(
     copy_digest = hashlib.sha256()
     copy_size = 0
     try:
-        with snapshot_path.open("rb") as src, restore_target.open("xb") as dst:
+        with snapshot_path.open("rb") as src, _open_exclusive_private(restore_target) as dst:
             while chunk := src.read(_CHUNK_SIZE):
                 dst.write(chunk)
                 copy_digest.update(chunk)
@@ -387,6 +403,12 @@ def verify_and_restore(
         actual_migrations = _read_schema_migrations(conn)
         if actual_migrations != manifest.schema_migrations:
             raise SnapshotIntegrityError("restored schema_migration versions do not match manifest")
+
+        internal_tombstones = export_tombstones(conn)
+        if len(internal_tombstones) != manifest.tombstone_count or not hmac.compare_digest(
+            _compute_tombstone_digest(internal_tombstones), manifest.tombstone_digest
+        ):
+            raise SnapshotIntegrityError("restored tombstone ledger does not match manifest")
 
         replay = replay_tombstones(conn, tuple(external_tombstones), now_ms=now_ms)
         state_row = conn.execute(

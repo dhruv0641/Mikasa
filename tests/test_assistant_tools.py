@@ -66,16 +66,26 @@ class AssistantToolsTests(unittest.TestCase):
         self.assertEqual(len(preview.preview_digest), 64)
 
     def test_f19_terminal_preview_blocks_dangerous_and_never_executes(self):
-        ok = build_terminal_preview(("python", "-B", "--version"), r"E:\Mikasa", 10)
+        ok = build_terminal_preview(("git", "status", "--short"), r"E:\Mikasa", 10)
         self.assertFalse(ok.executed)
         self.assertTrue(ok.requires_one_time_approval)
         self.assertEqual(len(ok.digest), 64)
 
-        for bad in (("rm", "-rf", "/"), ("powershell", "-c", "ls"), ("curl", "https://x"), ("echo", "disable_firewall")):
+        for bad in (
+            ("rm", "-rf", "/"),
+            ("powershell", "-c", "ls"),
+            ("python", "-c", "print(1)"),
+            ("curl", "https://x"),
+            ("echo", "disable_firewall"),
+            ("echo", "disable", "firewall"),
+            ("pwsh.bat", "arg"),
+        ):
             with self.subTest(bad=bad), self.assertRaises(PermissionError):
                 build_terminal_preview(bad, r"E:\Mikasa", 10)
         with self.assertRaises(ValueError):
-            build_terminal_preview(("python", "--version"), r"E:\Mikasa\..\secret", 10)
+            build_terminal_preview(("git", "status"), r"E:\Mikasa\..\secret", 10)
+        with self.assertRaises(ValueError):
+            preview_document_change("../evil.md", "a", "b")
 
     def test_f30_smart_home_requires_positive_readback_and_blocks_high_risk(self):
         adapter = MockSmartHomeAdapter(

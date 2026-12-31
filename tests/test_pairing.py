@@ -111,10 +111,50 @@ class PairingTests(unittest.TestCase):
             )
         require_owner_2fa_proof(
             "resume_after_stop",
-            {"method": "biometric", "verified": True, "device_id": "dev-1", "expires_ms": 2000},
+            {"method": "biometric", "verified": True, "device_id": "dev-1", "action": "resume_after_stop", "expires_ms": 2000},
             expected_device_id="dev-1",
             now_ms=1000,
         )
+        # Missing or mismatched action binding & single-use assertion_ref replay protection.
+        with self.assertRaises(PairingError):
+            require_owner_2fa_proof(
+                "resume_after_stop",
+                {"method": "biometric", "verified": True, "device_id": "dev-1", "expires_ms": 2000},
+                expected_device_id="dev-1",
+                now_ms=1000,
+            )
+        with self.assertRaises(PairingError):
+            require_owner_2fa_proof(
+                "resume_after_stop",
+                {"method": "biometric", "verified": True, "device_id": "dev-1", "action": "other", "expires_ms": 2000},
+                expected_device_id="dev-1",
+                now_ms=1000,
+            )
+        with self.assertRaises(PairingError):
+            require_owner_2fa_proof(
+                "resume_after_stop",
+                {"method": "biometric", "verified": True, "device_id": "dev-1", "action": "resume_after_stop", "expires_ms": 1_000_000},
+                expected_device_id="dev-1",
+                now_ms=1000,
+            )
+        used = set()
+        proof = {"method": "totp", "verified": True, "device_id": "dev-1", "action": "resume_after_stop", "assertion_ref": "a-1", "expires_ms": 2000}
+        require_owner_2fa_proof("resume_after_stop", proof, expected_device_id="dev-1", now_ms=1000, used_refs=used)
+        with self.assertRaises(PairingError):
+            require_owner_2fa_proof("resume_after_stop", proof, expected_device_id="dev-1", now_ms=1000, used_refs=used)
+
+    def test_challenge_cap_and_clock_skew_rejection(self):
+        for _ in range(8):
+            ch = self.svc.issue_challenge("dev-cap", now_ms=self.now)
+        with self.assertRaises(PairingError):
+            self.svc.issue_challenge("dev-cap", now_ms=self.now)
+        # Backward clock skew fails closed.
+        with self.assertRaises(PairingError):
+            self.svc.verify_pairing_and_issue_session(
+                ch.challenge_id, "dev-cap", self._sign(ch, "dev-cap"),
+                device_key_material=self.dev_key, two_factor_verified=True,
+                policy_version=1, now_ms=self.now - 1,
+            )
 
 
 if __name__ == "__main__":

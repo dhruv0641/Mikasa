@@ -13,11 +13,17 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 import hashlib
 import hmac
+import re
 import secrets
 
 DEFAULT_CHALLENGE_TTL_MS = 60_000
 DEFAULT_SESSION_TTL_MS = 900_000  # 15 minutes
 MAX_SESSION_TTL_MS = 3_600_000  # 1 hour max
+MAX_2FA_PROOF_TTL_MS = 60_000
+MAX_CHALLENGES_PER_DEVICE = 8
+MAX_SESSIONS_PER_DEVICE = 8
+MAX_RAW_TOKEN_LEN = 256
+_HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 class PairingError(Exception):
@@ -69,9 +75,20 @@ class LocalPairingService:
         else:
             self._secret = secrets.token_bytes(32)
         self._challenges: dict[str, PairingChallenge] = {}
-        self._used_challenges: set[str] = set()
+        self._used_challenges: dict[str, int] = {}
         self._sessions: dict[str, DeviceSession] = {}
         self._revoked_devices: set[str] = set()
+
+    def _prune(self, now_ms: int) -> None:
+        expired_cids = [cid for cid, ch in self._challenges.items() if now_ms >= ch.expires_ms]
+        for cid in expired_cids:
+            self._challenges.pop(cid, None)
+        expired_used = [cid for cid, exp in self._used_challenges.items() if now_ms >= exp]
+        for cid in expired_used:
+            self._used_challenges.pop(cid, None)
+        expired_sids = [sid for sid, sess in self._sessions.items() if now_ms >= sess.expires_ms]
+        for sid in expired_sids:
+            self._sessions.pop(sid, None)
 
     def issue_challenge(
         self,
@@ -87,6 +104,11 @@ class LocalPairingService:
             raise ValueError("challenge ttl_ms exceeds maximum 60000 ms")
         if dev in self._revoked_devices:
             raise PairingError("device is revoked")
+
+        self._prune(now)
+        active_for_dev = sum(1 for ch in self._challenges.values() if ch.device_id == dev)
+        if active_for_dev >= MAX_CHALLENGES_PER_DEVICE:
+            raise PairingError("too many active pairing challenges for device")
 
         cid = secrets.token_hex(16)
         nonce = secrets.token_hex(32)
@@ -124,16 +146,19 @@ class LocalPairingService:
             raise PairingError("2FA proof is mandatory for device enrollment")
         if type(device_key_material) is not bytes or len(device_key_material) < 32:
             raise PairingError("device key material must be at least 32 bytes")
-        if type(response_mac_hex) is not str or len(response_mac_hex) != 64:
+        if type(response_mac_hex) is not str or _HEX64_RE.fullmatch(response_mac_hex.lower()) is None:
             raise PairingError("malformed challenge response")
         if dev in self._revoked_devices:
             raise PairingError("device is revoked")
+        self._prune(now)
         if cid in self._used_challenges:
             raise PairingError("challenge already used")
         challenge = self._challenges.pop(cid, None)
         if challenge is None or challenge.device_id != dev:
             raise PairingError("unknown or mismatched challenge")
-        self._used_challenges.add(cid)
+        self._used_challenges[cid] = challenge.expires_ms
+        if now < challenge.issued_ms:
+            raise PairingError("clock moved backwards relative to challenge")
         if now >= challenge.expires_ms:
             raise PairingError("challenge expired")
 
@@ -144,6 +169,12 @@ class LocalPairingService:
         ).hexdigest()
         if not hmac.compare_digest(expected, response_mac_hex.lower()):
             raise PairingError("invalid challenge proof")
+
+        active_sessions = sum(
+            1 for s in self._sessions.values() if s.device_id == dev and not s.revoked
+        )
+        if active_sessions >= MAX_SESSIONS_PER_DEVICE:
+            raise PairingError("too many active sessions for device")
 
         raw_token = secrets.token_urlsafe(32)
         token_hash = self._hash_token(raw_token)
@@ -175,13 +206,15 @@ class LocalPairingService:
         dev = _require_id(device_id, "device_id")
         now = _require_int(now_ms, "now_ms")
         epv = _require_int(expected_policy_version, "expected_policy_version", minimum=1)
-        if type(raw_token) is not str or not raw_token:
-            raise PairingError("missing session token")
+        if type(raw_token) is not str or not raw_token or len(raw_token) > MAX_RAW_TOKEN_LEN:
+            raise PairingError("missing or oversized session token")
         if dev in self._revoked_devices:
             raise PairingError("device is revoked")
         session = self._sessions.get(sid)
         if session is None or session.revoked or session.device_id != dev:
             raise PairingError("invalid or revoked session")
+        if now < session.issued_ms:
+            raise PairingError("clock moved backwards relative to session")
         if now >= session.expires_ms:
             raise PairingError("session expired")
         if session.policy_version != epv:
@@ -207,9 +240,12 @@ class LocalPairingService:
         )
 
     def revoke_device(self, device_id: str) -> int:
-        """Permanently revoke a device and all its active sessions."""
+        """Permanently revoke a device, its pending challenges, and all active sessions."""
         dev = _require_id(device_id, "device_id")
         self._revoked_devices.add(dev)
+        pending_cids = [cid for cid, ch in self._challenges.items() if ch.device_id == dev]
+        for cid in pending_cids:
+            self._challenges.pop(cid, None)
         revoked_count = 0
         for sid, session in list(self._sessions.items()):
             if session.device_id == dev and not session.revoked:
@@ -224,6 +260,7 @@ def require_owner_2fa_proof(
     *,
     expected_device_id: str,
     now_ms: int,
+    used_refs: set[str] | None = None,
 ) -> None:
     """Validate structured owner 2FA proof (voice alone grants nothing)."""
     _require_id(action, "action")
@@ -237,6 +274,15 @@ def require_owner_2fa_proof(
         raise PairingError("2FA proof not verified")
     if proof.get("device_id") != expected_device_id:
         raise PairingError("2FA proof device mismatch")
+    if proof.get("action") != action:
+        raise PairingError("2FA proof action mismatch")
     expires_ms = proof.get("expires_ms")
     if type(expires_ms) is not int or now >= expires_ms:
         raise PairingError("2FA proof expired")
+    if (expires_ms - now) > MAX_2FA_PROOF_TTL_MS:
+        raise PairingError("2FA proof TTL exceeds maximum 60000 ms")
+    if used_refs is not None:
+        proof_ref = proof.get("assertion_ref")
+        if type(proof_ref) is not str or not proof_ref or proof_ref in used_refs:
+            raise PairingError("2FA assertion_ref missing or already used")
+        used_refs.add(proof_ref)

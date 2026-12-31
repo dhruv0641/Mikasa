@@ -333,6 +333,8 @@ class DestinationPolicy:
         )
         if not self._allowed_ports:
             raise ValueError("allowed_ports must be non-empty")
+        if any(p > 65535 for p in self._allowed_ports):
+            raise ValueError("allowed_ports entries must be <= 65535")
         if isinstance(allowed_mime_types, (str, bytes)) or not allowed_mime_types:
             raise ValueError("allowed_mime_types must be non-empty")
         self._allowed_mime_types = frozenset(
@@ -391,6 +393,8 @@ class DestinationPolicy:
         _check_host_not_ssrf(host)
 
         if resolved_ips is not None:
+            if isinstance(resolved_ips, (str, bytes)) or len(resolved_ips) == 0:
+                raise DestinationRejectedError("resolved_ips must be non-empty when provided")
             for ip in resolved_ips:
                 if is_blocked_ip(ip):
                     raise DestinationRejectedError(f"host resolved to blocked IP: {ip}")
@@ -708,6 +712,7 @@ class MockResearchConnector:
         payload_bytes = raw.get("payload_bytes")
         redirect_to = raw.get("redirect_to")
         resolved_ips = raw.get("resolved_ips")
+        redirect_resolved_ips = raw.get("redirect_resolved_ips")
 
         if not all(
             type(v) is str and v
@@ -715,11 +720,26 @@ class MockResearchConnector:
         ):
             raise MalformedResponseError("source entry missing required string fields")
 
-        ips = tuple(resolved_ips) if isinstance(resolved_ips, Sequence) and not isinstance(resolved_ips, (str, bytes)) else None
+        ips = (
+            tuple(resolved_ips)
+            if isinstance(resolved_ips, Sequence) and not isinstance(resolved_ips, (str, bytes))
+            else None
+        )
+        if resolved_ips is not None and ips is None:
+            raise MalformedResponseError("resolved_ips must be a sequence")
         validated_url = self._policy.validate_url(url, resolved_ips=ips)  # type: ignore[arg-type]
         if redirect_to is not None:
+            redir_ips = (
+                tuple(redirect_resolved_ips)
+                if isinstance(redirect_resolved_ips, Sequence)
+                and not isinstance(redirect_resolved_ips, (str, bytes))
+                else None
+            )
+            if redirect_resolved_ips is not None and redir_ips is None:
+                raise MalformedResponseError("redirect_resolved_ips must be a sequence")
+            # Never reuse source host's resolved_ips for redirect targets.
             validated_url = self._policy.validate_redirect(
-                validated_url, redirect_to, hop_count=1, resolved_ips=ips  # type: ignore[arg-type]
+                validated_url, redirect_to, hop_count=1, resolved_ips=redir_ips  # type: ignore[arg-type]
             )
         validated_mime = self._policy.validate_mime(mime_type)  # type: ignore[arg-type]
         raw_size = len(snippet.encode("utf-8")) if payload_bytes is None else payload_bytes
@@ -727,10 +747,10 @@ class MockResearchConnector:
 
         return ResearchSource(
             url=validated_url,
-            title=strip_untrusted_instructions(title),  # type: ignore[arg-type]
+            title=redact_secrets(strip_untrusted_instructions(title)),  # type: ignore[arg-type]
             published_date=published_date,  # type: ignore[arg-type]
             retrieved_at=retrieved_at,  # type: ignore[arg-type]
-            snippet=strip_untrusted_instructions(snippet),  # type: ignore[arg-type]
+            snippet=redact_secrets(strip_untrusted_instructions(snippet)),  # type: ignore[arg-type]
             mime_type=validated_mime,
             rights=rights,  # type: ignore[arg-type]
             untrusted_data=True,
@@ -783,7 +803,12 @@ class MockResearchConnector:
         raw_sources = raw_payload.get("sources")
         raw_claims = raw_payload.get("claims")
         raw_uncertainty = raw_payload.get("uncertainty", UncertaintyLabel.MODERATE)
-        partial = bool(raw_payload.get("partial", False))
+        raw_partial = raw_payload.get("partial", False)
+        if type(raw_partial) is not bool:
+            if self._breaker is not None:
+                self._breaker.record_failure()
+            raise MalformedResponseError("partial must be a bool")
+        partial = raw_partial
 
         if not isinstance(raw_sources, Sequence) or isinstance(raw_sources, (str, bytes)):
             if self._breaker is not None:
@@ -805,6 +830,7 @@ class MockResearchConnector:
                 raise MalformedResponseError("claim entry must be a mapping")
             claim_text = item.get("claim_text")
             supporting_urls = item.get("supporting_urls", ())
+            supporting_ips = item.get("supporting_resolved_ips")
             stance = item.get("stance", "unresolved")
             if type(claim_text) is not str or not claim_text:
                 raise MalformedResponseError("claim_text must be a non-empty string")
@@ -812,10 +838,14 @@ class MockResearchConnector:
                 raise MalformedResponseError("invalid claim stance")
             if not isinstance(supporting_urls, Sequence) or isinstance(supporting_urls, (str, bytes)):
                 raise MalformedResponseError("supporting_urls must be a sequence")
-            validated_urls = tuple(self._policy.validate_url(u) for u in supporting_urls)
+            ips_by_url = supporting_ips if isinstance(supporting_ips, Mapping) else {}
+            validated_urls = tuple(
+                self._policy.validate_url(u, resolved_ips=ips_by_url.get(u))
+                for u in supporting_urls
+            )
             claims.append(
                 ResearchClaim(
-                    claim_text=strip_untrusted_instructions(claim_text),
+                    claim_text=redact_secrets(strip_untrusted_instructions(claim_text)),
                     supporting_urls=validated_urls,
                     stance=stance,
                 )
@@ -904,6 +934,7 @@ class MockMailAdapter:
         self._seq = 0
         self._drafts: dict[str, MailDraft] = {}
         self._receipts: dict[str, MailReceipt] = {}
+        self._used_approval_refs: set[str] = set()
 
     def _validate_attachment(self, att: MailAttachment) -> None:
         if type(att) is not MailAttachment:
@@ -982,6 +1013,9 @@ class MockMailAdapter:
                 operation_id=draft_id,
             )
 
+        if approval.approval_ref in self._used_approval_refs:
+            raise ApprovalRequiredError("approval_ref has already been used")
+
         actual_digest = compute_mail_digest(
             draft.recipient, draft.subject, draft.body, draft.attachments
         )
@@ -991,6 +1025,8 @@ class MockMailAdapter:
             or not hmac.compare_digest(actual_digest, approval.approved_digest_sha256)
         ):
             raise DigestMismatchError("approval digest does not match exact draft content")
+
+        self._used_approval_refs.add(approval.approval_ref)
 
         if simulate_timeout_after_dispatch:
             self._drafts[draft_id] = MailDraft(
@@ -1044,6 +1080,15 @@ class MockMailAdapter:
         draft = self._drafts[draft_id]
         if draft.state != "unknown":
             raise PolicyViolationError("only drafts in 'unknown' state require reconciliation")
+        if type(confirmed_sent) is not bool:
+            raise ValueError("confirmed_sent must be a bool")
+        if confirmed_sent:
+            if (
+                type(provider_receipt_id) is not str
+                or not provider_receipt_id.strip()
+                or _HEADER_CTRL_RE.search(provider_receipt_id) is not None
+            ):
+                raise ValueError("provider_receipt_id is required when confirmed_sent=True")
         new_state = "mock_sent" if confirmed_sent else "draft"
         receipt_state = "mock_sent" if confirmed_sent else "not_sent"
         receipt = MailReceipt(
@@ -1116,6 +1161,7 @@ class MockMessagingAdapter:
         self._clock_ms = clock_ms or (lambda: int(time.time() * 1000))
         self._seen_notifications: set[tuple[str, str, int]] = set()
         self._seen_outbound_ids: set[tuple[str, str]] = set()
+        self._unknown_targets: set[tuple[str, str, str | None]] = set()
         self._last_sent_ms: dict[tuple[str, str, str | None], int] = {}
         self._seq = 0
 
@@ -1175,6 +1221,8 @@ class MockMessagingAdapter:
         self._check_freshness(timestamp_ms, now_ms)
 
         sanitized = strip_untrusted_instructions(body)
+        if not sanitized:
+            raise ValueError("message body is empty after sanitization")
         dedup_key = (target.channel, dedup_id) if dedup_id is not None else None
         if dedup_key is not None and dedup_key in self._seen_outbound_ids:
             return OutboundMessageResult(
@@ -1197,6 +1245,11 @@ class MockMessagingAdapter:
             )
 
         target_key = (target.channel, target.contact_id, target.group_id)
+        if target_key in self._unknown_targets:
+            raise AmbiguousDispatchError(
+                "previous dispatch to this target has unknown outcome; reconcile first",
+                operation_id=None,
+            )
         last_ms = self._last_sent_ms.get(target_key)
         if last_ms is not None and (now_ms - last_ms) < self._cooldown_ms:
             raise RateLimitError(
@@ -1210,6 +1263,8 @@ class MockMessagingAdapter:
         self._seq += 1
         msg_id = f"mock-msg-{self._seq:06d}"
         if simulate_timeout_after_dispatch:
+            if dedup_key is None:
+                self._unknown_targets.add(target_key)
             raise AmbiguousDispatchError(
                 "timeout after messaging dispatch; delivery state unknown",
                 operation_id=msg_id,
@@ -1313,8 +1368,8 @@ class MockGitHubReadOnlyAdapter:
         )
 
     def get_commit(self, repo: str, sha: str) -> GitHubCommit:
-        if type(sha) is not str or not sha:
-            raise ValueError("sha must be a non-empty string")
+        if type(sha) is not str or re.fullmatch(r"[0-9a-fA-F]{7,40}", sha) is None:
+            raise ValueError("sha must be a 7-40 char hex string")
         for item in self.list_commits(repo):
             if item.sha == sha:
                 return item

@@ -87,6 +87,23 @@ class PerceptionContractTests(unittest.TestCase):
         self.assertFalse(ok.excluded)
         self.assertEqual(ok.reason, ExclusionReason.NONE)
 
+        # Invisible Cf format chars must NOT bypass app exclusion.
+        zwsp_bank = guard.check_app("com.phone\u200bpe.app")
+        self.assertTrue(zwsp_bank.excluded)
+        self.assertEqual(zwsp_bank.reason, ExclusionReason.BANKING)
+
+        # Unknown sensitivity flag fails closed.
+        unk = guard.check_app("com.notes.app", is_unknown_sensitive=True)
+        self.assertTrue(unk.excluded)
+        self.assertEqual(unk.reason, ExclusionReason.UNKNOWN_SENSITIVE)
+
+        # Optional allowlist mode blocks unlisted apps fail-closed.
+        strict_guard = ExcludedAppGuard(allowed_apps=("com.notes.app",))
+        self.assertFalse(strict_guard.check_app("com.notes.app").excluded)
+        other = strict_guard.check_app("com.unlisted.app")
+        self.assertTrue(other.excluded)
+        self.assertEqual(other.reason, ExclusionReason.UNKNOWN_SENSITIVE)
+
     def test_active_session_stops_and_wipes_buffer_on_lock_revoke_or_target_change(self):
         guard = ExcludedAppGuard()
         buf = VolatileFrameBuffer(max_frames=3, ttl_ms=2000)
@@ -213,9 +230,15 @@ class PerceptionContractTests(unittest.TestCase):
 
         for title, body, expected_reason in (
             ("Alert", "Your OTP is 123456", ExclusionReason.OTP),
+            ("AlertZWSP", "Your O\u200bTP is 123456", ExclusionReason.OTP),
             ("સુરક્ષા", "તમારો ઓટીપી 998877 છે", ExclusionReason.OTP),
+            ("ગુજZWSP", "તમારો ઓ\u200bટીપી 998877 છે", ExclusionReason.OTP),
+            ("ગુજપિન", "તમારો પિન 1234", ExclusionReason.OTP),
+            ("हिन्दीपासवर्ड", "आपका पासवर्ड रीसेट", ExclusionReason.OTP),
             ("Bank", "Your A/C XX1234 debited Rs 500", ExclusionReason.BANKING),
+            ("SpentINR", "You spent ₹ 250 today", ExclusionReason.BANKING),
             ("બેંક", "તમારું ખાતું અપડેટ થયું", ExclusionReason.BANKING),
+            ("હિન્દીલેનદેન", "आपका लेनदेन सफल", ExclusionReason.BANKING),
         ):
             with self.subTest(title=title):
                 res = dedup.ingest(NotificationEvent("com.sms.app", f"otp-{title}", 1, 4000, title, body))
@@ -263,6 +286,16 @@ class PerceptionContractTests(unittest.TestCase):
         self.assertFalse(adapter.start_screen_session("sess-1", "com.notes.app").excluded)
         self.assertFalse(adapter.push_synthetic_frame(snap, b"synthetic", now_ms=1200).stopped)
         self.assertTrue(adapter.validate_target("ok-btn", 1, now_ms=1500).valid)
+
+        # Switching to a new allowed session must still clear old frame buffer and snapshot.
+        self.assertFalse(adapter.start_screen_session("sess-2", "com.reader.app").excluded)
+        self.assertEqual(len(adapter.frame_buffer), 0)
+        self.assertIsNone(adapter.latest_snapshot)
+
+        # Re-open sess-1 to verify stop_session wipes both buffer and speech state.
+        self.assertFalse(adapter.start_screen_session("sess-1", "com.notes.app").excluded)
+        self.assertFalse(adapter.push_synthetic_frame(snap, b"synthetic", now_ms=1550).stopped)
+        self.assertTrue(adapter.validate_target("ok-btn", 1, now_ms=1560).valid)
 
         adapter.speech.start_listening("hi-IN", SpeechTrigger.WAKE_WORD, 1600)
         stopped = adapter.stop_session(ExclusionReason.MANUAL_STOP, now_ms=1700)

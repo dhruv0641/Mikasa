@@ -45,6 +45,14 @@ class DashboardServerTests(unittest.TestCase):
         resp.read()
         self.assertEqual(resp.status, 404)
 
+        conn.request("HEAD", "/serve.py")
+        resp = conn.getresponse()
+        resp.read()
+        self.assertEqual(resp.status, 404)
+
+        with self.assertRaises(ValueError):
+            create_server("127.0.0.1", 70000)
+
 
 if __name__ == "__main__":
     unittest.main()

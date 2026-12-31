@@ -1,5 +1,6 @@
 """End-to-end synthetic vertical slice tests across MIKASA core modules."""
 
+import hashlib
 import json
 from pathlib import Path
 import sqlite3
@@ -160,7 +161,13 @@ class VerticalSliceTests(unittest.TestCase):
                 ]
             )
             validated = validate_plan(plan, tools, agents, pctx)
-            digest = validated.steps["s1"].plan_digest if hasattr(validated.steps["s1"], "plan_digest") else "a" * 64
+            step = validated.steps["s1"]
+            digest = hashlib.sha256(
+                json.dumps(
+                    {"step_id": step.step_id, "tool_id": step.tool_id, "args": dict(step.args)},
+                    sort_keys=True,
+                ).encode("utf-8")
+            ).hexdigest()
             effect_id = prepare_effect(
                 conn,
                 task_id=task_id,

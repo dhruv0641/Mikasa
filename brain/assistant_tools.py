@@ -15,7 +15,14 @@ from pathlib import Path
 import re
 from types import MappingProxyType
 
+from brain.integrations import redact_secrets
 from brain.policy import classify_prohibited_alias
+
+MAX_SOURCE_CHARS = 200_000
+MAX_TRACEBACK_CHARS = 64_000
+MAX_PDF_BYTES = 16 * 1024 * 1024
+MAX_PDF_PAGES = 200
+MAX_DIFF_CHARS = 200_000
 
 _FRAME_RE = re.compile(r'File "([^"]+)", line (\d+), in (.+)')
 _EXC_LINE_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_.]*(?:Error|Exception|Warning)?):\s*(.*)$")
@@ -25,10 +32,13 @@ _BLOCKED_TERMINAL_CMDS = frozenset(
     {
         "rm", "del", "erase", "rmdir", "format", "diskpart", "shutdown", "reboot",
         "reg", "regedit", "netsh", "sc", "icacls", "takeown", "set-executionpolicy",
-        "curl", "wget", "invoke-webrequest", "invoke-restmethod", "powershell", "cmd",
-        "sudo", "chmod", "chown", "dd", "mkfs", "ssh", "scp",
+        "curl", "wget", "invoke-webrequest", "invoke-restmethod", "powershell", "pwsh",
+        "cmd", "sh", "bash", "zsh", "python", "python3", "node", "wscript", "cscript",
+        "mshta", "rundll32", "certutil", "bitsadmin", "nc", "ncat", "netcat", "socat",
+        "winget", "choco", "pip", "npm", "sudo", "chmod", "chown", "dd", "mkfs", "ssh", "scp",
     }
 )
+_SCRIPT_EXTS = (".exe", ".bat", ".cmd", ".ps1", ".sh", ".com")
 
 
 def _require_str(value: object, field: str) -> str:
@@ -56,7 +66,12 @@ def explain_local_python(source: str) -> CodeExplanation:
     """Summarize Python source locally via AST without exporting or modifying it."""
     if type(source) is not str:
         raise TypeError("source must be a str")
-    tree = ast.parse(source)
+    if len(source) > MAX_SOURCE_CHARS:
+        raise ValueError("source exceeds maximum allowed length")
+    try:
+        tree = ast.parse(source)
+    except RecursionError as exc:
+        raise ValueError("source nesting too deep to parse safely") from exc
     imports: set[str] = set()
     classes: list[str] = []
     functions: list[str] = []
@@ -106,6 +121,8 @@ class FailureExplanation:
 def explain_traceback(traceback_text: str) -> FailureExplanation:
     """Parse a Python traceback locally without autonomously preparing patches."""
     text = _require_str(traceback_text, "traceback_text")
+    if len(text) > MAX_TRACEBACK_CHARS:
+        raise ValueError("traceback_text exceeds maximum allowed length")
     frames: list[TraceFrame] = []
     exc_type = "UnknownError"
     exc_msg = ""
@@ -126,7 +143,7 @@ def explain_traceback(traceback_text: str) -> FailureExplanation:
         exc_match = _EXC_LINE_RE.match(line)
         if exc_match and "Traceback" not in line:
             exc_type = exc_match.group(1)
-            exc_msg = exc_match.group(2)[:300]
+            exc_msg = redact_secrets(exc_match.group(2))[:300]
     top_loc = f"{frames[-1].file_name}:{frames[-1].line_no}" if frames else "unknown"
     return FailureExplanation(
         exception_type=exc_type,
@@ -148,15 +165,27 @@ class PdfPageExcerpt:
     text: str
 
 
-def extract_pdf_citations(pdf_bytes: bytes, *, max_chars_per_page: int = 2000) -> tuple[PdfPageExcerpt, ...]:
+def extract_pdf_citations(
+    pdf_bytes: bytes,
+    *,
+    max_chars_per_page: int = 2000,
+    max_pdf_bytes: int = MAX_PDF_BYTES,
+    max_pages: int = MAX_PDF_PAGES,
+) -> tuple[PdfPageExcerpt, ...]:
     """Extract 1-indexed page text locally via pypdf, flagging pages needing OCR."""
     if type(pdf_bytes) is not bytes or not pdf_bytes:
         raise ValueError("pdf_bytes must be non-empty bytes")
+    if len(pdf_bytes) > max_pdf_bytes:
+        raise ValueError("pdf_bytes exceeds maximum allowed size")
     if type(max_chars_per_page) is not int or max_chars_per_page < 1:
         raise ValueError("max_chars_per_page must be a positive int")
     from pypdf import PdfReader
 
     reader = PdfReader(io.BytesIO(pdf_bytes))
+    if reader.is_encrypted:
+        raise PermissionError("encrypted PDFs cannot be extracted without explicit decryption")
+    if len(reader.pages) > max_pages:
+        raise ValueError("PDF exceeds maximum allowed page count")
     pages: list[PdfPageExcerpt] = []
     for idx, page in enumerate(reader.pages, start=1):
         extracted = (page.extract_text() or "").strip()
@@ -189,8 +218,12 @@ def preview_document_change(
 ) -> DocumentChangePreview:
     """Build an immutable unified diff preview and SHA-256 digest without saving."""
     name = _require_str(document_name, "document_name")
+    if "/" in name or "\\" in name or ".." in name or any(ord(c) < 32 or ord(c) == 127 for c in name):
+        raise ValueError("document_name must be a plain filename without path separators")
     if type(before_text) is not str or type(after_text) is not str:
         raise TypeError("before_text and after_text must be str")
+    if len(before_text) > MAX_DIFF_CHARS or len(after_text) > MAX_DIFF_CHARS:
+        raise ValueError("document text exceeds maximum allowed preview size")
     diff_lines = list(
         difflib.unified_diff(
             before_text.splitlines(),
@@ -240,8 +273,10 @@ def build_terminal_preview(
     if type(timeout_s) is not int or not (1 <= timeout_s <= 60):
         raise ValueError("timeout_s must be an int in 1..60")
     clean_cwd = _require_str(cwd, "cwd")
-    if ".." in re.split(r"[\\/]+", clean_cwd) or any(ord(c) < 32 for c in clean_cwd):
+    if ".." in re.split(r"[\\/]+", clean_cwd) or any(ord(c) < 32 or ord(c) == 127 for c in clean_cwd):
         raise ValueError("cwd must not contain traversal or control characters")
+    if classify_prohibited_alias(clean_cwd) is not None:
+        raise PermissionError("prohibited action alias detected in cwd")
 
     clean_argv: list[str] = []
     for part in argv:
@@ -251,9 +286,15 @@ def build_terminal_preview(
             raise PermissionError("prohibited action alias detected in command")
         clean_argv.append(part)
 
+    # Also scan joined argv to catch split phrases like ["disable", "firewall"].
+    if classify_prohibited_alias(" ".join(clean_argv)) is not None:
+        raise PermissionError("prohibited action alias detected across command arguments")
+
     exe_name = re.split(r"[\\/]+", clean_argv[0])[-1].lower()
-    if exe_name.endswith(".exe"):
-        exe_name = exe_name[:-4]
+    for ext in _SCRIPT_EXTS:
+        if exe_name.endswith(ext):
+            exe_name = exe_name[: -len(ext)]
+            break
     if exe_name in _BLOCKED_TERMINAL_CMDS:
         raise PermissionError(f"command {exe_name!r} is blocked by policy")
 

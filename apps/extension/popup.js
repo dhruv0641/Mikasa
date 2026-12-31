@@ -4,15 +4,29 @@
   var MAX_EXCERPT_CHARS = 4000;
   var EXCLUDED_HOST_KEYWORDS = [
     "bank", "netbanking", "upi", "paytm", "phonepe", "gpay", "razorpay",
-    "paypal", "hdfc", "icici", "sbi", "axis", "kotak", "bitwarden",
-    "1password", "lastpass", "dashlane", "auth", "login", "signin", "otp"
+    "paypal", "stripe", "zerodha", "groww", "wallet", "checkout", "billing",
+    "hdfc", "icici", "sbi", "axis", "kotak", "bitwarden", "1password",
+    "lastpass", "dashlane", "keepass", "vault", "password", "credential",
+    "totp", "2fa", "mfa", "auth", "login", "signin", "otp", "admin"
+  ];
+  var EXCLUDED_PATH_KEYWORDS = [
+    "/login", "/signin", "/auth", "/otp", "/checkout",
+    "/payment", "/billing", "/password", "/settings/security"
   ];
   var ALLOWED_SCHEMES = { "http:": true, "https:": true };
 
   function isLoopbackApiUrl(raw) {
     try {
       var u = new URL(raw);
-      return u.protocol === "http:" && u.hostname === "127.0.0.1" && !u.username && !u.password;
+      return (
+        u.protocol === "http:" &&
+        u.hostname === "127.0.0.1" &&
+        !u.username &&
+        !u.password &&
+        !u.search &&
+        !u.hash &&
+        (u.pathname === "/" || u.pathname === "")
+      );
     } catch (_err) {
       return false;
     }
@@ -40,6 +54,17 @@
         return { ok: false, reason: "Excluded sensitive host category: " + EXCLUDED_HOST_KEYWORDS[i] };
       }
     }
+    var pathLower = "";
+    try {
+      pathLower = decodeURIComponent(parsed.pathname || "").toLowerCase();
+    } catch (_err) {
+      pathLower = (parsed.pathname || "").toLowerCase();
+    }
+    for (var j = 0; j < EXCLUDED_PATH_KEYWORDS.length; j++) {
+      if (pathLower.indexOf(EXCLUDED_PATH_KEYWORDS[j]) !== -1) {
+        return { ok: false, reason: "Excluded sensitive path category: " + EXCLUDED_PATH_KEYWORDS[j] };
+      }
+    }
     return { ok: true, origin: parsed.origin, url: parsed.origin + parsed.pathname };
   }
 
@@ -47,7 +72,12 @@
     if (typeof raw !== "string") {
       return "";
     }
-    return raw.replace(/\s+/g, " ").trim().slice(0, MAX_EXCERPT_CHARS);
+    // Strip ASCII control chars, zero-width/bidi format chars, and normalize whitespace.
+    return raw
+      .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, MAX_EXCERPT_CHARS);
   }
 
   if (typeof globalThis !== "undefined" && globalThis.__MIKASA_EXT_TEST_EXPORT__) {
@@ -101,10 +131,23 @@
       var results = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         func: function () {
-          return document.body ? document.body.innerText.slice(0, 8000) : "";
+          if (document.querySelector('input[type="password"], input[autocomplete="one-time-code"]')) {
+            return { blocked: true, text: "" };
+          }
+          return {
+            blocked: false,
+            text: document.body ? document.body.innerText.slice(0, 8000) : ""
+          };
         }
       });
-      var raw = results && results[0] ? results[0].result : "";
+      var payload = results && results[0] ? results[0].result : null;
+      if (payload && payload.blocked) {
+        el("excerpt").value = "";
+        el("src-status").textContent = "Blocked (sensitive input field detected)";
+        feedback.textContent = "Page contains password or OTP input.";
+        return;
+      }
+      var raw = payload ? payload.text : "";
       el("excerpt").value = sanitizeExcerpt(raw);
       el("src-status").textContent = "Preview ready (local only; untrusted data)";
     } catch (_err) {

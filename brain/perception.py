@@ -194,13 +194,19 @@ _OTP_NOTIFICATION_RE = re.compile(
     r"|reset\s+code"
     r"|ઓટીપી"
     r"|ओटीपी"
+    r"|પિન"
+    r"|पिन"
+    r"|પાસવર્ડ"
+    r"|पासवर्ड"
+    r"|કોડ"
+    r"|कोड"
     r")",
     re.IGNORECASE,
 )
 
 _BANKING_NOTIFICATION_RE = re.compile(
     r"(?:"
-    r"\b(?:debited|credited|neft|rtgs|imps|ifsc|upi)\b"
+    r"\b(?:debited|credited|spent|withdrawn|neft|rtgs|imps|ifsc|upi)\b"
     r"|\ba/c\b"
     r"|(?:account|acct|card)\s+(?:no\.?|number|ending|x{2,})"
     r"|bank\s+alert"
@@ -208,10 +214,13 @@ _BANKING_NOTIFICATION_RE = re.compile(
     r"|available\s+balance"
     r"|avl\.?\s*bal"
     r"|balance\s+is\s+(?:rs|inr|₹|\$)"
+    r"|₹\s*\d"
     r"|બેંક"
     r"|बैंक"
     r"|ખાતું"
     r"|खाता"
+    r"|વ્યવહાર"
+    r"|लेनदेन"
     r")",
     re.IGNORECASE,
 )
@@ -243,7 +252,11 @@ def _is_valid_confidence(value: object) -> bool:
 
 
 def _normalize_text(value: str) -> str:
-    return unicodedata.normalize("NFKC", value).strip().casefold()
+    # Strip invisible Unicode format chars (Cf, e.g. ZWSP/ZWNJ/ZWJ/SHY) so bypasses fail,
+    # while keeping combining marks (M*) intact for Gujarati and Hindi scripts.
+    normalized = unicodedata.normalize("NFKC", value)
+    stripped = "".join(ch for ch in normalized if unicodedata.category(ch) != "Cf")
+    return stripped.strip().casefold()
 
 
 def _normalize_app_id(value: str) -> str:
@@ -468,7 +481,12 @@ class VolatileFrameBuffer:
 class ExcludedAppGuard:
     """Blocks excluded/sensitive apps and halts active capture sessions fail-closed."""
 
-    def __init__(self, extra_excluded_apps: frozenset[str] | tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        extra_excluded_apps: frozenset[str] | tuple[str, ...] = (),
+        *,
+        allowed_apps: frozenset[str] | tuple[str, ...] | None = None,
+    ) -> None:
         if not isinstance(extra_excluded_apps, (frozenset, tuple)):
             raise TypeError("extra_excluded_apps must be a frozenset or tuple of strings")
         normalized_extra: set[str] = set()
@@ -477,6 +495,19 @@ class ExcludedAppGuard:
                 raise ValueError("extra_excluded_apps entries must be valid non-empty strings")
             normalized_extra.add(_normalize_app_id(app_id))
         self._extra_excluded = frozenset(normalized_extra)
+
+        if allowed_apps is None:
+            self._allowed_apps: frozenset[str] | None = None
+        else:
+            if not isinstance(allowed_apps, (frozenset, tuple)):
+                raise TypeError("allowed_apps must be a frozenset, tuple, or None")
+            normalized_allowed: set[str] = set()
+            for app_id in allowed_apps:
+                if not _is_valid_id(app_id):
+                    raise ValueError("allowed_apps entries must be valid non-empty strings")
+                normalized_allowed.add(_normalize_app_id(app_id))
+            self._allowed_apps = frozenset(normalized_allowed)
+
         self._active_session_id: str | None = None
         self._active_app_id: str | None = None
 
@@ -495,12 +526,14 @@ class ExcludedAppGuard:
         is_secure_surface: bool = False,
         is_work_profile: bool = False,
         flag_secure: bool = False,
+        is_unknown_sensitive: bool = False,
     ) -> AppCheckResult:
         """Classify an app/surface for capture, OCR, or notification reading."""
         if (
             not _is_plain_bool(is_secure_surface)
             or not _is_plain_bool(is_work_profile)
             or not _is_plain_bool(flag_secure)
+            or not _is_plain_bool(is_unknown_sensitive)
         ):
             return AppCheckResult(
                 excluded=True,
@@ -512,6 +545,12 @@ class ExcludedAppGuard:
                 excluded=True,
                 reason=ExclusionReason.UNKNOWN_SENSITIVE,
                 detail="invalid or empty app_id",
+            )
+        if is_unknown_sensitive:
+            return AppCheckResult(
+                excluded=True,
+                reason=ExclusionReason.UNKNOWN_SENSITIVE,
+                detail="app sensitivity unknown; fail-closed",
             )
         if is_secure_surface or flag_secure:
             return AppCheckResult(
@@ -570,6 +609,12 @@ class ExcludedAppGuard:
                 excluded=True,
                 reason=ExclusionReason.BANKING,
                 detail="banking or payment app excluded",
+            )
+        if self._allowed_apps is not None and norm not in self._allowed_apps:
+            return AppCheckResult(
+                excluded=True,
+                reason=ExclusionReason.UNKNOWN_SENSITIVE,
+                detail="app not in explicit allowlist",
             )
 
         return AppCheckResult(
@@ -1253,9 +1298,9 @@ class FakePerceptionAdapter:
             device_locked=device_locked,
             session_revoked=session_revoked,
         )
-        if result.excluded:
-            self.frame_buffer.clear()
-            self._latest_snapshot = None
+        # Always clear volatile buffer and cached snapshot on session switch.
+        self.frame_buffer.clear()
+        self._latest_snapshot = None
         return result
 
     def push_synthetic_frame(

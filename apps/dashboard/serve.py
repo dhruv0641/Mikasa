@@ -15,6 +15,9 @@ ALLOWED_FILES = frozenset({"/", "/index.html", "/app.js", "/styles.css"})
 
 
 class HardenedDashboardHandler(SimpleHTTPRequestHandler):
+    server_version = ""
+    sys_version = ""
+
     def end_headers(self) -> None:
         self.send_header("Content-Security-Policy", CSP_HEADER)
         self.send_header("X-Frame-Options", "DENY")
@@ -23,14 +26,27 @@ class HardenedDashboardHandler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
-    def do_GET(self) -> None:
+    def _is_allowed_path(self) -> str | None:
         clean_path = self.path.split("?", 1)[0].split("#", 1)[0]
         if clean_path not in ALLOWED_FILES:
+            return None
+        return "/index.html" if clean_path == "/" else clean_path
+
+    def do_GET(self) -> None:
+        mapped = self._is_allowed_path()
+        if mapped is None:
             self.send_error(404, "Not Found")
             return
-        if clean_path == "/":
-            self.path = "/index.html"
+        self.path = mapped
         super().do_GET()
+
+    def do_HEAD(self) -> None:
+        mapped = self._is_allowed_path()
+        if mapped is None:
+            self.send_error(404, "Not Found")
+            return
+        self.path = mapped
+        super().do_HEAD()
 
     def list_directory(self, path):  # pragma: no cover - blocked by ALLOWED_FILES
         self.send_error(404, "Not Found")
@@ -43,6 +59,8 @@ class HardenedDashboardHandler(SimpleHTTPRequestHandler):
 def create_server(host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
     if host != "127.0.0.1":
         raise ValueError("refusing to bind non-loopback host; only 127.0.0.1 is allowed")
+    if type(port) is not int or not (0 <= port <= 65535):
+        raise ValueError("port must be an int in 0..65535")
     handler = partial(HardenedDashboardHandler, directory=str(DASHBOARD_DIR))
     return ThreadingHTTPServer((host, port), handler)
 

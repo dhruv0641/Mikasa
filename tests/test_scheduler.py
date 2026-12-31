@@ -137,7 +137,9 @@ class SchedulerTests(unittest.TestCase):
             row[0]
             for row in self.conn.execute("SELECT version FROM schema_migration ORDER BY version")
         ]
-        self.assertEqual(versions, ["0001", "0002", "0003", "0004", "0005"])
+        expected = sorted(p.stem.split("_", 1)[0] for p in MIGRATIONS_DIR.glob("*.sql"))
+        self.assertEqual(versions, expected)
+        self.assertTrue({"0001", "0002", "0003", "0004", "0005"}.issubset(versions))
         apply_migrations(self.conn, MIGRATIONS_DIR)
 
         adm = self._admit("file.write")

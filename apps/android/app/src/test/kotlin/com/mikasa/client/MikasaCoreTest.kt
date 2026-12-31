@@ -778,6 +778,46 @@ class MikasaCoreTest {
         assertFalse(policy.isExcluded("com.example.notes"))
     }
 
+    @Test
+    fun manualResumeRequiresOwnerAuthenticationAndLeavesPermissionsUngranted() {
+        val kv = InMemoryKeyValueStore()
+        val store = PersistedEmergencyStopStore(kv)
+        val controller = MikasaRuntimeController(
+            initialSnapshot = PermissionSnapshot().onPermissionsVerified(true, true, true, baseNowMs),
+            nowProvider = { baseNowMs + 1000L },
+            emergencyStopStore = store
+        )
+
+        controller.emergencyStop()
+        assertTrue(controller.currentSnapshot().emergencyStopped)
+        assertEquals(true, store.load()?.emergencyStopped)
+
+        // Unauthenticated attempt must fail closed in both memory and persisted store.
+        assertFalse(controller.manualResume(authenticatedByOwner = false))
+        assertTrue(controller.currentSnapshot().emergencyStopped)
+        assertEquals(true, store.load()?.emergencyStopped)
+        assertEquals(CaptureStopReason.EMERGENCY_STOP, store.load()?.lastStopReason)
+
+        // Authenticated resume clears emergency stop synchronously and resets grants until re-verified.
+        assertTrue(controller.manualResume(authenticatedByOwner = true))
+        val afterResume = controller.currentSnapshot()
+        assertFalse(afterResume.emergencyStopped)
+        assertTrue(afterResume.rebootVerificationPending)
+        assertEquals(ExactAlarmState.DENIED_CLOCK_HANDOFF, afterResume.exactAlarm)
+        assertEquals(NotificationState.DENIED_UNAVAILABLE, afterResume.notifications)
+        assertEquals(MicrophoneState.DENIED_FOREGROUND_DISABLED, afterResume.microphone)
+        assertEquals(MediaProjectionState.Inactive, afterResume.mediaProjection)
+        assertEquals(false, store.load()?.emergencyStopped)
+        assertEquals(null, store.load()?.lastStopReason)
+
+        // Recreated controller stays resumed (stop persisted as false).
+        val recreated = MikasaRuntimeController(
+            nowProvider = { baseNowMs + 2000L },
+            emergencyStopStore = PersistedEmergencyStopStore(kv)
+        )
+        assertFalse(recreated.currentSnapshot().emergencyStopped)
+    }
+
     // --- Minimal in-memory test fakes ---
 
     private class InMemoryKeyValueStore : AlarmKeyValueStore {

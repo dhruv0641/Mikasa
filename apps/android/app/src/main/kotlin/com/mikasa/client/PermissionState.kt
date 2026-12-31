@@ -406,6 +406,7 @@ data class PermissionSnapshot(
             emergencyStopped = false,
             rebootVerificationPending = true,
             exactAlarm = ExactAlarmState.DENIED_CLOCK_HANDOFF,
+            notifications = NotificationState.DENIED_UNAVAILABLE,
             microphone = MicrophoneState.DENIED_FOREGROUND_DISABLED,
             mediaProjection = MediaProjectionState.Inactive,
             observedAtUtcMs = nowUtcMs

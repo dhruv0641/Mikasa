@@ -2,7 +2,9 @@ package com.mikasa.client
 
 import android.Manifest
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -98,7 +100,8 @@ class MikasaRuntimeController(
         if (previous.emergencyStopped != updated.emergencyStopped ||
             (updated.emergencyStopped && previous.lastStopReason != updated.lastStopReason)
         ) {
-            emergencyStopStore?.save(updated.emergencyStopped, updated.lastStopReason)
+            val persistedReason = if (updated.emergencyStopped) updated.lastStopReason else null
+            emergencyStopStore?.save(updated.emergencyStopped, persistedReason)
         }
     }
 
@@ -138,6 +141,26 @@ class MikasaRuntimeController(
         snapshot = updated
         persistIfEmergencyStateChanged(previous, updated)
         return snapshot
+    }
+
+    /**
+     * Clears persisted emergency stop only after owner authentication succeeds.
+     * Always fails closed when [authenticatedByOwner] is false.
+     * Leaves mic/notification/exact-alarm states ungranted until re-verified.
+     */
+    @Synchronized
+    fun manualResume(authenticatedByOwner: Boolean): Boolean {
+        if (!authenticatedByOwner) {
+            return false
+        }
+        val previous = snapshot
+        val updated = snapshot.onManualRestartAuthenticated(
+            ownerVerified = true,
+            nowUtcMs = nowProvider()
+        )
+        snapshot = updated
+        persistIfEmergencyStateChanged(previous, updated)
+        return !snapshot.emergencyStopped
     }
 
     @Synchronized
@@ -231,6 +254,7 @@ internal object MikasaRuntimeState {
 class MainActivity : Activity() {
     private lateinit var statusView: TextView
     private lateinit var feedbackView: TextView
+    private lateinit var resumeButton: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -272,6 +296,9 @@ class MainActivity : Activity() {
             feedbackView.text = "Emergency stop active locally. Existing alarms preserved."
             refreshStatus()
         }
+        resumeButton = makeButton("Authenticated Manual Resume", gap) {
+            launchAuthenticatedManualResume()
+        }
 
         feedbackView = TextView(this).apply {
             text = "Ready. Actions require explicit tap; local alarms survive emergency stop."
@@ -286,6 +313,7 @@ class MainActivity : Activity() {
         container.addView(permsButton)
         container.addView(alarmButton)
         container.addView(stopButton)
+        container.addView(resumeButton)
         container.addView(feedbackView)
 
         setContentView(ScrollView(this).apply { addView(container) })
@@ -313,6 +341,48 @@ class MainActivity : Activity() {
             } else {
                 "Permission result: $summary"
             }
+            refreshStatus()
+        }
+    }
+
+    @Deprecated("Uses framework startActivityForResult to avoid AndroidX dependency.")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CONFIRM_CREDENTIAL) {
+            val verified = resultCode == Activity.RESULT_OK
+            val resumed = MikasaRuntimeState.controller.manualResume(authenticatedByOwner = verified)
+            feedbackView.text = if (resumed) {
+                "Emergency stop cleared after owner verification. Re-checking permissions."
+            } else {
+                "Owner verification not completed. Emergency stop remains active."
+            }
+            refreshStatus()
+        }
+    }
+
+    private fun launchAuthenticatedManualResume() {
+        if (!MikasaRuntimeState.controller.currentSnapshot().emergencyStopped) {
+            feedbackView.text = "Emergency stop is not active."
+            refreshStatus()
+            return
+        }
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        // shortcut: uses deprecated framework API to keep zero AndroidX deps; migrate to BiometricPrompt when AndroidX is approved.
+        @Suppress("DEPRECATION")
+        val confirmIntent = keyguard?.createConfirmDeviceCredentialIntent(
+            "MIKASA Resume",
+            "Verify owner identity to clear emergency stop"
+        )
+        if (confirmIntent == null) {
+            feedbackView.text = "Set device lock screen credential before resuming"
+            refreshStatus()
+            return
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(confirmIntent, REQ_CONFIRM_CREDENTIAL)
+        } catch (err: RuntimeException) {
+            feedbackView.text = "Owner verification unavailable (${err::class.simpleName}). Emergency stop remains active."
             refreshStatus()
         }
     }
@@ -435,6 +505,7 @@ class MainActivity : Activity() {
         } else {
             "inactive"
         }
+        resumeButton.isEnabled = snap.emergencyStopped
 
         statusView.text = buildString {
             appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")
@@ -450,5 +521,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQ_RUNTIME_PERMISSIONS = 1001
+        private const val REQ_CONFIRM_CREDENTIAL = 1002
     }
 }

@@ -159,7 +159,7 @@
       <p class="hint">
         Always-visible panic control in the header calls <code>POST /v1/stop</code>.
         If acknowledgement is lost or times out, this panel reports <strong>UNACKNOWLEDGED</strong> rather than claiming success.
-        Local offline stop must still be triggered directly on the device tray or phone button.
+        Local offline stop must still be triggered directly on the device tray, phone button, or via <code>python -m brain.cli stop --db &lt;path&gt; --reason &lt;reason&gt; --actor &lt;actor&gt;</code>.
       </p>
 
       <div class="button-row">

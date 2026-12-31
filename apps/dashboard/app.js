@@ -801,6 +801,7 @@
       var reader = resp.body.getReader();
       var decoder = new TextDecoder("utf-8");
       var buffer = "";
+      var MAX_SSE_BUFFER_CHARS = 262144;
 
       while (true) {
         var chunk = await reader.read();
@@ -808,6 +809,12 @@
           break;
         }
         buffer += decoder.decode(chunk.value, { stream: true });
+        if (buffer.length > MAX_SSE_BUFFER_CHARS) {
+          controller.abort();
+          setBadge(el("events-badge"), "OVERFLOW", "err");
+          setFeedback(el("events-feedback"), "SSE buffer exceeded 256 KiB limit; stream aborted.", "error");
+          return;
+        }
         var parsed = parseSseBuffer(buffer);
         buffer = parsed.rest;
         for (var i = 0; i < parsed.events.length; i += 1) {
@@ -901,6 +908,8 @@
     if (state.streamController) {
       state.streamController.abort();
     }
+    setPolling(false);
+    el("health-poll-toggle").checked = false;
     state.deviceId = "";
     state.token = "";
     state.stopped = null;
@@ -908,6 +917,12 @@
     state.lastHealthOk = false;
     el("device-id-input").value = "";
     el("token-input").value = "";
+    el("task-target-input").value = "";
+    el("task-id-input").value = "";
+    el("approval-id-input").value = "";
+    el("approval-digest-input").value = "";
+    el("approval-assertion-input").value = "";
+    updateApprovalPreview();
     el("health-stopped-value").textContent = "UNMEASURED";
     el("health-policy-value").textContent = "UNMEASURED";
     el("health-queue-value").textContent = "UNMEASURED";

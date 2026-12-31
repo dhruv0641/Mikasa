@@ -1,8 +1,6 @@
-// Top-level Gradle build skeleton for MIKASA Android client.
-// Toolchain versions below are NOT YET VERIFIED or compiled in this workspace.
-// Confirm exact AGP/Kotlin versions, compatibility with installed JDK, and checksums
-// before provisioning Gradle wrapper or building.
+// Top-level Gradle build configuration for MIKASA Android client.
+// Pinned to cached local toolchain (JDK 17, Gradle 8.13, AGP 8.2.2, Kotlin 1.9.22).
 plugins {
-    id("com.android.application") version "8.7.3" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
+    id("com.android.application") version "8.2.2" apply false
+    id("org.jetbrains.kotlin.android") version "1.9.22" apply false
 }

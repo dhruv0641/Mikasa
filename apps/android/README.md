@@ -1,19 +1,32 @@
 # MIKASA Android Client (MVP Scaffold)
 
-**Build status:** `NOT COMPILED`
+**Build status:** `COMPILED (debug APK) & JVM UNIT-TESTED (9/9 passed)`
 **Device status:** `UNVERIFIED ON ONEPLUS 12`
 
-M0-01 inventory recorded OpenJDK 25.0.4 and ADB 1.0.41 outside `PATH`, with no Kotlin compiler, no Gradle wrapper/AGP installation, and no connected OnePlus 12 device. No Gradle build, APK signing, unit test execution, or device verification has been performed.
+Built and unit-tested locally on the Dell using JDK 17 (`jbr-17.0.14`), Gradle `8.13`, AGP `8.2.2`, Kotlin `1.9.22`, Android SDK `compileSdk = 34` / `targetSdk = 34` / `buildToolsVersion = "34.0.0"`, and `junit:junit:4.13.2`. Initial `--offline` run passed 18 tasks and stopped at `:app:processDebugResources` because `com.android.tools.build:aapt2:8.2.2-10154469-windows.jar` was not cached; subsequent online run fetched it and succeeded (`BUILD SUCCESSFUL in 1m 8s`, 39 actionable tasks: 23 executed, 16 up-to-date).
+
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk` (`2,438,302` bytes, gitignored; no `Activity` components wired yet).
+- Unit test report: `app/build/test-results/testDebugUnitTest/TEST-com.mikasa.client.MikasaCoreTest.xml` (`tests="9" skipped="0" failures="0" errors="0"`, `0.168s`).
+- Build command (no `local.properties` committed; pass `ANDROID_HOME` and `JAVA_HOME` in environment):
+  ```powershell
+  $env:JAVA_HOME = "<jdk-17-home>"
+  $env:ANDROID_HOME = "<android-sdk-home>"
+  <gradle-8.13.bat> assembleDebug testDebugUnitTest --no-daemon
+  ```
+
+No physical OnePlus 12 device verification or instrumented Android test has been performed.
 
 ## Contents
 
 | File | Purpose |
 |---|---|
-| `settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts` | Minimal Gradle skeleton (no third-party runtime dependencies yet; AGP/Kotlin pins require local verification). |
+| `.gitignore` | Ignores `local.properties`, `.gradle/`, `build/`, `app/build/`, `*.apk`, `*.aab`, `*.jks`, `*.keystore`. |
+| `settings.gradle.kts`, `build.gradle.kts`, `app/build.gradle.kts` | Gradle configuration pinned to AGP `8.2.2`, Kotlin `1.9.22`, SDK `34`, JDK `17`, and `testImplementation("junit:junit:4.13.2")` only. |
 | `app/src/main/AndroidManifest.xml` | Least-privilege manifest (`SCHEDULE_EXACT_ALARM`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `RECORD_AUDIO` only; `allowBackup="false"`, `usesCleartextTraffic="false"`, `<queries>` for Clock `SET_ALARM`/`SET_TIMER`). |
 | `app/src/main/kotlin/com/mikasa/client/PermissionState.kt` | Pure-Kotlin permission & capture degradation state machine (per-session MediaProjection consent, excluded banking/OTP/authenticator/password-manager apps, reboot degradation, offline emergency stop). |
 | `app/src/main/kotlin/com/mikasa/client/OfflineAlarmManager.kt` | Deterministic alarm vs reminder routing, `Asia/Kolkata` timezone resolution, `scheduleId:revision:utcMs` occurrence deduplication, explicit Clock handoff fallback (`skipUi = false`), reboot rescheduling contract, offline note draft store interface. |
 | `app/src/main/kotlin/com/mikasa/client/MikasaApiClient.kt` | Strict OpenAPI 3.1 (`openapi.yaml`) and JSON Schema (`event.schema.json`) models, mTLS/session interfaces, HTTPS + approved-host guard, fail-closed `UnconfiguredMikasaApiClient`. |
+| `app/src/test/kotlin/com/mikasa/client/MikasaCoreTest.kt` | JVM JUnit 4 suite (9 tests) covering MediaProjection non-reuse & stop triggers, excluded apps/work profiles, accessibility/notification listener filtering & hidden previews, offline emergency stop preserving alarms, exact alarm Clock handoff, `scheduleId:revision:utcMs` dedup & reboot rescheduling, and API client HTTPS/host/UUID/SHA-256/fail-closed checks. |
 
 ## Permission & Fallback Table
 
@@ -37,7 +50,7 @@ Not declared in `AndroidManifest.xml`: `USE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORA
 
 ## Required Owner Manual Steps (OnePlus 12 / OxygenOS / Android 17)
 
-1. Provision a pinned JDK 17+, Android SDK (`compileSdk`/`targetSdk` verified for target OS), Gradle wrapper, and checksum-verified AGP/Kotlin versions.
+1. Confirm Gradle wrapper pinning (`gradlew`) and verify checksums if reproducing outside the local Dell cache (JDK 17, SDK 34, Gradle 8.13, AGP 8.2.2, Kotlin 1.9.22 are already installed locally).
 2. Confirm exact `minSdk`/`targetSdk` behavior on the OnePlus 12 OxygenOS / Android 17 build (especially background audio and audio focus restrictions).
 3. Wire concrete Android components (`MainActivity`, `BootCompletedReceiver`, `AlarmTriggerReceiver`, Keystore mTLS `DeviceCertificateProvider`, encrypted SQLCipher `AlarmOccurrenceStore` and `OfflineNoteDraftStore`, consent UI for `MediaProjection`, `AccessibilityService`, and `NotificationListenerService`) and review package blocklist against installed banking/OTP/authenticator/password-manager apps.
 4. Run real-device verification (authorized OnePlus 12 only):
@@ -56,4 +69,5 @@ Not declared in `AndroidManifest.xml`: `USE_EXACT_ALARM`, `MANAGE_EXTERNAL_STORA
 - Real HTTP/mTLS transport implementation and JSON codec (add only after dependency pinning).
 - Encrypted SQLite/SQLCipher persistence for alarms, drafts, and tombstones.
 - Voice/VAD/wake/OCR pipeline.
-- Automated JVM or instrumented tests (cannot run without Kotlin/Gradle toolchain).
+- Instrumented Android tests (`androidTest`) and physical OnePlus 12 verification.
+- Gradle wrapper (`gradlew`, `gradle/wrapper/`) in VCS (builds currently invoke locally installed Gradle `8.13`).

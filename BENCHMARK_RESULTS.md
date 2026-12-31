@@ -44,7 +44,23 @@ Key measured findings:
 - `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` SHA-256 verified verbatim against [M0_MODEL_MANIFEST.md](docs/development/M0_MODEL_MANIFEST.md) (`6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653`, 397,808,192 bytes). Fast (<134 ms finish p50 on GPU) but unsuitable for routing (16.7% accuracy; `en`/`gu`/`mix`/`neg`/`amb`/`file` returned 0/2 valid JSON).
 - `qwen3.5:2b-q4_K_M` **thinking mode** (default via `/v1/chat/completions`) exhausted `max_tokens=64`, returning `incomplete`. Setting **`think=false`** via `/api/chat` dropped cold start from 21.28 s to 5.16 s and delivered **4.8× faster TTFT** (97.0 vs 468.0 ms) and **3.6× faster finish** (210.9 vs 758.4 ms) on RTX 3050 vs CPU, with 1688 MiB free VRAM headroom (well above 512 MiB margin).
 - Accuracy failure pattern on `qwen3.5:2b-q4_K_M` zero-shot (no grammar constraint): passed 2/2 on `roman`, `neg`, `risk`, `app`, `research`; misclassified `en`/`hi`/`gu`/`mix` alarm prompts as `ask`, treated quoted untrusted text (`data`) as `block`, and emitted `{intent: "block"}` (unquoted JSON key) on `file`. Deterministic routing + structured JSON schema constraints remain mandatory.
-- Raw JSON outputs saved under ignored `.local/bench/M0-04/`. Unmeasured: `Qwen3-0.6B`, `Qwen3.5-0.8B`, `Gemma 3 1B`, `Qwen2.5-1.5B`, `Qwen3-1.7B`, `Qwen3-4B`, `Qwen3.5-4B`, vision projectors, 4-client concurrency, 20-minute thermal stability, and OnePlus 12 (blocked pending physical access).
+- Raw JSON outputs saved under ignored `.local/bench/M0-04/`. Unmeasured: `Qwen3-0.6B`, `Qwen3.5-0.8B`, `Gemma 3 1B`, `Qwen2.5-1.5B`, `Qwen3-1.7B`, `Qwen3-4B`, `Qwen3.5-4B`, vision projectors, 20-minute thermal stability, and OnePlus 12 (blocked pending physical access).
+
+### M0-04b · 4-client structured-JSON GPU concurrency (`mikasa-bench-qwen35-2b-gpu:latest`, `ollama 0.40.26`)
+
+Measured 31 December 2026 on idle RTX 3050 (`3964 MiB` free before launch, `4.19 GiB` free system RAM), `think=false`, `format` JSON schema enforced (`intent`, `lang`, `summary`), `temperature=0`, `num_predict=64`, 4 concurrent EN/GU/HI/mixed clients (`ThreadPoolExecutor(max_workers=4)`). Raw artifact: `.local/bench/M0-04/qwen35-2b-gpu-concurrency.json` (gitignored). Model unloaded (`keep_alive: 0`) on completion.
+
+| Metric | Measured Value |
+|---|---:|
+| Cold warmup | 27.21 s |
+| VRAM / GPU temp (warm → after) | 2273 MiB / 1692 MiB free (55°C) → 2275 MiB / 1690 MiB free (57°C) |
+| Valid JSON (`format` schema) | **4/4 (100%)** |
+| Intent accuracy (`en`/`gu`/`hi`/`mixed`) | **4/4 (100%)** |
+| Language tag accuracy | 3/4 (75%; `mixed` mislabeled) |
+| Total wall time (4 requests) | 7313.97 ms |
+| Per-request TTFT / total (`idx 0..3`) | `368.48 / 2124.01`, `2345.25 / 3999.75`, `4097.59 / 5007.18`, `5130.46 / 7297.83` ms |
+
+Key finding: With default Ollama runner parallelism (`1`), 4 concurrent requests serialized in FIFO order (`TTFT` grew linearly from `368 ms` to `5.13 s`), proving that deterministic fast-path routing (`0.644 ms` across 12 prompts) + interactive-priority scheduling + schema-constrained generation are required to preserve `< 1 s` interactive acknowledgement under concurrent load.
 
 ## M0-02 · Source manifest complete; partial benchmarks recorded
 

@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 12px;
+  width: 340px;
+  color: #111827;
+  background: #ffffff;
+}
+h1 { font-size: 15px; margin: 0 0 6px; }
+h2 { font-size: 13px; margin: 10px 0 6px; }
+.note { font-size: 11px; color: #4b5563; margin: 0 0 8px; line-height: 1.4; }
+.actions { margin: 8px 0; }
+button {
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #1d4ed8;
+  border-radius: 6px;
+  background: #1d4ed8;
+  color: #ffffff;
+  cursor: pointer;
+}
+button:focus-visible { outline: 2px solid #111827; outline-offset: 2px; }
+dl { display: grid; grid-template-columns: 62px 1fr; gap: 4px 8px; font-size: 11px; margin: 0 0 8px; }
+dt { font-weight: 600; color: #374151; }
+dd { margin: 0; word-break: break-all; }
+label { display: block; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+textarea {
+  width: 100%;
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  padding: 6px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f9fafb;
+}
+#feedback { font-size: 11px; min-height: 14px; margin: 6px 0; color: #991b1b; }

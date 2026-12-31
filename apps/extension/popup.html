@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIKASA Active Tab Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>MIKASA Tab Reader</h1>
+    <p class="note">Gesture-only: reads only the active tab after you click. Protected banking, OTP, and password pages are excluded.</p>
+
+    <div class="actions">
+      <button id="btn-read" type="button">Read active tab preview</button>
+    </div>
+
+    <section aria-live="polite" class="preview">
+      <h2>Source preview (stays local)</h2>
+      <dl>
+        <dt>Origin</dt>
+        <dd id="src-origin">—</dd>
+        <dt>URL</dt>
+        <dd id="src-url">—</dd>
+        <dt>Title</dt>
+        <dd id="src-title">—</dd>
+        <dt>Status</dt>
+        <dd id="src-status">Idle (no tab read yet)</dd>
+      </dl>
+      <label for="excerpt">Bounded excerpt (max 4,000 chars, untrusted data)</label>
+      <textarea id="excerpt" rows="6" readonly></textarea>
+    </section>
+
+    <p id="feedback" role="status" aria-live="polite"></p>
+    <p class="note">External actions remain disabled until you review the source and confirm in the paired local MIKASA dashboard.</p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

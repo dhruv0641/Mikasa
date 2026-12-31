@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "MIKASA Local Assistant Bridge",
+  "version": "0.1.0",
+  "description": "Gesture-only active-tab reader that previews source metadata before sending sanitized excerpts to a paired local 127.0.0.1 MIKASA server.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "MIKASA (gesture required)"
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; connect-src http://127.0.0.1:*; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';"
+  }
+}

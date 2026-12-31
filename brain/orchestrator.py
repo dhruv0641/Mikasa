@@ -316,11 +316,17 @@ def handle_command(
         return provider.generate(req)
 
     try:
-        # Classify strictly with JSON schema first.
+        # Classify strictly with JSON schema first (unambiguous definition prevents 'ask' = user question).
         cls_resp = _infer(
             ModelRequest(
                 model=model,
-                system="Classify user intent. Output strict JSON matching schema.",
+                system=(
+                    "Classify the user message into exactly one intent: "
+                    "chat (normal question, explanation, or conversation), "
+                    "alarm, reminder, open, search, summarize, clarify, unknown, "
+                    "block (financial payment, purchase, or security-setting change), or "
+                    "ask (ONLY when deleting, modifying, uploading, or sending files/emails)."
+                ),
                 prompt=text,
                 think=False,
                 format_schema=_INTENT_SCHEMA,
@@ -342,7 +348,7 @@ def handle_command(
                 memory_hits=len(mem_hits),
                 data={"memory_quarantined": memory_quarantined},
             )
-        if classified == "ask":
+        if classified == "ask" and decision.op is not None:
             return AssistantReply(
                 status="needs_approval",
                 intent="ask",

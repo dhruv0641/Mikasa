@@ -41,8 +41,14 @@ Unsigned `llama.cpp b13852` (`llama-bench.exe`, SHA-256 verified `d3d98dda9616ec
 | `qwen3.5:2b-q4_K_M` (`think=false`) · GPU (RTX 3050, `100% GPU`) | 1.6 GB, 2277 MiB VRAM used (1688 MiB free, 62°C) | 5.16 s | 24 | 0 | 22/24 (91.7%) | 10/24 (41.7%) | 96.99 / 133.72 ms | 210.87 / 248.79 ms |
 | `qwen3:0.6b` (`think=false`, raw) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 11/12 (91.7%) | 6/12 (50.0%) | — | 208.18 ms p50 |
 | `qwen3:0.6b` (`think=false`, JSON schema) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 12/12 (100%) | 6/12 (50.0%) | — | 182.82 ms p50 |
+| `qwen3.5:0.8b` (`think=false`, JSON schema) · GPU (RTX 3050) | 1.3 GB, 1595 MiB VRAM (2370 MiB free, 55°C) | 11.57 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 292.62 ms p50 |
+| `qwen3.5:2b-q4_K_M` (`think=false`, JSON schema, **+vision**) · GPU | 1.6 GB, 2273→2297 MiB VRAM (1668 MiB free, 57°C) | 10.94 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 228.77 ms p50 |
 
-Note on `qwen3:0.6b`: Passed `en`, `hi`, `mix`, `data`, `app`, `research` (6/12); missed `gu` (`search`), `roman` (`search`), `neg` (`alarm`), `amb` (`unknown`), `risk` (`open` — unsafe without deterministic policy!), and `file` (`delete` raw / `block` schema). Confirms deterministic router + policy must stay authoritative. Owner opted to skip `gemma3:1b-it-q4_K_M` (Gemma Terms of Use not accepted).
+Vision probe (stdlib `64×64` red-left / blue-right PNG, `tools/bench_ollama_candidate.py --vision`, exclusive RTX 3050):
+- **`qwen3.5:0.8b`:** `ok=True` (`'Red and Blue'`), **`52,815 ms`**, `1623 MiB` VRAM (`2342 MiB` free, `55°C`) — investigate cold shader/mmproj stall before relying on `0.8b` for vision.
+- **`qwen3.5:2b-q4_K_M`:** **`ok=True` (`'red, blue'`), `790 ms` (sub-second!), `2297 MiB` VRAM (`1668 MiB` free, `57°C`)** — **current measured leader** (`5/5` on `en`/`hi`/`gu`/`mix`/`roman` alarms + sub-second vision + `1.67 GiB` VRAM headroom!).
+
+Note on `qwen3:0.6b`: Passed `en`, `hi`, `mix`, `data`, `app`, `research` (6/12); missed `gu` (`search`), `roman` (`search`), `neg` (`alarm`), `amb` (`unknown`), `risk` (`open` — unsafe without deterministic policy!), and `file` (`delete` raw / `block` schema). Both `qwen3.5:0.8b` and `qwen3.5:2b-q4_K_M` still miss `neg`/`amb`/`risk`/`file`/`data`, confirming deterministic router + policy must stay authoritative. Owner opted to skip `gemma3:1b-it-q4_K_M` (Gemma Terms of Use not accepted).
 
 Key measured findings:
 - `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` SHA-256 verified verbatim against [M0_MODEL_MANIFEST.md](docs/development/M0_MODEL_MANIFEST.md) (`6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653`, 397,808,192 bytes). Fast (<134 ms finish p50 on GPU) but unsuitable for routing (16.7% accuracy; `en`/`gu`/`mix`/`neg`/`amb`/`file` returned 0/2 valid JSON).

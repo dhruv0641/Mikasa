@@ -613,9 +613,180 @@ class MikasaCoreTest {
         assertTrue(stopped.emergencyStopped)
         assertEquals(MicrophoneState.DENIED_FOREGROUND_DISABLED, stopped.microphone)
         assertEquals(listOf(occ), store.listPending(baseNowMs + 1000L))
+
+        val rechecked = controller.verifyPermissions(
+            exactAlarmGranted = true,
+            notificationsGranted = true,
+            microphoneGranted = true
+        )
+        assertTrue(rechecked.emergencyStopped)
+        assertEquals(ExactAlarmState.DENIED_CLOCK_HANDOFF, rechecked.exactAlarm)
+        assertEquals(MicrophoneState.DENIED_FOREGROUND_DISABLED, rechecked.microphone)
+    }
+
+    // --- DeviceKeyFingerprint tests ---
+
+    @Test
+    fun deviceKeyFingerprintComputesSha256AndFormatsPrefix() {
+        val emptyHash = DeviceKeyFingerprint.sha256Hex(ByteArray(0))
+        assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", emptyHash)
+
+        val abcDer = "abc".toByteArray(Charsets.UTF_8)
+        val abcHash = DeviceKeyFingerprint.fingerprintOfPublicKey(abcDer)
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", abcHash)
+        assertEquals("ba78:16bf:8f01:cfea", DeviceKeyFingerprint.formatPrefix(abcHash))
+        assertEquals("ba78:16bf", DeviceKeyFingerprint.formatPrefix(abcHash.uppercase(), hexChars = 8))
+
+        assertThrows(IllegalArgumentException::class.java) {
+            DeviceKeyFingerprint.fingerprintOfPublicKey(ByteArray(0))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            DeviceKeyFingerprint.formatPrefix("not-a-digest")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            DeviceKeyFingerprint.formatPrefix(abcHash, hexChars = 6)
+        }
+    }
+
+    // --- Persisted alarm & dedup store tests ---
+
+    @Test
+    fun persistedAlarmStoreSurvivesRestartAndSkipsCorruptRecords() {
+        val kv = InMemoryKeyValueStore()
+        val firstStore = PersistedAlarmOccurrenceStore(kv)
+
+        val occ = AlarmOccurrence(
+            scheduleId = "morning-meds",
+            revision = 2,
+            utcMs = baseNowMs + 600_000L,
+            timezoneId = "Asia/Kolkata",
+            kind = ScheduleKind.EXACT_ALARM,
+            labelRef = "Take | pills\nnow",
+            enabled = true
+        )
+        assertTrue(firstStore.putIfAbsent(occ))
+        assertFalse(firstStore.putIfAbsent(occ))
+        assertEquals(1, firstStore.count())
+
+        // Inject corrupt entry to verify defensive decoding.
+        kv.putString("corrupt:1:1", "v0|broken|record")
+
+        // New store instance over same KV simulates process restart / reboot.
+        val restartedStore = PersistedAlarmOccurrenceStore(kv)
+        assertEquals(occ, restartedStore.get(occ.occurrenceId))
+        assertEquals(listOf(occ), restartedStore.listPending(baseNowMs))
+
+        restartedStore.markCancelled(occ.occurrenceId)
+        assertEquals(null, restartedStore.get(occ.occurrenceId))
+        assertEquals(emptyList<AlarmOccurrence>(), restartedStore.listPending(baseNowMs))
+    }
+
+    @Test
+    fun persistedDedupStoreSuppressesDoubleFireAcrossProcessRestartAndRejectsNewlines() {
+        val kv = InMemoryKeyValueStore()
+        val id1 = "wake:1:${baseNowMs + 1000L}"
+        val id2 = "wake:1:${baseNowMs + 2000L}"
+        val id3 = "wake:1:${baseNowMs + 3000L}"
+
+        val reg1 = OccurrenceDedupRegistry(maxEntries = 2, backingStore = PersistedDedupStore(kv))
+        assertTrue(reg1.markFiredIfNew(id1))
+        assertTrue(reg1.markFiredIfNew(id2))
+        assertFalse(reg1.markFiredIfNew(id1))
+        assertFalse(OccurrenceDedupRegistry.isValidOccurrenceId("bad\nid:1:123"))
+        assertFalse(OccurrenceDedupRegistry.isValidOccurrenceId("bad\rid:1:123"))
+
+        // Simulate process restart with empty in-memory state sharing persistent KV store.
+        val reg2 = OccurrenceDedupRegistry(maxEntries = 2, backingStore = PersistedDedupStore(kv))
+        assertTrue(reg2.hasFired(id1))
+        assertTrue(reg2.hasFired(id2))
+        assertFalse(reg2.markFiredIfNew(id2))
+
+        // FIFO eviction drops id1 when id3 is added.
+        assertTrue(reg2.markFiredIfNew(id3))
+        val reg3 = OccurrenceDedupRegistry(maxEntries = 2, backingStore = PersistedDedupStore(kv))
+        assertFalse(reg3.hasFired(id1))
+        assertTrue(reg3.hasFired(id2))
+        assertTrue(reg3.hasFired(id3))
+    }
+
+    @Test
+    fun exactAlarmPolicyGatesApi31AndAboveOnly() {
+        assertTrue(ExactAlarmPolicy.canScheduleExact(sdkInt = 29, osReportsCanSchedule = false))
+        assertTrue(ExactAlarmPolicy.canScheduleExact(sdkInt = 30, osReportsCanSchedule = false))
+        assertFalse(ExactAlarmPolicy.canScheduleExact(sdkInt = 31, osReportsCanSchedule = false))
+        assertTrue(ExactAlarmPolicy.canScheduleExact(sdkInt = 31, osReportsCanSchedule = true))
+        assertFalse(ExactAlarmPolicy.canScheduleExact(sdkInt = 34, osReportsCanSchedule = false))
+        assertFalse(ExactAlarmPolicy.canScheduleExact(sdkInt = 37, osReportsCanSchedule = false))
+        assertTrue(ExactAlarmPolicy.canScheduleExact(sdkInt = 37, osReportsCanSchedule = true))
+    }
+
+    @Test
+    fun persistedEmergencyStopSurvivesControllerRecreationAndBlocksPermissionReenable() {
+        val kv = InMemoryKeyValueStore()
+        val firstController = MikasaRuntimeController(
+            initialSnapshot = PermissionSnapshot().onPermissionsVerified(true, true, true, baseNowMs),
+            nowProvider = { baseNowMs + 1000L },
+            emergencyStopStore = PersistedEmergencyStopStore(kv)
+        )
+        val stopped = firstController.emergencyStop()
+        assertTrue(stopped.emergencyStopped)
+        assertEquals(CaptureStopReason.EMERGENCY_STOP, stopped.lastStopReason)
+
+        // New controller simulating process death / force-stop via constructor restore.
+        val recreated = MikasaRuntimeController(
+            nowProvider = { baseNowMs + 5000L },
+            emergencyStopStore = PersistedEmergencyStopStore(kv)
+        )
+        assertTrue(recreated.currentSnapshot().emergencyStopped)
+        assertEquals(CaptureStopReason.EMERGENCY_STOP, recreated.currentSnapshot().lastStopReason)
+
+        val afterVerify = recreated.verifyPermissions(
+            exactAlarmGranted = true,
+            notificationsGranted = true,
+            microphoneGranted = true
+        )
+        assertTrue(afterVerify.emergencyStopped)
+        assertEquals(ExactAlarmState.DENIED_CLOCK_HANDOFF, afterVerify.exactAlarm)
+        assertEquals(MicrophoneState.DENIED_FOREGROUND_DISABLED, afterVerify.microphone)
+
+        // Late-attached store (MikasaRuntimeState.ensureInitialized path) also restores stop.
+        val lateAttached = MikasaRuntimeController(nowProvider = { baseNowMs + 6000L })
+        assertFalse(lateAttached.currentSnapshot().emergencyStopped)
+        lateAttached.attachEmergencyStopStore(PersistedEmergencyStopStore(kv))
+        assertTrue(lateAttached.currentSnapshot().emergencyStopped)
+        assertEquals(CaptureStopReason.EMERGENCY_STOP, lateAttached.currentSnapshot().lastStopReason)
+
+        // Corrupt stored value does not crash.
+        val corruptKv = InMemoryKeyValueStore().apply { putString("emergency_stopped", "maybe") }
+        assertEquals(null, PersistedEmergencyStopStore(corruptKv).load())
+    }
+
+    @Test
+    fun excludedAppPolicyBlocksUnicodeFormatCharBypassWhileKeepingCombiningMarks() {
+        val bypassed = listOf(
+            "com.acme.b\u200Bank.app",       // ZWSP inside "bank"
+            "com.acme.u\u200Cpi.pay",        // ZWNJ inside "upi"
+            "com.example.private\uFEFFbank", // BOM inside explicit excluded package
+            "com.acme.o\u200Dtp.helper",     // ZWJ inside "otp"
+            "\u200B\u200C\uFEFF"             // Cf-only string fails closed
+        )
+        bypassed.forEach { pkg ->
+            assertTrue("Expected Cf-obfuscated package excluded: $pkg", policy.isExcluded(pkg))
+        }
+        // Combining mark (Mn) is preserved, not stripped.
+        assertFalse(policy.isExcluded("com.acme.b\u0301ank"))
+        assertFalse(policy.isExcluded("com.example.notes"))
     }
 
     // --- Minimal in-memory test fakes ---
+
+    private class InMemoryKeyValueStore : AlarmKeyValueStore {
+        private val data = linkedMapOf<String, String>()
+        override fun getString(key: String): String? = data[key]
+        override fun getAll(): Map<String, String> = data.toMap()
+        override fun putString(key: String, value: String) { data[key] = value }
+        override fun remove(key: String) { data.remove(key) }
+    }
 
     private class InMemoryAlarmStore : AlarmOccurrenceStore {
         private val items = linkedMapOf<String, AlarmOccurrence>()

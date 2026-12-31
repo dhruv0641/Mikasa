@@ -114,12 +114,12 @@ class ExcludedAppPolicy(
     excludedKeywords: Set<String> = DEFAULT_EXCLUDED_KEYWORDS
 ) {
     private val normalizedPackages: Set<String> = explicitExcludedPackages
-        .map { it.trim().lowercase() }
+        .map(::normalizeForMatch)
         .filter { it.isNotEmpty() }
         .toSet()
 
     private val normalizedKeywords: Set<String> = excludedKeywords
-        .map { it.trim().lowercase() }
+        .map(::normalizeForMatch)
         .filter { it.isNotEmpty() }
         .toSet()
 
@@ -131,12 +131,22 @@ class ExcludedAppPolicy(
         if (isSecureSurface || isWorkProfile || packageName.isNullOrBlank()) {
             return true
         }
-        val normalized = packageName.trim().lowercase()
-        if (normalized in normalizedPackages) {
+        val normalized = normalizeForMatch(packageName)
+        if (normalized.isEmpty() || normalized in normalizedPackages) {
             return true
         }
         return normalizedKeywords.any { keyword -> normalized.contains(keyword) }
     }
+
+    private fun normalizeForMatch(value: String): String =
+        buildString(value.length) {
+            for (ch in value) {
+                // Strip invisible Unicode Cf format characters while preserving combining marks.
+                if (Character.getType(ch) != Character.FORMAT.toInt()) {
+                    append(ch)
+                }
+            }
+        }.trim().lowercase()
 
     fun filterAllowedPackages(packages: Set<String>): Set<String> =
         packages

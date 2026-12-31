@@ -75,8 +75,22 @@ object BootCompletedHandler {
  */
 class BootCompletedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        val result = MikasaRuntimeState.controller.handleBoot(intent?.action)
+        val action = intent?.action
+        // Only construct CE SharedPreferences-backed stores after device unlock.
+        val alarmManager = if (action == BootCompletedHandler.ACTION_BOOT_COMPLETED) {
+            MikasaRuntimeState.ensureInitialized(context)
+            MikasaRuntimeState.alarmManager(context)
+        } else {
+            null
+        }
+        val result = BootCompletedHandler.handle(
+            action = action,
+            currentSnapshot = MikasaRuntimeState.controller.currentSnapshot(),
+            nowUtcMs = System.currentTimeMillis(),
+            alarmManager = alarmManager
+        )
         if (!result.handled) return
+        MikasaRuntimeState.controller.updateSnapshot(result.snapshot)
         val pendingCount = result.rescheduleReport?.let {
             it.rescheduledExact.size + it.rescheduledReminder.size + it.clockHandoffRequired.size
         } ?: 0

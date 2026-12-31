@@ -12,21 +12,41 @@ import android.os.Build
 import android.util.Log
 
 /**
- * In-memory occurrence deduplication registry keyed by `scheduleId:revision:utcMs`.
- * shortcut: in-memory only; replace with encrypted SQLCipher persistence before release.
+ * Optional persistence hook for fired occurrence IDs so deduplication survives process death.
+ */
+interface DedupPersistenceStore {
+    fun loadIds(): List<String>
+    fun saveIds(ids: List<String>)
+}
+
+/**
+ * Occurrence deduplication registry keyed by `scheduleId:revision:utcMs`.
+ * Uses [backingStore] when supplied so fired IDs survive process restarts; otherwise in-memory.
  */
 class OccurrenceDedupRegistry(
-    private val maxEntries: Int = 512
+    private val maxEntries: Int = 512,
+    private val backingStore: DedupPersistenceStore? = null
 ) {
     init {
         require(maxEntries >= 1) { "maxEntries must be >= 1" }
     }
 
     private val seen = LinkedHashSet<String>()
+    private var loadedFromStore = false
+
+    private fun ensureLoaded() {
+        if (loadedFromStore || backingStore == null) return
+        backingStore.loadIds()
+            .filter(::isValidOccurrenceId)
+            .takeLast(maxEntries)
+            .forEach { seen.add(it) }
+        loadedFromStore = true
+    }
 
     @Synchronized
     fun markFiredIfNew(occurrenceId: String): Boolean {
         if (!isValidOccurrenceId(occurrenceId)) return false
+        ensureLoaded()
         if (occurrenceId in seen) return false
         if (seen.size >= maxEntries) {
             val iterator = seen.iterator()
@@ -36,15 +56,20 @@ class OccurrenceDedupRegistry(
             }
         }
         seen.add(occurrenceId)
+        backingStore?.saveIds(seen.toList())
         return true
     }
 
     @Synchronized
-    fun hasFired(occurrenceId: String): Boolean = occurrenceId in seen
+    fun hasFired(occurrenceId: String): Boolean {
+        ensureLoaded()
+        return occurrenceId in seen
+    }
 
     companion object {
         fun isValidOccurrenceId(occurrenceId: String?): Boolean {
             if (occurrenceId.isNullOrBlank()) return false
+            if (occurrenceId.any { it == '\n' || it == '\r' }) return false
             val parts = occurrenceId.split(':')
             if (parts.size != 3) return false
             val scheduleId = parts[0]
@@ -93,11 +118,13 @@ class AlarmTriggerHandler(
  */
 class AlarmTriggerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        val result = MikasaRuntimeState.controller.triggerHandler.handle(
+        MikasaRuntimeState.ensureInitialized(context)
+        val result = MikasaRuntimeState.persistentTriggerHandler(context).handle(
             action = intent?.action,
             occurrenceId = intent?.getStringExtra(EXTRA_OCCURRENCE_ID)
         ) { occurrenceId ->
-            postLocalNotificationIfAllowed(context, occurrenceId)
+            val label = MikasaRuntimeState.alarmStore(context).get(occurrenceId)?.labelRef
+            postLocalNotificationIfAllowed(context, occurrenceId, label)
         }
         when (result) {
             is AlarmTriggerResult.Fired ->
@@ -109,7 +136,11 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun postLocalNotificationIfAllowed(context: Context, occurrenceId: String): Boolean {
+    private fun postLocalNotificationIfAllowed(
+        context: Context,
+        occurrenceId: String,
+        label: String?
+    ): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -125,7 +156,7 @@ class AlarmTriggerReceiver : BroadcastReceiver() {
         val notification = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("MIKASA alarm")
-            .setContentText("Local occurrence ready (scaffold placeholder)")
+            .setContentText(label?.takeIf { it.isNotBlank() } ?: "Local occurrence ready")
             .setAutoCancel(true)
             .build()
         manager.notify(occurrenceId.hashCode(), notification)

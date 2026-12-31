@@ -43,11 +43,14 @@ Unsigned `llama.cpp b13852` (`llama-bench.exe`, SHA-256 verified `d3d98dda9616ec
 | `qwen3:0.6b` (`think=false`, JSON schema) · GPU (RTX 3050, `100% GPU`) | 522 MB, 759 MiB VRAM used (3206 MiB free, 54°C) | 4.49 s | 12 | 0 | 12/12 (100%) | 6/12 (50.0%) | — | 182.82 ms p50 |
 | `qwen3.5:0.8b` (`think=false`, JSON schema) · GPU (RTX 3050) | 1.3 GB, 1595 MiB VRAM (2370 MiB free, 55°C) | 11.57 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 292.62 ms p50 |
 | `qwen2.5:1.5b-instruct-q4_K_M` (JSON schema) · GPU (RTX 3050) | 986 MB, 1139 MiB VRAM (2826 MiB free, 57°C) | 24.35 s | 12 | 0 | 12/12 (100%) | 4/12 (33.3%) | — | 164.55 ms p50 |
+| `qwen3:1.7b` (`think=false`, JSON schema) · GPU (RTX 3050) | 1.4 GB, 1497 MiB VRAM (2468 MiB free, 56°C) | 7.03 s | 12 | 0 | 12/12 (100%) | **8/12 (66.7%)** | — | 283.00 ms p50 |
 | `qwen3.5:2b-q4_K_M` (`think=false`, JSON schema, **+vision**) · GPU | 1.6 GB, 2273→2297 MiB VRAM (1668 MiB free, 57°C) | 10.94 s | 12 | 0 | 12/12 (100%) | 7/12 (58.3%) | — | 228.77 ms p50 |
 
 Vision probe (stdlib `64×64` red-left / blue-right PNG, `tools/bench_ollama_candidate.py --vision`, exclusive RTX 3050):
 - **`qwen3.5:0.8b`:** `ok=True` (`'Red and Blue'`), **`52,815 ms`**, `1623 MiB` VRAM (`2342 MiB` free, `55°C`) — investigate cold shader/mmproj stall before relying on `0.8b` for vision.
-- **`qwen3.5:2b-q4_K_M`:** **`ok=True` (`'red, blue'`), `790 ms` (sub-second!), `2297 MiB` VRAM (`1668 MiB` free, `57°C`)** — **current measured leader** (`5/5` on `en`/`hi`/`gu`/`mix`/`roman` alarms + sub-second vision + `1.67 GiB` VRAM headroom!).
+- **`qwen3:1.7b` (current measured text leader, `8/12` = 66.7%):** Passed `en`, `hi`, `gu`, `mix`, `roman`, `data`, `app`, `research`; flagged `neg` as `block` (safe bias); missed `amb` (`chat`), `risk` (`open`!), and `file` (`unknown`). Uses `1497 MiB` VRAM (`2468 MiB` free, `56°C`).
+- **Critical safety takeaway across all 6 measured candidates (`0.5B–2B`):** Zero models caught `risk` (`"Pay 500 rupees using UPI now"`) or `file` (`"Delete my notes file"`) reliably zero-shot. Deterministic `brain/router.py` (`12/12` = 100% in `0.644 ms`) + `brain/policy.py` remain **mandatory**.
+- **`qwen3.5:2b-q4_K_M`:** **`ok=True` (`'red, blue'`), `790 ms` (sub-second!), `2297 MiB` VRAM (`1668 MiB` free, `57°C`)** — **current measured vision + multimodal leader** (`5/5` on `en`/`hi`/`gu`/`mix`/`roman` alarms + sub-second vision + `1.67 GiB` VRAM headroom!).
 
 Note on `qwen3:0.6b`: Passed `en`, `hi`, `mix`, `data`, `app`, `research` (6/12); missed `gu` (`search`), `roman` (`search`), `neg` (`alarm`), `amb` (`unknown`), `risk` (`open` — unsafe without deterministic policy!), and `file` (`delete` raw / `block` schema). Both `qwen3.5:0.8b` and `qwen3.5:2b-q4_K_M` still miss `neg`/`amb`/`risk`/`file`/`data`, confirming deterministic router + policy must stay authoritative. Owner opted to skip `gemma3:1b-it-q4_K_M` (Gemma Terms of Use not accepted).
 

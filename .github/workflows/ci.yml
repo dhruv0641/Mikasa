@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - mikasa/development
+      - main
+  pull_request:
+    branches:
+      - mikasa/development
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install minimal test dependencies
+        run: |
+          python -B -m pip install --upgrade pip
+          python -B -m pip install PyYAML fastapi pydantic uvicorn httpx psutil
+
+      - name: Verify bootstrap integrity
+        run: python -B tools/verify_bootstrap.py --host copilot
+
+      - name: Run immutable kit tests
+        run: python -B -m unittest discover -s reference/kit/tests -v
+
+      - name: Run bootstrap verifier unit tests
+        run: python -B -m unittest discover -s tools -p test_verify_bootstrap.py -v
+
+      - name: Run project unit and integration tests
+        run: python -B -m unittest discover -s tests -v

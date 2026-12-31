@@ -11,18 +11,18 @@ F01–F35 retain the acceptance examples and priority from §02. Rows record act
 | F05 Windows control | P2 | In an unlocked user session, operate an approved control and verify its value. | P2 | Partial: `apps/windows/monitor.py` (read-only telemetry + allowlisted resolver verified). UI automation pending. |
 | F06 Browser | P1 | Read the selected tab after a gesture. Show the source before acting. | M5 | Local MV3 extension: `apps/extension/` (`10/10` JS checks OK). Live browser E2E pending. |
 | F07 Research | P1 | Return dated source links, competing claims and an uncertainty label. | M5 | Mock-verified: `brain/integrations.py` (`MockResearchConnector`, SSRF-safe). Live connector pending. |
-| F08 Coding | P2 | Explain selected local code without exporting it. | P2 | Pending |
-| F09 Debugging | P2 | Explain a supplied failure without autonomously preparing patches. | P2 | Pending |
+| F08 Coding | P2 | Explain selected local code without exporting it. | P2 | Local-tested: `brain/assistant_tools.py` (`explain_local_python`, AST-only, zero export). |
+| F09 Debugging | P2 | Explain a supplied failure without autonomously preparing patches. | P2 | Local-tested: `brain/assistant_tools.py` (`explain_traceback`, dir-redacted, no patch generation). |
 | F10 Files | P1 | Find an authorized document. Require approval for every file mutation. | M5 | Policy/contract: `brain/policy.py` (`FILE_MUTATION` -> `ASK`), `brain/registry.py` (`file.read`/`file.write`/`file.upload` synthetic). Real FS adapter pending. |
-| F11 PDF | P2 | Cite a page and distinguish OCR from embedded text. | P2 | Contract only: `brain/perception.py` (`TextRegion.source` = `"embedded"|"ocr"` + `page`). PDF parser pending. |
-| F12 Office | P2 | Preview a spreadsheet or document change before saving. | P2 | Pending |
+| F11 PDF | P2 | Cite a page and distinguish OCR from embedded text. | P2 | Local-tested: `brain/assistant_tools.py` (`extract_pdf_citations`, `pypdf`) + `brain/perception.py`. OCR engine wiring pending. |
+| F12 Office | P2 | Preview a spreadsheet or document change before saving. | P2 | Local-tested: `brain/assistant_tools.py` (`preview_document_change`, unified diff + SHA-256, `saved=False`). |
 | F13 Email | P1 | Draft locally and bind send approval to exact recipient, subject, text and attachments. | M5 | Mock-verified: `brain/integrations.py` (`MockMailAdapter` SHA-256 digest binding). Live provider pending. |
 | F14 Calendar | P1 | Register alarm and reminder offline, show exact time and sync status. | M2 | Synthetic vertical slice: `tests/test_vertical_slice.py`, `brain/router.py`, `apps/android/OfflineAlarmManager.kt` (Clock handoff). Real device pending. |
 | F15 WhatsApp | P1 | Match an approved office notification once, prepare a reply and expose delivery state. | M3 | Mock-verified: `brain/integrations.py` (`MockMessagingAdapter`, personal WhatsApp `preview_only`). Live listener pending. |
 | F16 Notifications | P1 | Deduplicate updates and exclude authentication or banking content. | M3 | Local-tested: `brain/perception.py` (`NotificationDeduplicator`, EN/HI/GU OTP/bank drops). Live device pending. |
 | F17 App launch | P1 | Resolve a known app name to an allowlisted package. | M2 | Verified pure resolver: `apps/windows/monitor.py` (`resolve_app_launch`, QA PASS). Actual launch execution pending. |
 | F18 Monitoring | P1 | Display CPU, battery, free memory, GPU and last heartbeat when available. | M4 | Verified live Dell probe: `apps/windows/monitor.py` (QA PASS) + `apps/dashboard/` (static/security PASS). Cross-device stream pending. |
-| F19 Terminal | P2 | Show exact command, arguments, working directory, timeout and one-time approval. | P2 | Policy gate: `brain/policy.py` (`TERMINAL_EXECUTION` -> `ASK`). Scoped runner pending. |
+| F19 Terminal | P2 | Show exact command, arguments, working directory, timeout and one-time approval. | P2 | Local-tested: `brain/assistant_tools.py` (`build_terminal_preview`, `executed=False`) + `brain/policy.py` (`ASK`). |
 | F20 Knowledge | P1 | Retrieve a fact, show provenance, correct it and remove derived results. | M6 | Verified synthetic SQLite: `brain/memory.py` + `migrations/0006` (Gujarati FTS5, `supersedes`, revocation, tombstone replay; Reviewer PASS). SQLCipher pending. |
 | F21 Learning | P1 | Resume an interrupted nightly item without creating a duplicate. | M6 | Verified isolated module: `brain/learning.py` (AST isolation, fingerprint dedup, `MAX_ATTEMPTS=3`; QA + Security PASS). Live nightly loop pending. |
 | F22 Feedback | P1 | Link each finding to observable evidence and a regression test. | M6 | Verified local ledger: `brain/learning.py` (exact 10-field `feedback` table; QA + Security PASS). |
@@ -33,7 +33,7 @@ F01–F35 retain the acceptance examples and priority from §02. Rows record act
 | F27 Image creation | P2 | Preview approved content, identify cost and request file-save approval. | P2 | Pending |
 | F28 Data analysis | P1 | Compute totals with deterministic local code and reconcile row count. | M6 | Local-tested: `brain/tools_local.py` (`analyze_csv_column`, exact Decimal + reconciliation). |
 | F29 GitHub | P2 | Read selected issues or commits. No automatic production changes. | P2 | Mock-verified: `brain/integrations.py` (`MockGitHubReadOnlyAdapter`, zero write methods). Live token integration pending. |
-| F30 Smart home | P2 | Implement one low-risk device action with positive state readback. | P2 | Pending |
+| F30 Smart home | P2 | Implement one low-risk device action with positive state readback. | P2 | Mock-verified: `brain/assistant_tools.py` (`MockSmartHomeAdapter`, lights/fans only, readback check). Hardware integration pending. |
 | F31 Finance | P1 | Summarize locally supplied entries. No banking screen capture or transactions. | M6 | Local-tested: `brain/tools_local.py` (`summarize_finance_entries`, paise-exact). |
 | F32 Planning | P1 | Propose a day plan and flag overlaps. | M6 | Local-tested: `brain/tools_local.py` (`plan_day_schedule`). |
 | F33 Education | P1 | Explain a topic, quiz the user and retain approved progress. | M6 | Local-tested: `brain/tools_local.py` (`grade_quiz`). Progress persistence pending. |

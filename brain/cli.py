@@ -11,6 +11,8 @@ import uvicorn
 
 from brain.api import create_app
 from brain.auth import SyntheticLocalAuthAdapter
+from brain.inference import LoopbackOllamaAdapter
+from brain.orchestrator import handle_command
 from brain.router import route_intent
 from brain.scheduler import (
     SchedulerError,
@@ -135,6 +137,37 @@ def _cmd_reconcile(args: argparse.Namespace) -> int:
         conn.close()
 
 
+def _cmd_ask(args: argparse.Namespace) -> int:
+    conn = _open_db(_require_db_file(Path(args.db))) if args.db else None
+    try:
+        provider = LoopbackOllamaAdapter(args.ollama_url) if args.use_ollama else None
+        reply = handle_command(
+            args.text,
+            conn=conn,
+            provider=provider,
+            model=args.model,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": reply.status,
+                    "intent": reply.intent,
+                    "op": reply.op,
+                    "used_model": reply.used_model,
+                    "latency_ms": reply.latency_ms,
+                    "memory_hits": reply.memory_hits,
+                    "message": reply.message,
+                    "data": dict(reply.data),
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    finally:
+        if conn is not None:
+            conn.close()
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="mikasa-brain")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -162,6 +195,14 @@ def _build_parser() -> argparse.ArgumentParser:
     p_route = sub.add_parser("route")
     p_route.add_argument("--text", required=True)
     p_route.set_defaults(func=_cmd_route)
+
+    p_ask = sub.add_parser("ask")
+    p_ask.add_argument("--text", required=True)
+    p_ask.add_argument("--db", default=None)
+    p_ask.add_argument("--use-ollama", action="store_true")
+    p_ask.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    p_ask.add_argument("--model", default="mikasa-bench-qwen35-2b-gpu:latest")
+    p_ask.set_defaults(func=_cmd_ask)
 
     p_rec = sub.add_parser("reconcile")
     p_rec.add_argument("--db", required=True)

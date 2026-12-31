@@ -82,3 +82,114 @@ BLOCKERS: RAM shortfall and unknown thermal telemetry block model readiness; pho
 KNOWN_LIMITATIONS: Idle utilization not recorded; routine development is not representative sustained load; disk is aggregate. “No GGUF found” was not independently evidenced and is not claimed.
 NEXT_ACTION: Orchestrator records M0-01 and keeps dependent benchmark gates closed.
 ```
+
+```text
+TASK: M0-02 · Runtime and model-source manifest review
+AGENT: mikasa_qa (generic Copilot subagent; profile and skills supplied)
+STATUS: Source manifest accepted; no candidate or runtime selected
+REQUIREMENTS: M0-MODEL; published-source identity, license and safe future acquisition path
+FILES_CHANGED: None
+TESTS_EXECUTED: Reviewed public-source claims and the proposed acquisition commands only; no fetch, clone, download, install, build, benchmark or runtime command executed.
+TEST_RESULTS: Confirmed key release, commit, license and build claims; required third-party GGUF claims to remain qualified. Corrected the proposed path to an explicit upstream clone, quoted the peeled tag ref for PowerShell, and added a stop before an existing target directory.
+EVIDENCE: Tracked docs/development/M0_MODEL_MANIFEST.md and complete ignored local handoff under .local/bench/M0-02/research/.
+DECISIONS: M0-02 is source research only. Recheck LFS hashes against downloaded bytes before later use; do not infer measured compatibility or candidate quality.
+BLOCKERS: No downloaded-file hash, local runtime, device compatibility or benchmark evidence exists.
+KNOWN_LIMITATIONS: The current Dell is below the proposed RAM launch gate; OnePlus access is not available.
+NEXT_ACTION: Keep M0-04 blocked until the 7 GiB available-RAM gate is measured; proceed only with independent ready work.
+```
+
+## M1-01 · Budget-cap migration review
+
+```text
+TASK: M1-01 · Monthly budget cap migration
+AGENT: mikasa_qa (generic Copilot subagent; profile and skills supplied)
+STATUS: Initial QA was PARTIAL; atomicity and negative-update gaps were reported
+REQUIREMENTS: SEC; B13; 0–50000 paise service cap
+FILES_CHANGED: None
+TESTS_EXECUTED: Initial six-test synthetic SQLite suite and independent boundary checks; no device, network, model, install or paid action.
+TEST_RESULTS: Zero default, 50000 boundary, insert/update cap rejection and valid-row preservation were confirmed. Initial review found negative updates untested and migration rollback dependent on an unverified caller transaction.
+EVIDENCE: Main added brain/storage.py and expanded tests/test_budget_cap_migration.py to nine tests; the corrected runner path was independently reproduced and reviewed by mikasa_reviewer.
+DECISIONS: Keep the immutable prototype SQL unchanged. No paid request path is enabled by this migration.
+BLOCKERS: No owner-approval flow, reservation ledger, provider cap or paid dispatch exists.
+KNOWN_LIMITATIONS: QA did not independently rerun the corrected nine-test suite; the code-review follow-up reproduced the failure path and confirmed rollback.
+NEXT_ACTION: Continue M1 with reservation and reconciliation primitives; retain the paid-route release blocker.
+```
+
+```text
+TASK: M1-01 · Verify migration transaction fix
+AGENT: mikasa_reviewer (Copilot code-review agent)
+STATUS: Prior atomicity finding CLOSED
+REQUIREMENTS: SEC; B13; migration integrity
+FILES_CHANGED: None
+TESTS_EXECUTED: Reproduced over-cap migration failure through the actual runner and ran the nine focused tests.
+TEST_RESULTS: Failure left the pre-existing row unchanged, no budget triggers, zero migration ledger rows and no open transaction. The same runner is used by tests.
+EVIDENCE: brain/storage.py, migrations/0001_enforce_monthly_budget_cap.sql and tests/test_budget_cap_migration.py.
+DECISIONS: BEGIN IMMEDIATE and rollback-on-failure close the prior finding; checksum insertion shares the migration transaction.
+BLOCKERS: None for the prior atomicity finding.
+KNOWN_LIMITATIONS: The schema_migration metadata table itself is created before the transaction and remains empty after a failed migration; this has no cap-enforcement effect.
+NEXT_ACTION: Keep paid dispatch disabled until authorization, reservations, reconciliation and provider-side limits are implemented.
+```
+
+## M1-02 · Initial independent review findings
+
+```text
+TASK: M1-02 · Local budget ledger security review
+AGENT: mikasa_security (security-review agent)
+STATUS: One MEDIUM finding returned; paid dispatch integration not accepted
+REQUIREMENTS: SEC; B13; immutable dispatch evidence and bounded cost
+FILES_CHANGED: None
+TESTS_EXECUTED: Synthetic SQLite security checks; no network, device, model, install or paid action.
+TEST_RESULTS: Reproduced release after deleting an unknown effect and downgrading its task to cancelled. Owner approval, provider-side limits, paid dispatch gating and independent cost reconciliation remain absent.
+EVIDENCE: Security review of brain/budget.py and migrations/0002_reservation_settlement.sql; report states release changed totals from (10, 0, 10) to (10, 0, 0).
+DECISIONS: Close the mutable-evidence bypass before accepting M1-02. Keep paid dispatch disabled.
+BLOCKERS: Dispatch/effect history was mutable; provider approval and independent external reconciliation are not implemented.
+KNOWN_LIMITATIONS: The local ledger alone cannot guarantee an external provider bill or independently verify caller-supplied settlement amounts.
+NEXT_ACTION: Add monotonic task/effect transitions, immutable effect/reservation evidence and a regression reproducing the exact SQL-tampering path.
+```
+
+```text
+TASK: M1-02 · Independent ledger acceptance review
+AGENT: mikasa_qa (generic Copilot subagent; profile and skills supplied)
+STATUS: Both initial findings CLOSED by main; independent QA accepts the covered local ledger behavior
+REQUIREMENTS: SEC; B13; integer paise, concurrency, replay and safe release
+FILES_CHANGED: None
+TESTS_EXECUTED: Independent review and `python -B -m unittest discover -s tests -v` after remediation.
+TEST_RESULTS: Nineteen tests pass. The exact 50000-paise reserve succeeds; deleting dispatched/unknown evidence, rewinding task state and mutating reservation amount are rejected; release remains denied.
+EVIDENCE: migrations/0003_preserve_dispatch_evidence.sql and tests/test_budget_ledger.py; follow-up QA result confirms both findings closed.
+DECISIONS: Preserve immutable reservations and dispatch history in SQLite; no provider dispatch is added.
+BLOCKERS: None for the reviewed local primitives. Owner approval, provider-side limits and paid dispatch remain outside this task.
+KNOWN_LIMITATIONS: Local SQLite primitives do not independently authenticate owner approval or reconcile an external provider charge.
+NEXT_ACTION: Keep paid dispatch disabled until its owner-approval, provider-cap and reconciliation gates are implemented.
+```
+
+```text
+TASK: M1-02 · Dispatch-evidence bypass follow-up
+AGENT: mikasa_security (security-review agent)
+STATUS: Prior MEDIUM bypass finding CLOSED for the reviewed SQL and ledger path
+REQUIREMENTS: SEC; B13; release proof must survive ordinary database writes
+FILES_CHANGED: None
+TESTS_EXECUTED: Read-only review of migration 0003 and the adversarial ledger regression; `python -m unittest tests.test_budget_ledger -v`.
+TEST_RESULTS: Ten focused ledger tests pass. Deleting dispatched/unknown effect evidence, rewinding task state and mutating reservation identity/amount are blocked; release remains denied. No remaining concrete path reproduced the prior bypass.
+EVIDENCE: migrations/0003_preserve_dispatch_evidence.sql and tests/test_budget_ledger.py.
+DECISIONS: Accept the fix for local ledger primitives only; this does not authorize paid dispatch.
+BLOCKERS: Provider/product owner approval, request-count bounds, independent provider cap and reconciliation of real external charges remain unimplemented.
+KNOWN_LIMITATIONS: The local ledger cannot bound an unrelated provider bill or independently authenticate the owner proof.
+NEXT_ACTION: Continue the private-core policy work; retain the paid-route release blocker.
+```
+
+## M1-03 · Policy implementation and scoped review
+
+```text
+TASK: M1-03 · Deterministic default-deny action policy
+AGENT: main orchestrator; security-review agent completed a read-only scoped review; QA explore-agent launch failed
+STATUS: Implementation and security review complete; independent QA sign-off pending
+REQUIREMENTS: SEC; B13; unknown actions deny; approval-required effects remain gated; prohibited effects remain blocked
+FILES_CHANGED: brain/policy.py; tests/test_policy.py; directly related status, registry and handoff documentation
+TESTS_EXECUTED: Six focused policy tests; `python -B -m unittest discover -s tests -v`; `python -B tools/verify_bootstrap.py`; `python -B -m unittest discover -s reference/kit/tests -v`
+TEST_RESULTS: Six policy tests pass; 25 root tests pass; bootstrap verification passes; five immutable kit tests pass. Security review found no vulnerability in the scoped files. The separate QA agent failed to start with `The requested model is not supported`; no independent QA sign-off is claimed.
+EVIDENCE: brain/policy.py; tests/test_policy.py; scoped security-review result; completed test commands above
+DECISIONS: Keep the module pure and disconnected from real action execution. Unknown raw strings deny; prohibited typed classes block; approval-required classes only return ASK.
+BLOCKERS: Independent QA agent unavailable in the current harness because its requested model is unsupported.
+KNOWN_LIMITATIONS: The scoped review could not verify real action-to-class mapping or trusted construction of PolicyContext. Authentication, approval proof, executor integration and action-boundary enforcement remain unimplemented.
+NEXT_ACTION: Keep the policy disconnected from real actions; obtain independent QA through a supported harness before marking M1-03 VERIFIED.
+```

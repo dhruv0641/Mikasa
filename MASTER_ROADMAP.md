@@ -4,7 +4,7 @@ Reference §18 estimates at six focused hours per day. Days are planning ranges.
 
 | Milestone | Days | Exit evidence |
 |---|---|---|
-| M0 · Evidence | 3–5 | Inventory, baseline CPU/GPU benchmarks, offline voices and Android permission feasibility recorded. |
+| M0 · Evidence | 3–5 | Inventory, source manifest, baseline CPU/GPU benchmarks, offline voices and Android permission feasibility recorded. Inventory and source manifest are verified; hardware/device execution gates remain open. |
 | M1 · Private core | 5–8 | Policy, fake tools, durable states, stop, replay tests and ₹0 default verified. |
 | M2 · Phone MVP | 8–14 | Voice, local note, exact alarm or explicit handoff, reminder, mixed-language correction and offline restart. |
 | M3 · Screen and notifications | 7–12 | Consent, selected-app observation, OCR, local office draft and hidden-notification fallback. |

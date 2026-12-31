@@ -14,4 +14,4 @@ For M0-04 and M0-05 follow [kit instructions](reference/kit/README.md) and §16.
 
 ## Later
 
-After M0 sign-off, split M1 by policy and fake tool contracts, transactional persistence and fault tests. Integrate only after deterministic deny, stop and replay gates. M2 then verifies the offline alarm slice on real hardware. Expand only through the [roadmap](MASTER_ROADMAP.md) with independent acceptance at each stage.
+M1-01's budget-cap migration and M1-02's local reservation ledger are independent cost-safety foundations and may proceed while M0 hardware/device gates are blocked; they do not sign off M0 or M1. After M0 sign-off, split the remaining M1 work by policy and fake tool contracts, transactional persistence and fault tests. Integrate only after deterministic deny, stop and replay gates. M2 then verifies the offline alarm slice on real hardware. Expand only through the [roadmap](MASTER_ROADMAP.md) with independent acceptance at each stage.

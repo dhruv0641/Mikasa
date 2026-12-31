@@ -40,7 +40,14 @@ def codex(*args):
 def select_host(requested):
     if requested != "auto":
         return requested
-    return "codex" if shutil.which("codex") else "copilot"
+    if not shutil.which("codex"):
+        return "copilot"
+    try:
+        subprocess.run(["codex", "--version"], cwd=root, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+    except (OSError, subprocess.SubprocessError):
+        return "copilot"
+    return "codex"
 
 
 def verify_skill_mirror(source, mirror):
@@ -133,7 +140,7 @@ def records(roles):
         check(matrix.count(f"| F{f:02d} ") == 1, f)
     graph, states = {}, {}
     for line in read("docs/development/TASK_REGISTRY.md").splitlines():
-        if not re.match(r"\| (B-|M0-)", line):
+        if not re.match(r"\| (B-|M0-|M1-)", line):
             continue
         fields = [x.strip() for x in line.strip("|").split("|")]
         check(len(fields) == 12 and all(fields), line)

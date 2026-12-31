@@ -2,7 +2,7 @@
 
 Local-first personal assistant for a Dell and OnePlus. This bootstrap supplies the development environment, original engineering reference and synthetic checks. There is no runnable assistant yet.
 
-Start with [status](PROJECT_STATUS.md), [M0 entry task](NEXT_TASK.md), [security](SECURITY.md) and the [setup report](docs/agents/AGENT_SETUP_REPORT.md). Open the trusted repository root in a fresh Codex session for project roles. Keep the existing permission profile.
+Start with [status](PROJECT_STATUS.md), [current task](NEXT_TASK.md), [security](SECURITY.md) and the [setup report](docs/agents/AGENT_SETUP_REPORT.md). Open the trusted repository root in a fresh Codex session for project roles. Keep the existing permission profile.
 
 ## Reproduce the checks
 
@@ -12,10 +12,11 @@ From the repository root in PowerShell with Python 3.11+ and PyYAML, run
 python -B tools/verify_bootstrap.py
 python -B -m unittest discover -s reference/kit/tests -v
 python -B -m unittest discover -s tools -p test_verify_bootstrap.py -v
+python -B -m unittest discover -s tests -v
 git status --short --branch
 ```
 
-The bootstrap checker uses Codex validation when the Codex CLI is installed; otherwise it validates the Copilot instructions and byte-identical `.github/skills/` mirrors. Copilot custom-agent discovery is not established by that static check. Use `--host codex` or `--host copilot` to select explicitly. The kit tests use disposable SQLite and a synthetic loopback stream. For the separately gated Headroom diagnostic and local fallback see [installation](docs/skills/SKILL_INSTALLATION_REPORT.md).
+The bootstrap checker uses Codex validation when the Codex CLI passes a bounded `codex --version` probe; otherwise it validates the Copilot instructions and byte-identical `.github/skills/` mirrors. Copilot custom-agent discovery is not established by that static check. Use `--host codex` or `--host copilot` to select explicitly. The kit tests use disposable SQLite and a synthetic loopback stream; the root tests exercise the local M1 budget migration and ledger with synthetic SQLite. For the separately gated Headroom diagnostic and local fallback see [installation](docs/skills/SKILL_INSTALLATION_REPORT.md).
 
 ## Navigate
 

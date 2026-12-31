@@ -29,8 +29,10 @@ The reference budget proposes 5 GiB incremental model RAM while retaining 2 GiB 
 
 Raw redacted JSON/CSV and specialist handoffs remain under ignored `.local/bench/M0-01/`; they are not committed. The summary above is the persistent report. No model was downloaded or launched. No CPU/GPU throughput, latency, temperature, wall power, sustained pressure, multilingual accuracy, vision or tool success has been measured. M0-04/M0-05 remain gated.
 
-## M0 model benchmark status
+## M0-02 · Source manifest complete; benchmarks blocked
 
-No model download or benchmark has been performed. Candidate order and reproducible commands are preparation only; M0-02 runtime, revision, license and artifact checks are in progress. Do not treat the AI-engineering preparation handoff's earlier “M0-01 unrun” status as current; that handoff preceded the inventory snapshots.
+The [source manifest](docs/development/M0_MODEL_MANIFEST.md) and independent QA review are complete. The manifest pins llama.cpp v1.2.0 and lists publisher revisions/licenses plus third-party GGUF metadata for all nine candidates. This is source evidence only: no runtime or model file was downloaded, no candidate was selected, and no benchmark was run. Revalidate revisions, licenses and file hashes immediately before any authorized acquisition.
+
+M0-04 is blocked because the routine-development snapshot had 4.6 GiB available RAM, below the proposed 7 GiB pre-launch gate. M0-03 is blocked pending authorized physical OnePlus access. M0-05 waits on M0-04. M0-06 remains open; M0 is not signed off.
 
 For M0, preserve the [CSV schema](reference/kit/results-template.csv). Keep raw runs in ignored `.local/bench/` using unique filenames. After each reviewed run, record the runtime and model hashes, tokenizer/template, sampler, quantization, actual offload, prompt length, context and client count. Separate cold launch, first request and warm p50/p95/p99. Include sample counts, failures, valid/correct counts, per-language accuracy, memory peaks, thermals, power and unavailable metrics. Follow reference §16 before generalizing.

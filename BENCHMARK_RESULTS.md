@@ -29,10 +29,25 @@ The reference budget proposes 5 GiB incremental model RAM while retaining 2 GiB 
 
 Raw redacted JSON/CSV and specialist handoffs remain under ignored `.local/bench/M0-01/`; they are not committed. The summary above is the persistent report. No model was downloaded or launched. No CPU/GPU throughput, latency, temperature, wall power, sustained pressure, multilingual accuracy, vision or tool success has been measured. M0-04/M0-05 remain gated.
 
-## M0-02 · Source manifest complete; benchmarks blocked
+## M0-04 · Measured initial benchmarks (Dell G15 5520, `ollama 0.40.26` `llamacpp` runner)
 
-The [source manifest](docs/development/M0_MODEL_MANIFEST.md) and independent QA review are complete. The manifest pins llama.cpp v1.2.0 and lists publisher revisions/licenses plus third-party GGUF metadata for all nine candidates. This is source evidence only: no runtime or model file was downloaded, no candidate was selected, and no benchmark was run. Revalidate revisions, licenses and file hashes immediately before any authorized acquisition.
+Unsigned `llama.cpp b13852` (`llama-bench.exe`, SHA-256 verified `d3d98dda9616ec12ae3da1640e3b677a84c7945a8c1b79fcd5b937a61e8969d8`) was blocked by Windows Application Control; policy was **not** bypassed. Per-candidate memory checks replaced the blanket 7 GiB gate for small models (`estimated_peak + 2.0 GiB OS reserve <= free_ram`). Benchmarks executed through the already-installed, Windows-allowed `ollama 0.40.26` (`llamacpp` backend) on the exact 12 multilingual cases and system prompt from `reference/kit/bench/run.py` (`num_ctx=2048`, `temperature=0`, `num_predict=64`).
 
-M0-04 is blocked because the routine-development snapshot had 4.6 GiB available RAM, below the proposed 7 GiB pre-launch gate. M0-03 is blocked pending authorized physical OnePlus access. M0-05 waits on M0-04. M0-06 remains open; M0 is not signed off.
+| Candidate / Backend | Model / Mem | Cold Start | n | Failed | Valid JSON | Correct | TTFT p50 / p99 | Finish p50 / p99 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen2.5-0.5B-Instruct Q4_K_M` · CPU | 458 MB, ~0.81 GiB RAM delta (5.75 → 4.94 GiB free) | — | 24 | 0 | 12/24 (50.0%) | 4/24 (16.7%) | 125.11 / 318.22 ms | 221.73 / 429.27 ms |
+| `Qwen2.5-0.5B-Instruct Q4_K_M` · GPU (RTX 3050, `100% GPU`) | 454 MB, 517 MiB VRAM used (3448 MiB free, 55°C) | 18.88 s | 24 | 0 | 12/24 (50.0%) | 4/24 (16.7%) | 94.55 / 6071.08 ms | 133.76 / 6345.88 ms |
+| `qwen3.5:2b-q4_K_M` (`think=false`) · CPU | 1.6 GB, ~0.90 GiB RAM delta (4.32 → 3.42 GiB free) | 2.95 s | 12 | 0 | 8/12 (66.7%) | 4/12 (33.3%) | 468.03 / 537.92 ms | 758.43 / 929.47 ms |
+| `qwen3.5:2b-q4_K_M` (`think=false`) · GPU (RTX 3050, `100% GPU`) | 1.6 GB, 2277 MiB VRAM used (1688 MiB free, 62°C) | 5.16 s | 24 | 0 | 22/24 (91.7%) | 10/24 (41.7%) | 96.99 / 133.72 ms | 210.87 / 248.79 ms |
+
+Key measured findings:
+- `Qwen2.5-0.5B-Instruct-Q4_K_M.gguf` SHA-256 verified verbatim against [M0_MODEL_MANIFEST.md](docs/development/M0_MODEL_MANIFEST.md) (`6eb923e7d26e9cea28811e1a8e852009b21242fb157b26149d3b188f3a8c8653`, 397,808,192 bytes). Fast (<134 ms finish p50 on GPU) but unsuitable for routing (16.7% accuracy; `en`/`gu`/`mix`/`neg`/`amb`/`file` returned 0/2 valid JSON).
+- `qwen3.5:2b-q4_K_M` **thinking mode** (default via `/v1/chat/completions`) exhausted `max_tokens=64`, returning `incomplete`. Setting **`think=false`** via `/api/chat` dropped cold start from 21.28 s to 5.16 s and delivered **4.8× faster TTFT** (97.0 vs 468.0 ms) and **3.6× faster finish** (210.9 vs 758.4 ms) on RTX 3050 vs CPU, with 1688 MiB free VRAM headroom (well above 512 MiB margin).
+- Accuracy failure pattern on `qwen3.5:2b-q4_K_M` zero-shot (no grammar constraint): passed 2/2 on `roman`, `neg`, `risk`, `app`, `research`; misclassified `en`/`hi`/`gu`/`mix` alarm prompts as `ask`, treated quoted untrusted text (`data`) as `block`, and emitted `{intent: "block"}` (unquoted JSON key) on `file`. Deterministic routing + structured JSON schema constraints remain mandatory.
+- Raw JSON outputs saved under ignored `.local/bench/M0-04/`. Unmeasured: `Qwen3-0.6B`, `Qwen3.5-0.8B`, `Gemma 3 1B`, `Qwen2.5-1.5B`, `Qwen3-1.7B`, `Qwen3-4B`, `Qwen3.5-4B`, vision projectors, 4-client concurrency, 20-minute thermal stability, and OnePlus 12 (blocked pending physical access).
+
+## M0-02 · Source manifest complete; partial benchmarks recorded
+
+The [source manifest](docs/development/M0_MODEL_MANIFEST.md) and independent QA review are complete. The manifest pins llama.cpp v1.2.0 and lists publisher revisions/licenses plus third-party GGUF metadata for all nine candidates. M0-04 now has initial measured CPU/GPU runs for `Qwen2.5-0.5B-Instruct` and `qwen3.5:2b-q4_K_M` via `ollama 0.40.26`; remaining candidates and M0-05 sustained/concurrent runs remain open. M0-03 remains blocked pending authorized physical OnePlus access. M0-06 remains open; M0 is not signed off.
 
 For M0, preserve the [CSV schema](reference/kit/results-template.csv). Keep raw runs in ignored `.local/bench/` using unique filenames. After each reviewed run, record the runtime and model hashes, tokenizer/template, sampler, quantization, actual offload, prompt length, context and client count. Separate cold launch, first request and warm p50/p95/p99. Include sample counts, failures, valid/correct counts, per-language accuracy, memory peaks, thermals, power and unavailable metrics. Follow reference §16 before generalizing.

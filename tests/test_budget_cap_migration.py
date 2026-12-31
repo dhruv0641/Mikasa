@@ -131,7 +131,7 @@ class BudgetCapMigrationTests(unittest.TestCase):
 
         self.assertEqual(
             db.execute("SELECT COUNT(*) FROM schema_migration").fetchone()[0],
-            3,
+            len(list(MIGRATIONS.glob("*.sql"))),
         )
 
     def test_applied_migration_checksum_cannot_change(self):
